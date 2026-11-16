@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env*
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Never publish local credentials or private key material.
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.netrc

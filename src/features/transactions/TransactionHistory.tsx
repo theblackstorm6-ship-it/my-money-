@@ -1,0 +1,59 @@
+import type { Account, Transaction } from "../../types";
+import { money } from "../../lib/financial/money";
+import { Empty } from "../../components/ui/State";
+const names: Record<string, string> = {
+  income: "دخل",
+  expense: "مصروف",
+  transfer: "تحويل",
+  opening: "رصيد افتتاحي",
+};
+export function TransactionHistory({
+  accounts,
+  transactions,
+}: {
+  accounts: Account[];
+  transactions: Transaction[];
+}) {
+  return (
+    <section className="panel">
+      <div className="section-head">
+        <h2>آخر المعاملات</h2>
+        <span className="muted small">آخر ١٠٠ معاملة</span>
+      </div>
+      {transactions.length ? (
+        transactions.map((t) => (
+          <article className="transaction" key={t.id}>
+            <div className={"transaction-icon " + t.kind}>
+              {t.kind === "income" ? "↙" : t.kind === "expense" ? "↗" : "⇄"}
+            </div>
+            <div className="grow">
+              <strong>{t.description || names[t.kind]}</strong>
+              <p className="muted small">
+                {names[t.kind]}
+                {t.source_id
+                  ? " · " +
+                    (accounts.find((a) => a.id === t.source_id)?.name ?? "")
+                  : ""}
+                {t.destination_id
+                  ? " ← " +
+                    (accounts.find((a) => a.id === t.destination_id)?.name ??
+                      "")
+                  : ""}{" "}
+                ·{" "}
+                {new Intl.DateTimeFormat("ar-EG", {
+                  dateStyle: "medium",
+                  timeZone: "Africa/Cairo",
+                }).format(new Date(t.created_at))}
+              </p>
+            </div>
+            <b className={t.kind === "income" ? "positive" : ""}>
+              {money(Number(t.amount_minor))}
+            </b>
+          </article>
+        ))
+      ) : (
+        <Empty>ستظهر معاملاتك هنا بعد تسجيل أول معاملة.</Empty>
+      )}
+    </section>
+  );
+}
