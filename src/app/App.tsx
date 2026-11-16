@@ -10,6 +10,7 @@ import { AccountList } from "../features/accounts/AccountList";
 import { TransactionForm } from "../features/transactions/TransactionForm";
 import {Planner} from "../features/monthly-planner/Planner";
 import {Obligations} from "../features/debts/Obligations";
+import {Reports} from "../features/reports/Reports";
 const tabs = [
   ["home", "⌂", "الرئيسية"],
   ["planner", "▦", "المخطط"],
@@ -247,6 +248,7 @@ export function App() {
                         ابدأ بإضافة حساب نقدي أو بنكي ورصيده الافتتاحي.
                       </Empty>
                     )}
+                    {!error && <Reports compact/>}
                     {!error && history}
                   </>
                 )}
@@ -286,7 +288,7 @@ export function App() {
                   </>
                 )}
                 {tab === "planner" && <Planner accounts={accounts} onRefresh={reload}/>}
-                {tab === "reports" && <section className="panel"><Empty>التقارير المتقدمة ستأتي لاحقاً.</Empty></section>}
+                {tab === "reports" && <Reports/>}
                 {tab === "settings" && (
                   <section className="panel">
                     <h2>تفضيلات التطبيق</h2>

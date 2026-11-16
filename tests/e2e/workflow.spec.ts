@@ -40,6 +40,7 @@ test("sign in, create accounts, post income, expense and transfer, review balanc
         user,
       });
     if (path === "/auth/v1/logout") return reply({});
+    if (path === "/rest/v1/rpc/finance_report") return reply({balance_as_of:"2026-01-01",cash_minor:"0",card_liability_minor:"0",debt_minor:"0",receivable_minor:"0",net_worth_minor:"0",reserved_minor:"0",safe_to_spend_minor:"0",due_principal_minor:"0",unreserved_requirements_minor:"0",actual_income_minor:"0",actual_expense_minor:"0",actual_surplus_minor:"0",expected_income_minor:"0",expected_expense_minor:"0",expected_surplus_minor:"0",forecast:[],daily:[],transactions:[],transaction_count:0});
     if (path === "/rest/v1/rpc/is_owner") return reply(true);
     if (path === "/rest/v1/account_balances") return reply(accounts);
     if (["/rest/v1/obligation_balances","/rest/v1/schedule_balances","/rest/v1/statement_balances"].includes(path)) return reply([]);
@@ -145,7 +146,7 @@ test("sign in, create accounts, post income, expense and transfer, review balanc
     ),
   ).toBe(true);
   await page.getByRole("button", { name: "التقارير", exact: true }).click();
-  await expect(page.getByText(/التقارير المتقدمة/)).toBeVisible();
+  await expect(page.getByRole("heading",{name:"التقارير والتوقعات"})).toBeVisible();
   await page.getByRole("button", { name: "الإعدادات" }).click();
   await page.getByRole("button", { name: "تسجيل الخروج", exact: true }).click();
   await expect(

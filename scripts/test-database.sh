@@ -2,9 +2,9 @@
 set -euo pipefail
 # Disposable PostgreSQL with a minimal Supabase auth role/uid shim; never a production DB.
 name="my-money-test-$$"
-trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
-docker run --name "$name" -e POSTGRES_PASSWORD=test-only-password -d postgres:17 >/dev/null
-for attempt in {1..30}; do
+trap 'docker rm -fv "$name" >/dev/null 2>&1 || true' EXIT
+docker run --tmpfs /var/lib/postgresql/data:rw --name "$name" -e POSTGRES_PASSWORD=test-only-password -d postgres:17 >/dev/null
+for attempt in {1..60}; do
  if docker exec "$name" pg_isready -U postgres >/dev/null 2>&1; then break; fi
  sleep 1
 done
