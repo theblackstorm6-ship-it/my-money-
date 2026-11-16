@@ -5,7 +5,7 @@ const names: Record<string, string> = {
   income: "دخل",
   expense: "مصروف",
   transfer: "تحويل",
-  opening: "رصيد افتتاحي",
+  opening: "رصيد افتتاحي", principal:"أصل دين / سداد",purchase_credit:"شراء بالتقسيط",association:"جمعية",obligation_opening:"رصيد التزام سابق",
 };
 export function TransactionHistory({
   accounts,

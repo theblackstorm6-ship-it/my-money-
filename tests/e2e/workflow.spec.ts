@@ -42,6 +42,7 @@ test("sign in, create accounts, post income, expense and transfer, review balanc
     if (path === "/auth/v1/logout") return reply({});
     if (path === "/rest/v1/rpc/is_owner") return reply(true);
     if (path === "/rest/v1/account_balances") return reply(accounts);
+    if (["/rest/v1/obligation_balances","/rest/v1/schedule_balances","/rest/v1/statement_balances"].includes(path)) return reply([]);
     if (path === "/rest/v1/plan_balances") return reply([]);
     if (path === "/rest/v1/transactions")
       return reply([...transactions].reverse());

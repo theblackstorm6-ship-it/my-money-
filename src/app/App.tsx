@@ -9,6 +9,7 @@ import { BottomNav } from "../components/layout/BottomNav";
 import { AccountList } from "../features/accounts/AccountList";
 import { TransactionForm } from "../features/transactions/TransactionForm";
 import {Planner} from "../features/monthly-planner/Planner";
+import {Obligations} from "../features/debts/Obligations";
 const tabs = [
   ["home", "⌂", "الرئيسية"],
   ["planner", "▦", "المخطط"],
@@ -268,6 +269,7 @@ export function App() {
                       ))}
                   </>
                 )}
+                {tab === "accounts" && <Obligations accounts={accounts} onRefresh={reload}/>}
                 {tab === "transactions" && (
                   <>
                     <div className="actions">
