@@ -42,6 +42,7 @@ test("sign in, create accounts, post income, expense and transfer, review balanc
     if (path === "/auth/v1/logout") return reply({});
     if (path === "/rest/v1/rpc/is_owner") return reply(true);
     if (path === "/rest/v1/account_balances") return reply(accounts);
+    if (path === "/rest/v1/plan_balances") return reply([]);
     if (path === "/rest/v1/transactions")
       return reply([...transactions].reverse());
     if (path === "/rest/v1/rpc/post_transaction") {
@@ -136,7 +137,7 @@ test("sign in, create accounts, post income, expense and transfer, review balanc
   await page.getByLabel("المظهر").selectOption("dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "المخطط", exact: true }).click();
-  await expect(page.getByText(/التخطيط الشهري سيأتي/)).toBeVisible();
+  await expect(page.getByRole("heading",{name:"المخطط الشهري والميزانيات"})).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

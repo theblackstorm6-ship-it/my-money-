@@ -8,6 +8,7 @@ import { TransactionHistory } from "../features/transactions/TransactionHistory"
 import { BottomNav } from "../components/layout/BottomNav";
 import { AccountList } from "../features/accounts/AccountList";
 import { TransactionForm } from "../features/transactions/TransactionForm";
+import {Planner} from "../features/monthly-planner/Planner";
 const tabs = [
   ["home", "⌂", "الرئيسية"],
   ["planner", "▦", "المخطط"],
@@ -282,15 +283,8 @@ export function App() {
                     {!error && history}
                   </>
                 )}
-                {(tab === "planner" || tab === "reports") && (
-                  <section className="panel">
-                    <Empty>
-                      {tab === "planner"
-                        ? "التخطيط الشهري سيأتي في مرحلة لاحقة. يمكنك الآن تسجيل الدخل والمصروفات والتحويلات."
-                        : "التقارير المتقدمة ستأتي لاحقاً. راجع أرصدتك وسجل معاملاتك الآن."}
-                    </Empty>
-                  </section>
-                )}
+                {tab === "planner" && <Planner accounts={accounts} onRefresh={reload}/>}
+                {tab === "reports" && <section className="panel"><Empty>التقارير المتقدمة ستأتي لاحقاً.</Empty></section>}
                 {tab === "settings" && (
                   <section className="panel">
                     <h2>تفضيلات التطبيق</h2>
