@@ -42,7 +42,13 @@ do $$declare failed boolean:=false;n bigint;begin
  begin perform public.obligation_command(gen_random_uuid(),'create','{"title":"Invalid","kind":"association","amount_minor":100,"periods":2,"payout_period":3,"start_date":"2026-01-01"}');exception when others then failed:=true;end;
  perform pg_temp.assert_true(failed and not exists(select 1 from public.obligations where title='Invalid') and (select count(*)=n from public.transactions),'invalid schedule rolls back origination');
 end$$;
+do $$declare before_cash text;begin
+ select balance_minor into before_cash from public.account_balances where name='Cash';
+ perform public.obligation_command(gen_random_uuid(),'create','{"title":"Existing debt","kind":"debt","amount_minor":7777,"periods":1,"existing":true,"start_date":"2026-01-01"}');
+ perform pg_temp.assert_true((select balance_minor=before_cash from public.account_balances where name='Cash'),'existing principal does not fabricate a cash advance');
+end$$;
 set constraints all immediate;
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
 select pg_temp.assert_true((select count(*)=0 from public.obligations) and (select count(*)=0 from public.payment_schedules),'obligation RLS');
+do $$declare failed boolean:=false;begin begin perform public.obligation_command(gen_random_uuid(),'create','{}');exception when insufficient_privilege then failed:=true;end;perform pg_temp.assert_true(failed,'unauthorized obligation mutation denied');end$$;
 rollback;

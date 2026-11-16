@@ -1,6 +1,6 @@
 {
   "name": "my-money",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -13,7 +13,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "test:integration": "bash scripts/test-database.sh",
     "build:trial": "node scripts/check-trial-env.mjs && npm run build",
-    "check:deployment": "node scripts/check-deployment.mjs"
+    "check:deployment": "node scripts/check-deployment.mjs",
+    "test:phases": "bash scripts/test-phases.sh 5"
   },
   "keywords": [],
   "author": "",

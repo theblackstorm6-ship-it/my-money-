@@ -8,9 +8,11 @@ import { TransactionHistory } from "../features/transactions/TransactionHistory"
 import { BottomNav } from "../components/layout/BottomNav";
 import { AccountList } from "../features/accounts/AccountList";
 import { TransactionForm } from "../features/transactions/TransactionForm";
-import {Planner} from "../features/monthly-planner/Planner";
-import {Obligations} from "../features/debts/Obligations";
-import {Reports} from "../features/reports/Reports";
+import { Planner } from "../features/monthly-planner/Planner";
+import { Obligations } from "../features/debts/Obligations";
+import { Reports } from "../features/reports/Reports";
+import { RecoveryBanner } from "../components/ui/RecoveryBanner";
+import { DataTools } from "../features/settings/DataTools";
 const tabs = [
   ["home", "⌂", "الرئيسية"],
   ["planner", "▦", "المخطط"],
@@ -29,9 +31,8 @@ export function App() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem("theme") ?? "light",
   );
-  const { accounts, transactions, loading, error, reload } = useFinance(
-    session?.user.id,
-  );
+  const { accounts, transactions, loading, error, reload, revision } =
+    useFinance(session?.user.id);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("theme", theme);
@@ -170,6 +171,14 @@ export function App() {
           </section>
         ) : (
           <>
+            <RecoveryBanner
+              userId={session.user.id}
+              onResolved={async () => {
+                setForm(null);
+                setTab("home");
+                await reload();
+              }}
+            />
             <div className="page-title">
               <div>
                 <span className="eyebrow">
@@ -248,7 +257,7 @@ export function App() {
                         ابدأ بإضافة حساب نقدي أو بنكي ورصيده الافتتاحي.
                       </Empty>
                     )}
-                    {!error && <Reports compact/>}
+                    {!error && <Reports compact refreshToken={revision} />}
                     {!error && history}
                   </>
                 )}
@@ -271,7 +280,9 @@ export function App() {
                       ))}
                   </>
                 )}
-                {tab === "accounts" && <Obligations accounts={accounts} onRefresh={reload}/>}
+                {tab === "accounts" && (
+                  <Obligations accounts={accounts} onRefresh={reload} />
+                )}
                 {tab === "transactions" && (
                   <>
                     <div className="actions">
@@ -287,8 +298,11 @@ export function App() {
                     {!error && history}
                   </>
                 )}
-                {tab === "planner" && <Planner accounts={accounts} onRefresh={reload}/>}
-                {tab === "reports" && <Reports/>}
+                {tab === "planner" && (
+                  <Planner accounts={accounts} onRefresh={reload} />
+                )}
+                {tab === "reports" && <Reports />}
+                {tab === "settings" && <DataTools onRefresh={reload} />}
                 {tab === "settings" && (
                   <section className="panel">
                     <h2>تفضيلات التطبيق</h2>
@@ -305,7 +319,7 @@ export function App() {
                     <p>العملة: الجنيه المصري (EGP)</p>
                     <p>المنطقة الزمنية: Africa/Cairo</p>
                     <p className="muted small">
-                      الإصدار 1.0.0 · لا تُحفظ البيانات المالية دون اتصال. لتحديث
+                      الإصدار 2.0.0 · لا تُحفظ البيانات المالية دون اتصال. لتحديث
                       التطبيق، أغلق جميع نوافذه وافتحه من جديد بعد حفظ معاملاتك.
                     </p>
                     <button

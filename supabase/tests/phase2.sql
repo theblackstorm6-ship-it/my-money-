@@ -29,6 +29,12 @@ do $$declare failed boolean:=false;begin
 end$$;
 select public.plan_command(gen_random_uuid(),'rollover','{"month":"2026-03-01"}');
 select pg_temp.assert_true((select amount_minor=15000 from public.plan_items where month='2026-03-01' and mode='funded'),'recurrence base does not compound carried surplus');
+select public.plan_command(gen_random_uuid(),'create','{"title":"Expected salary","month":"2026-03-01","due_date":"2026-03-05","kind":"income","mode":"direct","amount_minor":10000}') ->> 'id' as income_plan \gset
+select public.plan_command(gen_random_uuid(),'receive',jsonb_build_object('id',:'income_plan','amount_minor',500,'account_id',:'cash'));
+select pg_temp.assert_true((select paid_minor='500' and remaining_minor='9500' from public.plan_balances where id=:'income_plan'),'expected income records partial actual receipt');
+select id as carried_plan from public.plan_items where month='2026-03-01' and mode='funded' \gset
+select public.plan_command(gen_random_uuid(),'release',jsonb_build_object('id',:'carried_plan','amount_minor',1000));
+select pg_temp.assert_true((select sum(reserved_minor::numeric)=4000 from public.plan_balances where mode='funded'),'fund release frees reserve without expense');
 set constraints all immediate;
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
 select pg_temp.assert_true((select count(*)=0 from public.plan_items) and (select count(*)=0 from public.plan_events),'planner RLS isolates users');

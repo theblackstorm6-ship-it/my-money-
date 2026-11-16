@@ -1,5 +1,7 @@
 # Phase 1 real end-to-end trial: new Supabase + Netlify
 
+> Historical Phase 1 provisioning guide. For the current application, follow README.md to apply migrations 002–005 after the foundation/owner setup. Current uncertain-request recovery persists an opaque UUID and supports server resolution after reopening; the earlier in-memory retry limitation described below is superseded by docs/PRD.md. Never rerun the foundation on an already-provisioned project.
+
 Status: code and local verification are ready for provisioning. **No hosted Supabase project, Netlify deployment, or physical iPhone installation has been verified.** No Phase 2 feature is included.
 
 ## 1. Create the trial backend

@@ -1,11 +1,12 @@
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
-const assets = (await readdir("dist/assets"))
+const dir = process.env.MY_MONEY_BUILD_DIR || "dist";
+const assets = (await readdir(`${dir}/assets`))
   .filter((x) => /\.(js|css)$/.test(x))
   .sort()
   .map((x) => "/assets/" + x);
 const id = createHash("sha256")
-  .update(await readFile("dist/index.html"))
+  .update(await readFile(`${dir}/index.html`))
   .update(await readFile("public/sw.js"))
   .digest("hex")
   .slice(0, 16);
@@ -16,4 +17,4 @@ sw = sw
     "/* BUILD_ASSETS */",
     assets.map((x) => JSON.stringify(x)).join(",") + ",",
   );
-await writeFile("dist/sw.js", sw);
+await writeFile(`${dir}/sw.js`, sw);

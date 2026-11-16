@@ -20,12 +20,16 @@ export function AccountList({
               ? "نقدي"
               : a.kind === "bank"
                 ? "حساب بنكي"
-                : "بطاقة ائتمان · المستحق"}
+                : a.balance_minor > 0n
+                  ? "بطاقة ائتمان · رصيد دائن"
+                  : "بطاقة ائتمان · المستحق"}
           </span>
           <h3>
             {online
               ? money(
-                  a.kind === "credit_card" ? -a.balance_minor : a.balance_minor,
+                  a.kind === "credit_card" && a.balance_minor < 0n
+                    ? -a.balance_minor
+                    : a.balance_minor,
                 )
               : "—"}
           </h3>

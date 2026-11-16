@@ -9,11 +9,12 @@ export default defineConfig({
       env: { VITE_SUPABASE_URL: "", VITE_SUPABASE_ANON_KEY: "" },
     },
     {
-      command: "npm run dev -- --port 5174",
+      command: "npm run build:trial && npm run preview -- --port 5174",
       url: "http://127.0.0.1:5174",
       env: {
         VITE_SUPABASE_URL: "https://fixture.supabase.co",
-        VITE_SUPABASE_ANON_KEY: "test-public-key",
+        VITE_SUPABASE_ANON_KEY: "sb_publishable_testFixtureOnly",
+        MY_MONEY_BUILD_DIR: "dist-e2e",
       },
     },
     {
@@ -30,7 +31,7 @@ export default defineConfig({
     },
     {
       name: "workflow-mobile-contract",
-      testMatch: "workflow.spec.ts",
+      testMatch: ["workflow.spec.ts", "modules.spec.ts"],
       use: { baseURL: "http://127.0.0.1:5174" },
     },
     {

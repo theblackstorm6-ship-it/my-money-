@@ -1,130 +1,120 @@
-# My Money — Phase 1
+# My Money
 
-Private, single-user Arabic RTL finance PWA. React/TypeScript/Vite, Tailwind, Supabase Auth/PostgreSQL, EGP integer minor units, Africa/Cairo dates. No production seed data, browser financial database, Notion import, debts, associations, installments or advanced reports.
+Private Arabic RTL personal finance PWA. EGP integer minor units, Africa/Cairo dates, Supabase Auth/RLS, atomic double-entry PostgreSQL ledger. This is the existing application with sequential Phases 2–5 added; the Phase 1 database and owner allowlist are preserved.
 
-## Real end-to-end trial
+Read [docs/PRD.md](docs/PRD.md) for implemented requirements, accounting rules and decisions requiring review. [VALIDATION.md](VALIDATION.md) records evidence and external limitations. No real Notion financial records, credentials or `.env*` files are committed.
 
-For the selected **new Supabase project + Netlify** trial, follow [TRIAL.md](TRIAL.md) in order. It includes transactional migration installation, read-only before/after checks, confirmed-owner provisioning, exact environment variables, HTTPS validation, a persisted income/expense/transfer exercise, and iPhone Home Screen instructions. Hosted Supabase and physical iPhone verification are still pending. Keep synthetic trial records in a dedicated backend.
+## Development
 
-Netlify now uses `npm run build:trial`, which fails without complete public backend settings and rejects secret/service-role keys. The ordinary `npm run build` allows a fully unconfigured shell for development/tests; a configured build must still pass the safety checks. Public-resource validation after deployment: `npm run check:deployment -- https://YOUR-SITE.netlify.app/`.
-
-## Local setup
-
-Requires Node 22.12+ (Node 24 also supported), npm, and a Supabase project. Docker is needed for the isolated database tests; psql for testing a local Supabase database.
+Node 22.12+ and npm are required. Docker is required for database tests.
 
 ```sh
 npm ci
-# Create .env.local locally with VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
-# All .env* files are intentionally excluded from the repository.
+# Create .env.local privately with these two PUBLIC settings:
+# VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+# VITE_SUPABASE_ANON_KEY=your publishable key or legacy anon key
 npm run dev
 ```
 
-Only the project's publishable key or legacy anon key belongs in `VITE_SUPABASE_ANON_KEY`. **Never put a service-role key, database password, access token or secret key in a VITE variable**: all VITE variables are public in the bundle. `DATABASE_URL` is a local/server-only test connection and is never read by the app. Do not commit `.env.local`.
+Never put passwords, secret/service-role keys, database URLs or access tokens in a VITE variable. All VITE values are public. Financial records persist in Supabase, not a browser-only database. Supabase's SDK persists authentication separately; theme and opaque pending-request markers are local preferences/recovery metadata.
 
-### Supabase provisioning
+## Existing Supabase project: incremental upgrade
 
-1. Create a Supabase project. Follow the preflight and transactional SQL Editor installation in `TRIAL.md`, or initialize/link a fresh CLI-managed project and run `supabase db push` after inspecting its dry run. Do not mix manual installation and CLI migrations without reconciling migration history. Back up any existing database first; the migration expects a new schema.
-2. In Authentication settings disable **Allow new users to sign up**. Create the owner's email/password user through the Supabase admin dashboard, with email confirmed using your provisioning process. No frontend signup is provided.
-3. Authorize that specific Auth UUID using an administrative SQL session:
+Back up the existing database first. In the existing project's SQL Editor as postgres, apply **only the unapplied new files**, in this order. Wrap each complete migration in `BEGIN;` and `COMMIT;` when applying manually:
 
-```sql
-insert into public.authorized_users(user_id) values ('OWNER_AUTH_USER_UUID');
+1. `supabase/migrations/202611160002_planner.sql`
+2. `supabase/migrations/202611160003_obligations.sql`
+3. `supabase/migrations/202611160004_reports.sql`
+4. `supabase/migrations/202611160005_completion.sql`
+
+Do **not** rerun `202611160001_foundation.sql` on the already-provisioned project. Do not reset/drop tables, recreate the Auth user, disable RLS or change the authorized owner. These migrations add tables/functions and extend allowed ledger account/journal types without deleting financial rows. Manual SQL application and CLI migration history must be reconciled before later `supabase db push`; do not blindly mix methods.
+
+Run `supabase/checks/after-migration.sql` and `supabase/checks/application-readiness.sql`: every readiness row must pass. If needed refresh API metadata with `NOTIFY pgrst, 'reload schema';`. New screens require the new schema; a missing migration is shown as an error, not fake balances. No hosted migration has been applied by this implementation session.
+
+For a brand-new project, apply the foundation first and provision exactly one confirmed owner with public signup disabled. [TRIAL.md](TRIAL.md) retains the Phase 1 provisioning procedure; its synthetic five-journal trial is only for a dedicated trial database.
+
+## Workflows
+
+- **Home:** actual cash, liabilities, net worth, safe-to-spend components and recent history. Availability excludes unconfirmed expected income.
+- **Planner:** create monthly requirements, purchases or expected income. Select Direct, Tracked or Funded mode; fund/release envelopes without an expense, then post partial spending/receipts. View all overdue items, priorities, close items and explicitly roll the previous month forward.
+- **Transactions:** ordinary income/expense/transfer. To purchase with a card, record Expense from the card. Card repayment is a cash-to-card transfer, not another expense.
+- **Accounts:** cash/bank/card balances plus debt, receivable, installment and association schedules. Open a contract to partially settle due items. Use Existing Balance only for principal that already existed, avoiding a fabricated new cash advance or purchase expense.
+- **Reports:** selected-month expected/actual results, daily recognized activity, all monthly journals with pagination and six-month projected cash flow. Current balances and forecasts are distinguished from historical recognized results.
+- **Settings:** themes, reviewed Notion import batches, JSON backups, CSV exports and append-only backup restore.
+
+All confirmed writes require a connection. If a save is uncertain, retry the unchanged form or use **فحص العملية السابقة**. The recovery marker survives reopening; the server confirms a committed result or cancels an uncommitted key so a late request cannot post afterward. Resolve pending operations before new writes or clearing browser data. No financial request payload is stored locally by recovery.
+
+## Notion Monthly Supplies
+
+The connected Notion saved view was read without modifying any source page. Fourteen active-view candidates were extracted to the private workspace file `/workspace/work/my-money-notion-review.json`, **outside this repository**. They are not approved import mappings and have not been applied to hosted Supabase. The Total Value formula/currency interpretation needs review; Sale Price is only a candidate.
+
+In Settings → Notion import, choose that review JSON (retrieve it privately from the workspace). Select and correct each intended row, confirm final EGP values and classifications, save the reviewed batch, inspect its persisted details, then Apply. Source+month identity prevents duplicate imports. Imports create planned requirements only, never historical transactions or automatic card/debt balances. Review Visa/paid/history entries manually to avoid double counting.
+
+Review JSON shape (synthetic example):
+
+```json
+{
+  "format": "my-money-notion-review-v1",
+  "source_url": "https://www.notion.so/SOURCE_PAGE",
+  "rows": [
+    {
+      "source_id": "unique-source-row-url",
+      "title": "Example requirement",
+      "amount": "100.00",
+      "month": "2026-11",
+      "due_date": "2026-11-20",
+      "kind": "requirement",
+      "mode": "direct",
+      "priority": 2,
+      "recurring": false,
+      "selected": false,
+      "source_status": "Cash",
+      "warning": "Confirm EGP and final amount"
+    }
+  ]
+}
 ```
 
-Keep exactly one authorized user in production. Never provide a frontend way to manage this table. Even if signup is accidentally enabled, unapproved users cannot read or write financial records. No RLS policy lets users authorize themselves.
+## Export and backup
 
-4. Configure Supabase Site URL and allowed redirect URLs for the real HTTPS origin. Set a strong unique owner password and configure Auth rate limits. Sign in through the app. Password recovery/user administration is handled through Supabase in this phase.
-5. Create a Cash or Bank account, enter its opening balance (zero accepted), then record income, expenses and transfers. All mutations require a network connection. Card openings express the **positive amount owed**. Card expenses increase liability; cash-to-card transfers repay it.
+Full JSON export is a consistent owner-scoped server snapshot. A versioned envelope stores the exact JSON text and SHA-256 checksum. CSV contains transaction history only and neutralizes spreadsheet formulas. Neither includes Auth passwords, sessions or allowlist administration. Exported files still contain private financial data: keep them outside GitHub.
 
-## Architecture and files
+Restore checks checksum, schema version 5 and the same Auth UUID, then appends missing immutable IDs atomically. Different existing records cause a conflict; the app never deletes or overwrites live financial data to resolve one. The server validates journal balance, domain links, schedules and envelopes. Files over 20 MB are rejected by the backend. This is not an ownership migration or a replacement for managed PostgreSQL backups.
+
+## Architecture
 
 ```text
-src/
-  app/App.tsx                       auth, routing state and shell composition
-  components/ui/State.tsx           empty and error states
-  components/layout/BottomNav.tsx    safe-area five-tab navigation
-  features/
-    transactions/                    posting form and transaction history
-    accounts/AccountList.tsx         server balance presentation
-    dashboard/ monthly-planner/ income/
-    debts/ installments/ reports/ settings/  reserved module boundaries
-  hooks/useFinance.ts               scoped, race-protected server reads
-  lib/
-    supabase/client.ts              public-key client
-    financial/money.ts              exact parsing and bigint display
-    validation/                    reserved for additional validation
-  types/index.ts
-  styles/index.css
-public/
-  icons/                           192, 512, maskable, 180px iOS PNGs
-  manifest.webmanifest
-  sw.js                            source shell-cache template
-  _headers                         HTTPS/security/cache headers
-scripts/
-  finalize-pwa.mjs                  fingerprinted build-time precache
-  test-database.sh                 disposable PostgreSQL integrity suite
-supabase/
-  migrations/202611160001_foundation.sql
-  tests/ledger.sql
-  functions/                       no Edge Function needed: atomic DB RPC
- tests/unit/ tests/integration/ tests/e2e/
+src/app/                         auth and five-tab composition
+src/components/layout/          bottom navigation
+src/components/ui/              states and durable recovery banner
+src/features/accounts/          balance presentation
+src/features/monthly-planner/   monthly requirements and envelopes
+src/features/debts/             shared debt/installment/association/card UI
+src/features/reports/           dashboard metrics and report details
+src/features/settings/          reviewed imports, export and restore
+src/features/transactions/      posting and journal history
+src/hooks/                      scoped server reads and RPC commands
+src/lib/financial/              exact amounts, Cairo dates, backup integrity, recovery
+supabase/migrations/            001 foundation, 002 planner, 003 obligations,
+                                004 reports, 005 imports/backup/recovery
+supabase/tests/                 real PostgreSQL financial and security tests
+supabase/checks/                read-only operational checks
 ```
 
-Feature folders reserved for future work contain no stub financial behavior. App composes the shell, account, history and posting components. Tab navigation is intentionally lightweight, without a routing dependency. Tabs reset on reload.
+Dedicated income/installment/reporting concepts share the common journal and schedule models; empty reserved folders do not introduce parallel accounting implementations. API clients have no direct table-write permission. Every new user-owned table has owner RLS and the existing allowlist requirement. Internal journal/validation helpers are not executable by clients. No financial payload is written to application logs.
 
-## Schema and financial contract
-
-- `authorized_users`: administrative allowlist, RLS enabled with no user-access policy.
-- `accounts`: user-owned Cash, Bank and credit-card accounts plus internal income, expense and opening-equity accounts. Currency is constrained to EGP.
-- `transactions`: immutable through the client API, typed journal metadata, server timestamp, request payload for idempotency comparison, per-user unique request UUID.
-- `ledger_entries`: double-entry signed debit/credit amounts, owner-composite foreign keys prevent cross-owner posting. Deferred constraint triggers reject incomplete or unbalanced journals at transaction commit.
-- `account_balances`: security-invoker view that sums entries under RLS. Returns exact minor-unit totals as text, decoded as bigint in the browser. Client sums of server-provided cash balances are a display aggregate only; the ledger remains authoritative.
-
-Positive entries are debits; negative entries are credits. Assets normally have positive balances; card liabilities have negative ledger balances, shown as positive amounts owed in the Accounts screen.
-
-| Operation                 | Debit       | Credit |
-| ------------------------- | ----------- | ------ |
-| Asset opening             | Asset       | Equity |
-| Card opening              | Equity      | Card   |
-| Income                    | Destination | Income |
-| Expense                   | Expense     | Source |
-| Transfer / card repayment | Destination | Source |
-
-`post_transaction(p_key, p_kind, p_amount, p_source, p_destination, p_description, p_account_name, p_account_kind)` is the only financial write API. It returns the journal UUID. It validates ownership, account types, integer amount, distinct transfer endpoints, description limits and request shape. Creating an account and its opening journal is one call. Zero openings use two zero-valued entries. Other transactions must be positive. Amount limit per posting is 1,000,000,000,000 minor units. Negative asset openings and overdraft prevention are outside Phase 1; expenses may take an asset below zero.
-
-A transaction-scoped per-user advisory lock serializes mutations, including concurrent duplicate requests and creation of internal ledger accounts. The same UUID and identical parameters return the original journal; altered parameters with the same UUID fail. Any SQL exception rolls back the whole operation. Client roles have SELECT only, gated by RLS; no direct insert/update/delete privilege. Security-definer functions use an empty search path and fixed schema references. No frontend balance writes, service-role access or financial console logging exist.
-
-The form retains its request UUID during retries while open. **After an ambiguous network failure, retry the unchanged form before closing it.** Closing/reloading loses that in-memory key; review history before submitting a new request. There is no offline queue. This is a known recovery limitation, not an exactly-once guarantee across browser restarts.
-
-## Tests
+## Verification
 
 ```sh
-npm test                       # Vitest exact money parsing/formatting
+npm test
 npm run typecheck
-npm run test:integration        # Docker PostgreSQL 17, disposable database, cleaned up
-npx playwright install chromium # use --with-deps on a supported admin-enabled CI host
+npm run test:integration  # original provisioning/concurrency/security tests
+npm run test:phases       # additive upgrade + all phase financial/security/restore tests
+npx playwright install chromium
 npm run test:e2e
 npm run build
 ```
 
-`npm run test:integration` executes the real migration and SQL suite using a minimal test-only `auth.users` / `auth.uid()` and role shim. It checks openings, zero balances, income, expenses, transfers, reconciliation, card liabilities, idempotency, concurrent retries, partial-journal rejection, injected mid-write rollback, RLS isolation, unapproved signup, anonymous denial and direct-write denial. It never uses production data. To run against a **disposable local Supabase** database with the real Auth schema, apply the migration then run `DATABASE_URL=... npm run test:db`. Do not run test fixtures against production.
+Database tests use disposable PostgreSQL 17 and a test-only Supabase Auth role/UID shim. They are never for production: one rollback-only restore fixture resets its disposable tables to test a fresh restore. Real migrations and PostgreSQL/RLS execute in these tests; hosted GoTrue/PostgREST do not.
 
-Playwright runs an iPhone-sized Chromium viewport: missing configuration state and the complete sign-in/account/income/expense/transfer/history/theme/navigation workflow. The workflow uses **isolated intercepted HTTP fixtures**, not live Supabase. It tests the UI contract; SQL tests verify actual persistence/integrity. A third browser test uses the production build to verify shell precaching, offline reopening and exclusion of authenticated API responses from caches. Hosted Supabase Auth/PostgREST integration and physical iOS Safari installation remain deployment acceptance checks. See `VALIDATION.md` for results and limits. CI runs unit, database, browser, type and build checks.
-
-## PWA and HTTPS deployment
-
-`npm run build:trial` produces the configured `dist/`. Deploy that directory on Netlify using the included `netlify.toml`, or another static HTTPS host with equivalent headers and SPA fallback. Set the two public VITE variables in the host build environment. Netlify issues HTTPS certificates; enforce HTTPS in site settings. The app is not deployed by this repository. CSP permits Supabase's standard hosted domain only; adjust `connect-src` for a self-hosted/custom-domain backend. Do not relax the entire policy. Include `public/_headers` equivalents if your host does not honor that format.
-
-The build creates a unique service-worker cache version from the shell and worker contents, and precaches the compiled JS/CSS, HTML, manifest and icons. Only same-origin, allowlisted public shell resources and fingerprinted assets are cached. Requests containing Authorization, cross-origin Supabase calls, RPCs, API paths and query-string requests are never cached. No financial response or token is stored in Cache Storage. Supabase's Auth SDK persists its session separately in browser storage; theme preference is stored locally.
-
-The new worker waits for all old clients to close. There is no forced `skipWaiting`, reload or schema-data migration in a worker. Save/retry pending operations, close all app tabs/windows, then reopen to activate a new release. Keep old fingerprinted assets available during deployments where possible. Mutations remain server-authoritative. The PWA opens its shell offline after installation, but financial actions require a connection.
-
-On a real iPhone: open the HTTPS URL in Safari, Share → Add to Home Screen. Confirm correct name/icon, standalone mode, RTL, dark theme, top/bottom safe areas and keyboard behavior. Test sign-in, each posting flow, offline rejection, closing/reopening, an update while a form is open, and API absence in Cache Storage. **Physical iPhone installation has not been verified.** A browser viewport is not device verification.
-
-## Known limits and Phase 2 proposal
-
-Phase 1 supports account creation/openings, generic income/expense classification, transfers, card ledger semantics and the newest 100 history entries. Planner and Reports tabs clearly identify deferred functionality. No editing/deleting journals, reversals, archive, categories, search/pagination, backdating, reconciliation import, recurring obligations, budgets, debt/association/installment workflows, push notifications or advanced reporting are implemented. Account and transaction forms use one currency. No full PRD document was available beyond the supplied scope.
-
-Before release, provision hosted Supabase, validate real Auth/PostgREST plus deployment headers, exercise backups/restore, and test a real iPhone. No real credentials were supplied or production deployment performed.
-
-Proposed Phase 2: (1) durable ambiguous-request recovery and audited reversal entries; (2) transaction pagination, filters, account archive and reconciliation tools; (3) categories, monthly budgets and planner with recurring obligations; (4) basic cash-flow and spending reports. Define and test ledger semantics before later debt, installment and association modules. Begin Notion import only after separate authorization and a mapping/deduplication plan.
+Browser tests use an iPhone-sized Chromium viewport and intercepted HTTP fixtures for finance flows; the production PWA shell/cache test uses the actual compiled app. Physical iOS, hosted Auth/PostgREST, applying migrations to your cloud database and applying the real reviewed Notion batch remain external acceptance steps. Hosting, domains and installation were intentionally not worked on during Phases 2–5.

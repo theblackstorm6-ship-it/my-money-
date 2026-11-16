@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import { parseMoney } from "../../lib/financial/money";
 import type { Account } from "../../types";
+import { beginMutation, finishMutation } from "../../lib/financial/recovery";
 import { ErrorMessage } from "../../components/ui/State";
 export function TransactionForm({
   accounts,
@@ -47,6 +48,7 @@ export function TransactionForm({
       if (!pending.current || pending.current.signature !== signature)
         pending.current = { key: crypto.randomUUID(), signature };
       setBusy(true);
+      const uid = await beginMutation(pending.current.key, "post_transaction");
       const { error } = await supabase.rpc("post_transaction", {
         p_key: pending.current.key,
         ...payload,
@@ -55,6 +57,7 @@ export function TransactionForm({
         throw new Error(
           "لم يتأكد الحفظ. تحقق من الاتصال والصلاحيات ثم أعد المحاولة بنفس البيانات.",
         );
+      finishMutation(uid, pending.current.key);
       pending.current = null;
       await onDone();
     } catch (err) {

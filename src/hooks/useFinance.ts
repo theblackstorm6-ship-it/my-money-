@@ -64,7 +64,8 @@ export function useFinance(userId: string | undefined) {
   return {
     accounts: current?.accounts ?? [],
     transactions: current?.transactions ?? [],
-    loading: loading || (!!userId && !current && !error),
+    loading: !current && (loading || (!!userId && !error)),
+    revision: generation.current,
     error,
     reload,
   };

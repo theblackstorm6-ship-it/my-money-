@@ -1,6 +1,6 @@
 # Phases 2–5 implementation and acceptance
 
-The existing Phase 1 database, auth allowlist, ledger and repository are retained. Apply new migrations in timestamp order; never rerun/reset the foundation on an existing project. The full PRD document was not found in the repository or the connected Notion search; the user's phase requirements are the available specification. This file records assumptions and measured progress, not a claim of full PRD conformance.
+The existing Phase 1 database, auth allowlist, ledger and repository are retained. Apply new migrations in timestamp order; never rerun/reset the foundation on an existing project. The user confirmed that the original PRD lives in ChatGPT and instructed us to use the supplied phase requirements as the current scope, without further searching. This file records assumptions and measured progress, not a claim of full PRD conformance.
 
 ## Sequence
 
@@ -16,3 +16,12 @@ Amounts are EGP minor units. Direct and tracked budgets recognize expense only w
 ## External access
 
 GitHub push is authorized to the existing private repository `theblackstorm6-ship-it/my-money-`. No hosted Supabase administrative connection is available here; migrations and tests run on disposable local PostgreSQL, and applying new migrations to the existing hosted project remains an operator step. Notion Monthly supplies was discovered read-only; no source pages will be modified. Real financial Notion data must not be committed to GitHub.
+
+## Completed implementation sequence
+
+- Phase 2: database/RTL module implemented; ledger regressions, planner invariants, unit/type/build and browser navigation checks passed before Phase 3; commit d94ba4c.
+- Phase 3: obligation/statement/schedule semantics and UI implemented; financial, rollback, ownership and browser regressions passed before Phase 4; commit 3f2b93f.
+- Phase 4: server-side reports/forecast and dashboard implemented; exact financial outputs and browser regressions passed before Phase 5; commit e18cd43.
+- Phase 5: reviewed import pipeline, backup/restore, persistent opaque request recovery and expanded UI tests implemented; final evidence is in VALIDATION.md.
+
+The user clarified that the ChatGPT phase list is the scope and requested `docs/PRD.md`; that document supersedes the earlier need to find a separate source PRD. No unprovided decisions are represented as approved.

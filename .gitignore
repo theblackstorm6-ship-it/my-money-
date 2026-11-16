@@ -12,3 +12,5 @@ test-results/
 *.pfx
 .npmrc
 .netrc
+
+dist-e2e/
