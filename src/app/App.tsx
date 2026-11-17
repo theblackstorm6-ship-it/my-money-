@@ -9,12 +9,14 @@ import { BottomNav } from "../components/layout/BottomNav";
 import { AccountList } from "../features/accounts/AccountList";
 import { TransactionForm } from "../features/transactions/TransactionForm";
 import { Planner } from "../features/monthly-planner/Planner";
+import { SalaryForecast } from "../features/monthly-planner/SalaryForecast";
 import { Obligations } from "../features/debts/Obligations";
 import { Reports } from "../features/reports/Reports";
 import { RecoveryBanner } from "../components/ui/RecoveryBanner";
 import { DataTools } from "../features/settings/DataTools";
 const tabs = [
-  ["home", "⌂", "الرئيسية"],
+  ["forecast", "◈", "المرتب القادم"],
+  ["home", "⌂", "الحسابات الحالية"],
   ["planner", "▦", "المخطط"],
   ["transactions", "⇄", "المعاملات"],
   ["accounts", "▤", "الحسابات"],
@@ -23,7 +25,7 @@ const tabs = [
 export function App() {
   const [session, setSession] = useState<Session | null>(null),
     [authLoading, setAuthLoading] = useState(true),
-    [tab, setTab] = useState("home"),
+    [tab, setTab] = useState("forecast"),
     [form, setForm] = useState<"account" | "transaction" | null>(null),
     [authError, setAuthError] = useState(""),
     [signing, setSigning] = useState(false),
@@ -97,7 +99,7 @@ export function App() {
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            setTab("home");
+            setTab("forecast");
             setForm(null);
           }}
         >
@@ -175,7 +177,7 @@ export function App() {
               userId={session.user.id}
               onResolved={async () => {
                 setForm(null);
-                setTab("home");
+                setTab("forecast");
                 await reload();
               }}
             />
@@ -219,6 +221,7 @@ export function App() {
               />
             ) : (
               <>
+                {tab === "forecast" && <SalaryForecast accounts={accounts} />}
                 {tab === "home" && (
                   <>
                     <section className="balance-card">
