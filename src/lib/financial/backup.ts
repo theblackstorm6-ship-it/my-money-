@@ -29,7 +29,7 @@ export async function verifyBackup(value: unknown) {
   )
     throw Error("نسخة غير صالحة أو تغير محتواها");
   const p = JSON.parse(b.payload_text);
-  if (p.schema_version !== 5 || !p.tables || !p.user_id)
+  if (![5, 6].includes(p.schema_version) || !p.tables || !p.user_id)
     throw Error("إصدار نسخة غير متوافق");
   return p;
 }

@@ -10,6 +10,9 @@ const names: Record<string, string> = {
   purchase_credit: "شراء بالتقسيط",
   association: "جمعية",
   obligation_opening: "رصيد التزام سابق",
+  reversal: "قيد عكسي",
+  card_refund: "استرداد بطاقة",
+  balance_adjustment: "تسوية رصيد",
 };
 export function TransactionHistory({
   accounts,

@@ -1,0 +1,141 @@
+import { money } from "../../lib/financial/money";
+export const displayMoney = (
+  value: string | number | bigint | null | undefined,
+) => (value == null ? "—" : money(BigInt(value)));
+export type BudgetItem = {
+  id: string;
+  series_id: string;
+  month: string;
+  title: string;
+  kind: "income" | "obligation" | "optional";
+  income_type: string;
+  amount_minor: string;
+  paid_minor: string;
+  settled_minor: string;
+  remaining_minor: string;
+  effective_income_minor: string;
+  essential: boolean;
+  emoji: string;
+  method: "cash" | "visa" | "credit";
+  card_id: string | null;
+  periods: number;
+  due_day: number;
+  due_date: string;
+  recurring: boolean;
+  closed: boolean;
+};
+export type CreditProfile = {
+  card_id: string;
+  name: string;
+  bank: string;
+  limit_minor: number;
+  available_minor: string;
+  balance_minor: string;
+  statement_day: number;
+  due_day: number;
+  due_offset: number;
+  opening_minor: number;
+  opening_due: string;
+  unallocated_gross_minor: string;
+  unallocated_remaining_minor: string;
+  advance_fee_minor: number;
+  advance_fee_bps: number;
+  advance_interest_minor: number;
+};
+export type CreditEvent = {
+  id: string;
+  card_id: string;
+  kind: string;
+  title: string;
+  amount_minor: number;
+  original_minor: number;
+  fee_minor: number;
+  event_date: string;
+  first_due: string;
+  periods: number;
+  cancelled: boolean;
+  reference_id: string | null;
+};
+export type DueRow = {
+  id?: string;
+  event_id?: string;
+  card_id?: string;
+  title: string;
+  due_date: string;
+  gross_minor: string;
+  remaining_minor: string;
+  source: string;
+  plan_month?: string;
+  type?: string;
+  series_id?: string;
+  amount_minor?: string;
+};
+export type PaidRow = {
+  id: string;
+  title: string;
+  amount_minor: string | number;
+  reversed: boolean;
+  source: "salary" | "legacy" | "credit";
+  transaction_id: string | null;
+};
+export type SalarySnapshot = {
+  month: string;
+  estimated_income_minor: string;
+  effective_income_minor: string;
+  essential_minor: string;
+  optional_minor: string;
+  card_commitment_minor: string;
+  card_outstanding_minor: string;
+  remaining_minor: string;
+  safe_minor: string | null;
+  buffer_minor: string;
+  unconfigured_card_minor: string;
+  overdue_minor: string;
+  items: BudgetItem[];
+  credit_dues: DueRow[];
+  profiles: CreditProfile[];
+  payments: PaidRow[];
+  overdue: DueRow[];
+  notifications: DueRow[];
+  scenario_effects: { month: string; amount_minor: string }[];
+  unlinked_credit_events?: CreditEvent[];
+  existing_installments?: {
+    id: string;
+    title: string;
+    outstanding_minor: string;
+  }[];
+  legacy_schedules?: {
+    id: string;
+    title: string;
+    due_date: string;
+    amount_minor: number;
+    remaining_minor: string;
+    direction: string;
+  }[];
+};
+export type WishlistItem = {
+  id: string;
+  title: string;
+  emoji: string;
+  amount_minor: number;
+  method: "cash" | "visa" | "credit";
+  card_id: string | null;
+  periods: number;
+  approved_series_id: string | null;
+  approved_month: string | null;
+};
+export type SmartIntent = {
+  type: string;
+  item?: BudgetItem;
+  profile?: CreditProfile;
+  event?: CreditEvent;
+  wish?: WishlistItem;
+  schedule?: { id: string; title: string; remaining_minor: string };
+  accountId?: string;
+};
+export const methodName = (method: string) =>
+  method === "cash"
+    ? "نقدي / بنكي"
+    : method === "visa"
+      ? "Visa · دفعة واحدة"
+      : "Credit · تقسيط";

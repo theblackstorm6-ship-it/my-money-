@@ -9,11 +9,13 @@ export function TransactionForm({
   onDone,
   onCancel,
   opening = false,
+  cashOnly = false,
 }: {
   accounts: Account[];
   onDone: () => Promise<void>;
   onCancel: () => void;
   opening?: boolean;
+  cashOnly?: boolean;
 }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -98,7 +100,7 @@ export function TransactionForm({
               <select name="accountKind">
                 <option value="cash">نقدي</option>
                 <option value="bank">بنكي</option>
-                <option value="credit_card">بطاقة ائتمان</option>
+                {!cashOnly && <option value="credit_card">بطاقة ائتمان</option>}
               </select>
             </label>
             <p className="muted">

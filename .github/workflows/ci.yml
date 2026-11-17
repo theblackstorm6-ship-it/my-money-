@@ -13,7 +13,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:integration
-      - run: npm run test:phases
+      - run: npm run test:salary
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run test:salary:live
       - run: npm run build

@@ -52,7 +52,29 @@ export function useCommand(rpc: string, onDone: () => Promise<void>) {
         p_action: action,
         p_data: data,
       });
-      if (error) throw Error();
+      if (error) {
+        const known =
+          error.code &&
+          /^(P0001|23|22|42501|PGRST20)/.test(error.code) &&
+          !error.message.includes("Idempotency");
+        if (known) {
+          finishMutation(uid, pending.current.key);
+          pending.current = null;
+        }
+        const text = error.message.includes("Insufficient")
+          ? "المتاح لا يكفي لهذه العملية."
+          : error.message.includes("Paid history") ||
+              error.message.includes("paid or prior")
+            ? "التعديل لا يمكن أن يغير مدفوعات أو استحقاقات سابقة. اختر شهراً مستقبلياً."
+            : error.message.includes("dependent refunds")
+              ? "اعكس الاستردادات المرتبطة أولاً، ثم ألغِ الشراء."
+              : error.message.includes("exceeds")
+                ? "المبلغ أكبر من المتبقي المسموح."
+                : error.message.includes("base salary")
+                  ? "يوجد راتب أساسي بالفعل. عدّله بدلاً من إنشاء راتب مكرر."
+                  : "لم تُحفظ العملية. راجع المبلغ والمواعيد والبيانات ثم أعد المحاولة.";
+        throw new Error(text);
+      }
       finishMutation(uid, pending.current.key);
       pending.current = null;
       await onDone();

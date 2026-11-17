@@ -30,6 +30,22 @@ do $$begin
 end$$;
 SQL
 done
+if [[ "${2:-}" == "salary" ]];then
+ # A legacy same-title pair must be preserved as two identities in the new forecasts.
+ sql <<'SQL'
+set role authenticated;
+select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
+select public.plan_command(gen_random_uuid(),'create','{"title":"Legacy same name","month":"2026-11-01","due_date":"2026-11-01","kind":"requirement","mode":"direct","amount_minor":3000,"recurring":true}');
+select public.plan_command(gen_random_uuid(),'create','{"title":"Legacy same name","month":"2026-11-01","due_date":"2026-11-01","kind":"requirement","mode":"direct","amount_minor":5000,"recurring":true}');
+reset role;
+SQL
+ sql < supabase/migrations/202611170006_salary_planner.sql
+ sql < supabase/tests/salary.sql
+ sql < supabase/tests/salary-legacy.sql
+ checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/salary-readiness.sql)
+ printf "%s\n" "$checks"
+ if [[ "$checks" == *"|f"* ]];then exit 1;fi
+fi
 if [[ "$phase" -ge 5 ]];then
  readiness=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/application-readiness.sql)
  printf "%s\n" "$readiness"
