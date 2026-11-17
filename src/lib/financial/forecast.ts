@@ -54,7 +54,7 @@ export function operationDueInMonth(
   card: CardConfig,
   month: string,
 ): number {
-  if (op.type === "repayment") return 0;
+  if (op.type === "repayment") return (op.firstDueMonth === month ? -op.amountMinor : 0);
   if (op.type === "installment") {
     const first = op.firstDueMonth || statementDueMonth(op.date, card.statementDay, card.dueMonthOffset);
     const periods = Math.max(1, Math.trunc(op.periods));
@@ -113,7 +113,7 @@ export function forecastMonth(
     required: minor(required),
     optional: minor(optional),
     scheduled: minor(scheduled),
-    cardDue: minor(cardDue),
-    remaining: minor(income - required - optional - scheduled - cardDue),
+    cardDue: Math.max(0, minor(cardDue)),
+    remaining: minor(income - required - optional - scheduled - Math.max(0, cardDue)),
   };
 }
