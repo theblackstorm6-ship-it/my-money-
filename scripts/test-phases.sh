@@ -5,7 +5,7 @@ name="my-money-phases-$$"
 trap 'docker rm -fv "$name" >/dev/null 2>&1 || true' EXIT
 docker run --tmpfs /var/lib/postgresql/data:rw --name "$name" -e POSTGRES_PASSWORD=test-only-password -d postgres:17 >/dev/null
 for attempt in {1..60};do if docker exec "$name" pg_isready -U postgres >/dev/null 2>&1;then break;fi;sleep 1;done
-sql(){ docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1; }
+sql(){ docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 "$@"; }
 sql < tests/integration/bootstrap.sql
 sql < supabase/migrations/202611160001_foundation.sql
 sql < supabase/tests/ledger.sql
@@ -39,7 +39,15 @@ select public.plan_command(gen_random_uuid(),'create','{"title":"Legacy same nam
 select public.plan_command(gen_random_uuid(),'create','{"title":"Legacy same name","month":"2026-11-01","due_date":"2026-11-01","kind":"requirement","mode":"direct","amount_minor":5000,"recurring":true}');
 reset role;
 SQL
- sql < supabase/migrations/202611170006_salary_planner.sql
+ # Model Supabase's existing confirmed owner for the read-only upgrade preflight.
+ sql <<'SQL'
+alter table auth.users add column email_confirmed_at timestamptz;
+update auth.users set email_confirmed_at=now();
+SQL
+ preflight=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/before-salary-migration.sql)
+ printf "%s\n" "$preflight"
+ if [[ "$preflight" != "t|t|t|t|t|t" ]];then echo 'Salary migration preflight failed' >&2;exit 1;fi
+ sql --single-transaction < supabase/migrations/202611170006_salary_planner.sql
  sql < supabase/tests/salary.sql
  sql < supabase/tests/salary-legacy.sql
  checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/salary-readiness.sql)

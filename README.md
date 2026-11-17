@@ -2,6 +2,8 @@
 
 The existing private Arabic RTL PWA, redesigned around **“How much of next month's salary will remain?”** React/TypeScript/Vite, Supabase Auth/PostgreSQL/RLS, EGP integer minor units and Africa/Cairo dates remain unchanged. The existing owner, database, environment settings, deployment and PWA infrastructure are retained.
 
+**Windows laptop trial:** follow [the local setup guide](docs/WINDOWS-LOCAL.md) for the correct branch, exact migration procedure, PowerShell commands and manual test order. Hosting and iPhone installation are deferred until the local trial passes.
+
 ## Run the updated application
 
 Use branch `feature/salary-first-credit-forecast` (PR #1). Node 22.12+ is required.
