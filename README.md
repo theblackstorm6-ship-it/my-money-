@@ -2,6 +2,8 @@
 
 The existing private Arabic RTL PWA, redesigned around **“How much of next month's salary will remain?”** React/TypeScript/Vite, Supabase Auth/PostgreSQL/RLS, EGP integer minor units and Africa/Cairo dates remain unchanged. The existing owner, database, environment settings, deployment and PWA infrastructure are retained.
 
+**Approved complete financial reset:** the owner now authorizes removing all experimental finances, including December. Use the [single ready-to-run SQL and instructions](docs/FULL-FINANCIAL-RESET.md) for that one-time reset; no Auth/project reset or new migration is needed.
+
 **Latest update:** [Arabic/English UI, black dark mode, Cash/Debit/Credit and Salary Allocation](docs/BILINGUAL-ALLOCATION.md), with complete guarded migration **009** after 008. [December cleanup](docs/DECEMBER-CLEANUP.md) is preview-only until reviewed, backed up and explicitly confirmed.
 
 **Universal financial actions:** [migration 008 and local test steps](docs/UNIVERSAL-LIFECYCLE.md) add month-only/forward edits, single-occurrence cancellation, future stopping, safe corrections and ordinary recurring association contributions. Run the complete guarded 008 package after 007.
