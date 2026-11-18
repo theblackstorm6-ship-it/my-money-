@@ -10,7 +10,7 @@ Pause financial entry while reviewing/performing cleanup. Any new data invalidat
 
 Review its result sets:
 
-1. `preview_sha256`: identifies this exact financial snapshot. A changed record invalidates it.
+1. `preview_sha256`: identifies this exact financial snapshot **and its preservation/deletion decisions**. Changed records or changed decisions invalidate it.
 2. Counts per table: preserved records and proposed deletions.
 3. The exact private records marked **PRESERVE** or **PROPOSE DELETE**. Check your December entries and their relationships here. Do not post these financial rows in chat.
 4. A private `financial_backup_envelope` JSON object with its checksum. Copy only that cell’s object (starting with `{"format":`), save it as a `.json` file, and keep it private. Settings → Restore can verify the file without applying it. This is financial data, not an Auth/schema backup.
@@ -22,8 +22,9 @@ You may share only the summary counts and questions about unexpected classificat
 - December salary/income/obligation rules, including essential recurring definitions that began earlier, and future versions of the same December series.
 - Confirmations by **financial target month**, even when entered in November. Financial movement timestamps are used only for independent movements and explicit card financial dates, not as a blanket deletion filter.
 - December card dues, their purchases, complete relevant card histories, profiles and allocations. Retaining the complete card history is deliberately conservative: isolated old cards can be removed, but unrelated transactions on a required card remain for review rather than silently changing real liability.
-- Existing contracts with December schedules, their complete payment schedules, original journals and payment histories. Repayments cannot be detached from principal.
+- Existing contracts with December schedules, their complete payment schedules, original principal journals, adjustments and payment histories. Repayments cannot be detached from principal.
 - Account locations, necessary opening balances, complete ledger journals, both sides of reversals, and earlier legacy plan parents required by December items.
+- The shared cash/bank pool backing a retained legacy funded envelope, even when that old reserve has no direct account reference. These ambiguous locations are retained for explicit review.
 - Undated wishlist items, which cannot safely be classified by financial target month, and December-approved wishes.
 - All salary preferences, settings and idempotency history. All authentication/users/owner membership, schema, migrations, RLS, environment settings and integrations remain untouched.
 
