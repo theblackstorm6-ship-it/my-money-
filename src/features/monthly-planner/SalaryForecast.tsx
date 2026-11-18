@@ -50,9 +50,9 @@ export function SalaryForecast({
         <button className="hero-link" onClick={() => onAdd({ type: "buffer" })}>
           {tr("m128")} {M(data.buffer_minor)} <span>{tr("m129")}</span>
         </button>
+        {userId && <ItemNotes entity="buffer" id={userId} />}
       </section>
       <Allocation data={data} onAdd={onAdd} />
-      {userId && <ItemNotes entity="buffer" id={userId} />}
       <div className="salary-stats">
         {stats.map(([title, amount, icon, color]) => (
           <article key={title} className={"salary-stat " + color}>

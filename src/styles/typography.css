@@ -477,3 +477,6 @@ textarea[name="notes"] {
 .card-with-notes > .bank-card {
   width: 100%;
 }
+
+.salary-hero .item-notes .note-text,
+.salary-hero .item-notes .note-action { color: #fff; }
