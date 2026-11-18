@@ -2,7 +2,7 @@
 set -euo pipefail
 phase=${1:-5}
 name="my-money-phases-$$"
-trap 'docker rm -fv "$name" >/dev/null 2>&1 || true' EXIT
+trap 'docker rm -fv "$name" >/dev/null 2>&1 || true; rm -f "${guarded_sql:-}" "${guard_log:-}"' EXIT
 docker run --tmpfs /var/lib/postgresql/data:rw --name "$name" -e POSTGRES_PASSWORD=test-only-password -d postgres:17 >/dev/null
 for attempt in {1..60};do if docker exec "$name" pg_isready -U postgres >/dev/null 2>&1;then break;fi;sleep 1;done
 sql(){ docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 "$@"; }
@@ -47,7 +47,41 @@ SQL
  preflight=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/before-salary-migration.sql)
  printf "%s\n" "$preflight"
  if [[ "$preflight" != "t|t|t|t|t|t" ]];then echo 'Salary migration preflight failed' >&2;exit 1;fi
- sql --single-transaction < supabase/migrations/202611170006_salary_planner.sql
+ guarded_sql=$(mktemp)
+ guard_log=$(mktemp)
+ node scripts/prepare-salary-migration.mjs "$guarded_sql"
+ # Reproduce a 96-line truncated paste: BEGIN exists, COMMIT does not.
+ # The connection closes with no SQL error, but none of its DDL persists.
+ node --input-type=module <<'JS' | sql
+import {readFileSync} from 'node:fs';
+const prefix='-- Existing My Money project only; apply after all six preflight booleans are true.\n-- Contains the complete original migration 006, unchanged, inside one transaction.\nBEGIN;\n\n';
+const source=readFileSync('supabase/migrations/202611170006_salary_planner.sql','utf8');
+process.stdout.write((prefix+source).split('\n').slice(0,96).join('\n')+'\n');
+JS
+ sql <<'SQL'
+do $$begin
+ if to_regclass('public.credit_dues') is not null or to_regprocedure('public.billing_date(date,integer,integer,integer)') is not null then raise exception 'Truncated migration unexpectedly persisted';end if;
+ raise notice 'PASS: truncated 96-line transaction reports no SQL error but rolls back on disconnect';
+end$$;
+SQL
+ # Simulate a committed selected fragment in this disposable database only.
+ node --input-type=module <<'JS' | sql
+import {readFileSync} from 'node:fs';
+const s=readFileSync('supabase/migrations/202611170006_salary_planner.sql','utf8');
+process.stdout.write(s.slice(s.indexOf('create function public.billing_date'),s.indexOf('create function public.reverse_journal')));
+JS
+ if sql < "$guarded_sql" > "$guard_log" 2>&1;then echo 'FAIL: partial schema accepted' >&2;exit 1;fi
+ sql <<'SQL'
+-- Test fixture cleanup only. This never runs on the hosted database.
+do $$begin
+ if to_regprocedure('public.billing_date(date,integer,integer,integer)') is null or to_regclass('public.salary_rules') is not null then raise exception 'Partial-schema guard changed the database';end if;
+ raise notice 'PASS: guarded migration refuses a partial schema without changing it';
+end$$;
+drop function public.billing_date(date,integer,integer,integer);
+SQL
+ sql < "$guarded_sql"
+ if sql < "$guarded_sql" > "$guard_log" 2>&1;then echo 'FAIL: repeated migration accepted' >&2;exit 1;fi
+ echo 'PASS: guarded migration refuses a second application'
  sql < supabase/tests/salary.sql
  sql < supabase/tests/salary-legacy.sql
  checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/salary-readiness.sql)

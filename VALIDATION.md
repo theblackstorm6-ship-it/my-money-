@@ -7,7 +7,7 @@ Scope: the user's Salary Forecast & Credit Card Planner redesign, implemented on
 | Check | Result | Scope |
 | --- | --- | --- |
 | Vitest | 35 passed | Exact minor units/Arabic digits, Cairo boundaries, backup integrity/CSV safety, salary/credit helpers, recurring identity and cutoff behavior |
-| PostgreSQL upgrade + financial suite | 124 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–006, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
+| PostgreSQL upgrade + financial suite | 127 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–006, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
 | Readiness | 30 passed | 16 salary checks plus 14 application checks: RLS/grants, helper isolation, balanced journals and bounded allocations |
 | Original integration suite | Passed | Foundation/provisioning, concurrent idempotency, owner repeat safety, second-owner denial and reconciliation |
 | Mobile browser contracts / PWA | 6 passed | Next-month landing, navigation/themes/sign-in boundary, relevant Smart Add fields, preserved old browser drafts, production offline shell/API cache exclusion |
@@ -42,3 +42,7 @@ Separate fixture-based tests check next-month default, four tabs, month navigati
 - No real Notion financial records were imported. Any prior private review file remains outside the repository. Old browser-only drafts are exported for review, not automatically posted.
 - Bank calendars/holidays, installment allocation decisions, advance fees/interest, initial card debt and old-installment mappings require owner confirmation. No bank connection, automatic interest accrual or push/background reminders are implemented.
 - Backup restore deliberately rejects conflicting live records rather than replacing them. Application exports do not back up Auth credentials or owner administration. See [README.md](README.md) and [docs/PRD.md](docs/PRD.md).
+
+## Migration packaging/recovery regression (18 November 2026)
+
+The provided original 651-line SQL file/ZIP was byte-checked against the full migration source. The reported last line matches line 96 of that wrapper. The disposable database suite reproduces a first-96-lines execution that returns no SQL error but loses uncommitted DDL on disconnect. It then verifies partial-schema refusal, applies the full guarded package with Auth/owner fingerprints and readiness checks before COMMIT, receives `MIGRATION_006_COMMITTED`, and rejects a second application. The suite now reports 127 PASS assertions. The actual hosted attempt remains unverified pending the catalog diagnostic; no hosted recovery/reset was executed.

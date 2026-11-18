@@ -26,17 +26,17 @@ Open the **existing** Supabase project's SQL Editor. Use the default `postgres` 
 
 1. Open `supabase/checks/before-salary-migration.sql` in Notepad, copy its entire contents into a new SQL query and run it. All six booleans must be true.
 2. If `migration_006_not_applied` is false, **do not run 006 again**. Run the two readiness files below and share any errors/false results for inspection.
-3. When all six preflight values are true, clear the SQL Editor and paste `BEGIN;` on its own line, then the **complete contents** of `supabase/migrations/202611170006_salary_planner.sql`, then `COMMIT;` on its own line. Select/run the entire script together. Nothing inside the original migration needs editing; there are no account UUID or password placeholders.
+3. If an earlier migration attempt was truncated or readiness reports a missing table, follow [the diagnostic/recovery procedure](MIGRATION-006-RECOVERY.md) first. Do not blindly rerun any migration.
+4. For an unapplied migration, use the supplied **`006-complete-guarded.sql`** file. It contains the full unchanged original migration, a preflight guard, transaction boundaries, authentication/owner preservation checks and a completeness/readiness guard. Nothing inside it needs editing. Open it in Notepad, use Ctrl+A then Ctrl+C, clear a new SQL Editor query, paste, and run the **entire** query with no subset selected.
+5. The last visible statement must return **`MIGRATION_006_COMMITTED`**, with `credit_dues_exists` and `forecast_api_exists` both true. "Success. No rows returned" alone is not sufficient confirmation. On any error, do not continue with fragments; share only the error text.
 
-The complete query has this structure (the middle comment is an explanation, not the migration):
+The guarded file is supplied as a download in chat. Developers can regenerate it without connecting to a database:
 
-```sql
-BEGIN;
--- Paste every line of 202611170006_salary_planner.sql here.
-COMMIT;
+```powershell
+node scripts/prepare-salary-migration.mjs "$env:TEMP\006-complete-guarded.sql"
 ```
 
-Do not execute the three-line example by itself. A downloadable SQL file supplied in chat contains the actual complete migration with these transaction boundaries already added. On any error, do not continue with fragments or rerun the migration: run `ROLLBACK;` if the editor reports an aborted transaction, then share only the error text.
+The application migration source remains `supabase/migrations/202611170006_salary_planner.sql`; do not edit it or apply both files. They are the same migration, packaged differently.
 
 After success, run these files separately in new queries:
 
