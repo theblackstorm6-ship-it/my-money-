@@ -113,6 +113,19 @@ JS
  lifecycle=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/universal-lifecycle-readiness.sql)
  printf "%s\n" "$lifecycle"
  if [[ "$lifecycle" == *"|f"* ]];then exit 1;fi
+ node --input-type=module <<'JS'
+import {readFileSync} from 'node:fs';
+if(!readFileSync('supabase/checks/009-complete-transaction.sql','utf8').includes(readFileSync('supabase/migrations/202611180009_payment_allocation.sql','utf8')))throw Error('009 package/source drift');
+JS
+ sql < supabase/checks/009-complete-transaction.sql
+ if sql < supabase/checks/009-complete-transaction.sql > "$guard_log" 2>&1;then echo 'FAIL: repeated migration009 accepted' >&2;exit 1;fi
+ echo 'PASS: guarded009 refuses a second application'
+ if sql < supabase/maintenance/december-cleanup-apply.sql > "$guard_log" 2>&1;then echo 'FAIL: unconfirmed cleanup accepted' >&2;exit 1;fi
+ echo 'PASS: cleanup refuses destructive execution without verified backup and confirmation'
+ sql < supabase/checks/payment-allocation-readiness.sql
+ sql < supabase/tests/payment-allocation.sql
+ sql < supabase/tests/december-cleanup-setup.sql
+ node scripts/test-december-cleanup.mjs | sql
  checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/salary-readiness.sql)
  printf "%s\n" "$checks"
  if [[ "$checks" == *"|f"* ]];then exit 1;fi

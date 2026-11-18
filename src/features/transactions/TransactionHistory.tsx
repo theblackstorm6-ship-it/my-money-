@@ -1,19 +1,9 @@
+import { Icon } from "../../components/ui/Icon";
+import { t as tr, locale } from "../../lib/i18n";
 import type { Account, Transaction } from "../../types";
 import { money } from "../../lib/financial/money";
 import { Empty } from "../../components/ui/State";
-const names: Record<string, string> = {
-  income: "دخل",
-  expense: "مصروف",
-  transfer: "تحويل",
-  opening: "رصيد افتتاحي",
-  principal: "أصل دين / سداد",
-  purchase_credit: "شراء بالتقسيط",
-  association: "جمعية",
-  obligation_opening: "رصيد التزام سابق",
-  reversal: "قيد عكسي",
-  card_refund: "استرداد بطاقة",
-  balance_adjustment: "تسوية رصيد",
-};
+
 export function TransactionHistory({
   accounts,
   transactions,
@@ -29,22 +19,44 @@ export function TransactionHistory({
   onEdit?: (t: Transaction) => void;
   onCancel?: (t: Transaction) => void;
 }) {
+  const names: Record<string, string> = {
+    income: tr("m184"),
+    expense: tr("m185"),
+    transfer: tr("m557"),
+    opening: tr("m563"),
+    principal: tr("m564"),
+    purchase_credit: tr("m059"),
+    association: tr("m040"),
+    obligation_opening: tr("m565"),
+    reversal: tr("m566"),
+    card_refund: tr("m567"),
+    balance_adjustment: tr("m568"),
+  };
+
   return (
     <section className="panel">
       <div className="section-head">
-        <h2>آخر المعاملات</h2>
-        <span className="muted small">آخر ١٠٠ معاملة</span>
+        <h2>{tr("m569")}</h2>
+        <span className="muted small">{tr("m570")}</span>
       </div>
       {transactions.length ? (
         transactions.map((t) => (
           <article className="transaction" key={t.id}>
             <div className={"transaction-icon " + t.kind}>
-              {t.kind === "income" ? "↙" : t.kind === "expense" ? "↗" : "⇄"}
+              <Icon
+                name={
+                  t.kind === "income"
+                    ? "income"
+                    : t.kind === "expense"
+                      ? "budget"
+                      : "transfer"
+                }
+              />
             </div>
             <div className="grow">
               <strong>
                 {t.description || names[t.kind]}
-                {reversedIds.includes(t.id) ? " · معكوس" : ""}
+                {reversedIds.includes(t.id) ? tr("m571") : ""}
               </strong>
               <p className="muted small">
                 {names[t.kind]}
@@ -58,7 +70,7 @@ export function TransactionHistory({
                       "")
                   : ""}{" "}
                 ·{" "}
-                {new Intl.DateTimeFormat("ar-EG", {
+                {new Intl.DateTimeFormat(locale(), {
                   dateStyle: "medium",
                   timeZone: "Africa/Cairo",
                 }).format(new Date(t.created_at))}
@@ -68,20 +80,18 @@ export function TransactionHistory({
                 !linkedIds.includes(t.id) &&
                 ["income", "expense", "transfer"].includes(t.kind) && (
                   <div className="row-actions">
-                    <button onClick={() => onEdit(t)}>
-                      تعديل القيد المستقل
+                    <button onClick={() => onEdit(t)}>{tr("m572")}</button>
+                    <button
+                      className="quiet danger"
+                      onClick={() => onCancel?.(t)}
+                    >
+                      {tr("m573")}
                     </button>
                     <button
                       className="quiet danger"
                       onClick={() => onCancel?.(t)}
                     >
-                      حذف بقيد عكسي
-                    </button>
-                    <button
-                      className="quiet danger"
-                      onClick={() => onCancel?.(t)}
-                    >
-                      إلغاء القيد المستقل
+                      {tr("m574")}
                     </button>
                   </div>
                 )}
@@ -92,7 +102,7 @@ export function TransactionHistory({
           </article>
         ))
       ) : (
-        <Empty>ستظهر معاملاتك هنا بعد تسجيل أول معاملة.</Empty>
+        <Empty>{tr("m575")}</Empty>
       )}
     </section>
   );

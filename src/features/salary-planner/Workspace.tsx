@@ -1,3 +1,15 @@
+import {
+  t as tr,
+  useLanguage,
+  setLanguage,
+  locale,
+  formatDate,
+} from "../../lib/i18n";
+import {
+  defaultPaymentChannel,
+  savePaymentChannel,
+  type PaymentChannel,
+} from "../../lib/financial/preferences";
 import { Icon } from "../../components/ui/Icon";
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -36,7 +48,25 @@ export function Workspace({
   onTheme: (s: string) => void;
   online: boolean;
 }) {
-  const [tab, setTab] = useState("home"),
+  const language = useLanguage();
+  const [defaultChannel, setDefaultChannel] = useState(defaultPaymentChannel);
+  const [tab, setTab] = useState(() => {
+      try {
+        const v = localStorage.getItem("my-money:tab");
+        return [
+          "home",
+          "income",
+          "budget",
+          "cards",
+          "wishlist",
+          "settings",
+        ].includes(v ?? "")
+          ? v!
+          : "home";
+      } catch {
+        return "home";
+      }
+    }),
     [month, setMonth] = useState(() => nextMonth(currentMonth())),
     [version, setVersion] = useState(0),
     [intent, setIntent] = useState<SmartIntent | null>(null),
@@ -47,6 +77,11 @@ export function Workspace({
   );
   const finance = useFinance(session.user.id),
     salary = useSalary(month, finance.revision + version);
+  useEffect(() => {
+    try {
+      localStorage.setItem("my-money:tab", tab);
+    } catch {}
+  }, [tab]);
   const refresh = async () => {
     setVersion((v) => v + 1);
     await finance.reload();
@@ -64,7 +99,7 @@ export function Workspace({
     return () => document.removeEventListener("visibilitychange", listener);
   }, []);
   const reverse = (p: PaidRow) => {
-    if (window.confirm("عكس هذا التأكيد مع الاحتفاظ بالسجل الأصلي؟"))
+    if (window.confirm(tr("m460")))
       void command.run(
         p.source === "salary"
           ? "reverse_payment"
@@ -95,15 +130,16 @@ export function Workspace({
             setIntent(null);
           }}
         >
-          <span className="logo">م</span>
+          <span className="logo">{tr("m005")}</span>
           <span>
-            أموالي<small>SALARY & CREDIT PLANNER</small>
+            {tr("m006")}
+            <small>{tr("tagline")}</small>
           </span>
         </button>
         <div className="header-actions">
           <button
             className="icon-button"
-            aria-label="تنبيهات الاستحقاق"
+            aria-label={tr("m461")}
             onClick={() => setNotifications((v) => !v)}
           >
             <Icon name="bell" />
@@ -113,7 +149,7 @@ export function Workspace({
           </button>
           <button
             className="icon-button"
-            aria-label="الإعدادات"
+            aria-label={tr("m462")}
             onClick={() => setTab("settings")}
           >
             <Icon name="settings" />
@@ -122,7 +158,7 @@ export function Workspace({
       </header>
       {!online && (
         <p role="status" className="notice">
-          أنت غير متصل. يلزم الاتصال للمزامنة وتأكيد العمليات.
+          {tr("m463")}
         </p>
       )}
       <RecoveryBanner
@@ -137,10 +173,10 @@ export function Workspace({
           <div className="workspace-heading">
             <div>
               <span className="eyebrow">
-                {tab === "home" ? "الراتب القادم، بصورة أوضح" : "خطتك الشهرية"}
+                {tab === "home" ? tr("m464") : tr("m465")}
               </span>
               <h2>
-                {new Intl.DateTimeFormat("ar-EG", {
+                {new Intl.DateTimeFormat(locale(), {
                   month: "long",
                   year: "numeric",
                   timeZone: "Africa/Cairo",
@@ -155,21 +191,18 @@ export function Workspace({
           .map((v, i) => (
             <ErrorMessage key={i}>{v}</ErrorMessage>
           ))}
-        {salary.data && salary.data.ux_version !== 8 && (
+        {salary.data && salary.data.ux_version !== 9 && (
           <p role="alert" className="notice">
-            شاشات الإدارة الجديدة تتطلب migration 008 بعد 007. لا تعِد تشغيل
-            migration 006.
+            {tr("newMigration")}
           </p>
         )}
         {salary.error && (
-          <button onClick={() => void salary.reload()}>
-            إعادة تحميل الخطة
-          </button>
+          <button onClick={() => void salary.reload()}>{tr("m467")}</button>
         )}
         {notifications && (
           <section className="panel notification-panel">
-            <h2>تنبيهات الاستحقاق</h2>
-            <p className="muted">تنبيهات داخل التطبيق فقط، دون ربط بالبنوك.</p>
+            <h2>{tr("m461")}</h2>
+            <p className="muted">{tr("m468")}</p>
             {[
               ...(salary.data?.notifications ?? []),
               ...(salary.data?.overdue ?? []),
@@ -185,35 +218,78 @@ export function Workspace({
               >
                 <span>
                   {n.title}
-                  <small>{n.due_date}</small>
+                  <small>{formatDate(n.due_date)}</small>
                 </span>
                 <b>{M(n.remaining_minor)}</b>
               </button>
             ))}
             {!salary.data?.notifications.length &&
-              !salary.data?.overdue.length && (
-                <p>لا توجد استحقاقات قريبة أو متأخرة.</p>
-              )}
+              !salary.data?.overdue.length && <p>{tr("m469")}</p>}
           </section>
         )}
         {tab === "settings" ? (
           <>
             <div className="section-intro">
               <div>
-                <h1>الإعدادات والبيانات</h1>
-                <p>نفس الحساب ونفس قاعدة البيانات، مع سجل مالي محفوظ.</p>
+                <h1>{tr("m470")}</h1>
+                <p>{tr("m471")}</p>
               </div>
             </div>
             <section className="panel">
               <label>
-                المظهر
-                <select value={theme} onChange={(e) => onTheme(e.target.value)}>
-                  <option value="light">فاتح</option>
-                  <option value="dark">داكن</option>
+                {tr("m472")}
+                <select
+                  aria-label={tr("m472")}
+                  value={theme}
+                  onChange={(e) => onTheme(e.target.value)}
+                >
+                  <option value="system">{tr("system")}</option>
+                  <option value="light">{tr("m473")}</option>
+                  <option value="dark">{tr("m474")}</option>
+                </select>
+              </label>
+              <label>
+                {tr("language")}
+                <select
+                  aria-label={tr("language")}
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as "ar" | "en")}
+                >
+                  <option value="ar">{tr("arabicLanguage")}</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <label>
+                {tr("defaultMethod")}
+                <select
+                  aria-label={tr("defaultMethod")}
+                  value={defaultChannel}
+                  onChange={(e) => {
+                    const v = e.target.value as PaymentChannel;
+                    setDefaultChannel(v);
+                    savePaymentChannel(v);
+                  }}
+                >
+                  {(["cash", "debit", "bank", "split"] as const).map((v) => (
+                    <option key={v} value={v}>
+                      {tr(v)}
+                    </option>
+                  ))}
                 </select>
               </label>
               <p>EGP · Africa/Cairo</p>
-              <button onClick={() => setTab("income")}>الدخل والراتب</button>
+              <section className="notice">
+                <h2>{tr("cleanup")}</h2>
+                <p>{tr("cleanupPending")}</p>
+                <a
+                  href="https://github.com/theblackstorm6-ship-it/my-money-/blob/feature/salary-first-credit-forecast/docs/DECEMBER-CLEANUP.md"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {tr("cleanupDownload")}
+                </a>
+              </section>
+              <button onClick={() => setTab("income")}>{tr("m137")}</button>
               <label className="check-label">
                 <input
                   type="checkbox"
@@ -229,42 +305,38 @@ export function Workspace({
                       });
                   }}
                 />
-                إخفاء البطاقات من التنقل الرئيسي
+                {tr("m475")}
               </label>
-              <button onClick={() => setTab("cards")}>
-                إدارة البطاقات الاختيارية
-              </button>
+              <button onClick={() => setTab("cards")}>{tr("m476")}</button>
               <button onClick={() => setIntent({ type: "account" })}>
-                إضافة حساب نقدي / بنكي
+                {tr("m477")}
               </button>
               <button
                 className="quiet"
                 onClick={async () => {
                   const r = await supabase!.auth.signOut();
-                  if (r.error) setNotice("تعذر تسجيل الخروج. أعد المحاولة.");
+                  if (r.error) setNotice(tr("m478"));
                 }}
               >
-                تسجيل الخروج
+                {tr("m479")}
               </button>
             </section>
             <section className="panel">
-              <h2>مراجعة سجلات البطاقات الموجودة</h2>
-              <p>
-                هذه بيانات فعلية من حساباتك السابقة؛ لا ينشئ التطبيق بطاقات أو
-                أرصدة تجريبية تلقائياً. الإخفاء لا يلغي ديناً حقيقياً أو يغيّر
-                توقعات السداد.
-              </p>
+              <h2>{tr("m480")}</h2>
+              <p>{tr("m481")}</p>
               {salary.data?.credit_account_review?.length ? (
                 salary.data.credit_account_review.map((c) => (
                   <div className="due-line" key={c.id}>
                     <div>
                       <strong>{c.name}</strong>
                       <small>
-                        {c.configured ? "مضبوطة يدوياً" : "حساب سابق غير مضبوط"}{" "}
-                        · {c.created_at.slice(0, 10)} · رصيد افتتاحي{" "}
+                        {c.configured ? tr("m482") : tr("m483")} ·{" "}
+                        {c.created_at.slice(0, 10)} {tr("m484")}{" "}
                         {M(c.opening_minor)}
                       </small>
-                      <small>الرصيد الفعلي {M(c.balance_minor)}</small>
+                      <small>
+                        {tr("m485")} {M(c.balance_minor)}
+                      </small>
                     </div>
                     {c.archived ? (
                       <button
@@ -273,57 +345,45 @@ export function Workspace({
                           void command.run("card_restore", { card_id: c.id })
                         }
                       >
-                        استعادة البطاقة
+                        {tr("m486")}
                       </button>
                     ) : (
                       <button
                         className="quiet danger"
                         disabled={command.busy}
                         onClick={() => {
-                          if (
-                            window.confirm(
-                              "إغلاق هذا الحساب؟ لا يُسمح بذلك مع أي رصيد أو التزام قائم.",
-                            )
-                          )
+                          if (window.confirm(tr("m487")))
                             void command.run("card_archive", { card_id: c.id });
                         }}
                       >
-                        إغلاق / حذف
+                        {tr("m488")}
                       </button>
                     )}
                   </div>
                 ))
               ) : (
-                <p>لا توجد حسابات بطاقات.</p>
+                <p>{tr("m489")}</p>
               )}
             </section>
             <DataTools onRefresh={refresh} />
             {legacy && (
               <section className="panel">
-                <h2>توقعات متصفح قديمة</h2>
-                <p>
-                  توجد بيانات من النسخة التجريبية السابقة. لم تُحذف أو تُعتمد
-                  كقيود فعلية. صدّرها للمراجعة ثم أدخل المعتمد عبر الإضافة الذكية
-                  للمزامنة.
-                </p>
+                <h2>{tr("m490")}</h2>
+                <p>{tr("m491")}</p>
                 <button
                   onClick={() =>
                     download("my-money-browser-forecast-review.json", legacy)
                   }
                 >
-                  تنزيل بيانات المتصفح للمراجعة
+                  {tr("m492")}
                 </button>
               </section>
             )}
             <details className="panel">
-              <summary>الحسابات والسجل المحاسبي السابق</summary>
-              <p>
-                الأقساط المرتبطة ببطاقة تُسدد من تبويب البطاقات. القيود النقدية
-                المستقلة تغير الرصيد الفعلي؛ لتسوية بند في الخطة استخدم «تسجيل
-                الدفع» في الميزانية.
-              </p>
+              <summary>{tr("m493")}</summary>
+              <p>{tr("m494")}</p>
               <button onClick={() => setIntent({ type: "transaction" })}>
-                قيد نقدي / تحويل بين الحسابات
+                {tr("m495")}
               </button>
               <AccountList accounts={finance.accounts} online={online} />
               <TransactionHistory
@@ -335,20 +395,13 @@ export function Workspace({
                   setIntent({ type: "journal_edit", transaction: t })
                 }
                 onCancel={(t) => {
-                  if (
-                    window.confirm(
-                      "عكس هذا القيد المستقل مع الاحتفاظ بتاريخه؟ القيود المرتبطة تُدار من مصدرها.",
-                    )
-                  )
+                  if (window.confirm(tr("m496")))
                     void command.run("journal_cancel", { id: t.id });
                 }}
               />
               <section className="panel">
-                <h2>تصحيح العقود والأقساط السابقة</h2>
-                <p>
-                  يلزم عكس مدفوعات العقد أو فك ربطه بالبطاقة قبل تعديل أصله؛
-                  تُحفظ جميع القيود السابقة.
-                </p>
+                <h2>{tr("m497")}</h2>
+                <p>{tr("m498")}</p>
                 {salary.data?.legacy_contracts?.map((c) => (
                   <div className="due-line" key={c.id}>
                     <strong>{c.title}</strong>
@@ -358,37 +411,25 @@ export function Workspace({
                         setIntent({ type: "legacy_contract_edit", contract: c })
                       }
                       onDelete={() => {
-                        if (
-                          window.confirm(
-                            "حذف عقد أنشئ بالخطأ؟ لا تُمحى مدفوعات مؤكدة؛ استخدم إيقاف المتبقي إذا أُلغي فعلاً.",
-                          )
-                        )
+                        if (window.confirm(tr("m499")))
                           void command.run("legacy_contract_cancel", {
                             id: c.id,
                           });
                       }}
                       onCancel={() => {
-                        if (
-                          window.confirm(
-                            "إلغاء العقد غير المؤكد بقيد عكسي مع حفظ التاريخ؟",
-                          )
-                        )
+                        if (window.confirm(tr("m500")))
                           void command.run("legacy_contract_cancel", {
                             id: c.id,
                           });
                       }}
                       onStop={() => {
-                        if (
-                          window.confirm(
-                            "إيقاف المتبقي من الشهر المختار؟ للقسط الفعلي يجب أن يكون المتبقي أُلغي أو رُدّ فعلاً؛ سيُسجل تصحيح للمديونية مع حفظ المدفوعات. الدين الآخر القائم يجب تسويته أولاً.",
-                          )
-                        )
+                        if (window.confirm(tr("m501")))
                           void command.run("legacy_contract_stop", {
                             id: c.id,
                             month: month + "-01",
                           });
                       }}
-                      stopLabel="إيقاف المتبقي"
+                      stopLabel={tr("m210")}
                     />
                   </div>
                 ))}
@@ -405,7 +446,7 @@ export function Workspace({
           </>
         ) : salary.loading && !salary.data ? (
           <p className="panel" role="status">
-            جارٍ حساب خطة الراتب…
+            {tr("m502")}
           </p>
         ) : salary.data ? (
           <>
@@ -458,7 +499,7 @@ export function Workspace({
           </>
         ) : null}
       </main>
-      <footer>راتبك القادم، وقرارات أهدأ.</footer>
+      <footer>{tr("m019")}</footer>
       <BottomNav
         cardsHidden={cardsHidden}
         active={tab}

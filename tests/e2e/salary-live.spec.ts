@@ -212,7 +212,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await download.saveAs(path);
   const backup = JSON.parse(await readFile(path, "utf8"));
   const restored = await verifyBackup(backup);
-  expect(restored.schema_version).toBe(8);
+  expect(restored.schema_version).toBe(9);
   expect(restored.tables.credit_profiles).toHaveLength(1);
   expect(restored.tables.salary_rules.length).toBeGreaterThan(1);
   await page.getByText("استعادة نسخة مع مراجعة", { exact: true }).click();
@@ -503,15 +503,56 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   ).toBeVisible();
   await page.getByLabel("شهر التقرير").fill(month);
   await expect(
-    page
-      .getByRole("table")
-      .filter({
-        has: page
-          .locator("caption")
-          .filter({ hasText: "خطة الراتب مقابل الفعلي المحاسبي" }),
-      }),
+    page.getByRole("table").filter({
+      has: page
+        .locator("caption")
+        .filter({ hasText: "خطة الراتب مقابل الفعلي المحاسبي" }),
+    }),
   ).toBeVisible();
   await page.getByRole("button", { name: "الرئيسية", exact: true }).click();
+  await add("account");
+  await dialog().getByLabel("اسم الحساب").fill("بنك اختبار التوزيع");
+  await dialog().getByLabel("نوع الحساب").selectOption("bank");
+  await dialog().getByLabel("الرصيد الافتتاحي").fill("1000");
+  await dialog().getByRole("button", { name: "حفظ", exact: true }).click();
+  await expect(dialog()).not.toBeVisible();
+  await add("obligation");
+  await dialog()
+    .getByLabel("العنوان", { exact: true })
+    .fill("دفع كاش وخصم مباشر");
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("200");
+  await dialog()
+    .getByLabel("طريقة الدفع", { exact: true })
+    .selectOption("split");
+  await dialog().getByLabel("الجزء النقدي المخطط").fill("80");
+  await save();
+  await page.getByRole("button", { name: "الميزانية", exact: true }).click();
+  await page.getByRole("button", { name: /^المطلوب دفعه/ }).click();
+  const split = page.locator(".budget-tile").filter({
+    has: page.getByRole("heading", {
+      name: "دفع كاش وخصم مباشر",
+      exact: true,
+    }),
+  });
+  await split.getByRole("button", { name: "تسجيل الدفع", exact: true }).click();
+  await dialog().getByLabel("المبلغ النقدي", { exact: true }).fill("80");
+  await dialog().getByLabel("مبلغ بطاقة الخصم", { exact: true }).fill("120");
+  await dialog()
+    .getByRole("button", { name: "تأكيد الدفع / الاستلام", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  await expect(split).toContainText("تم الدفع");
+  await page.getByRole("button", { name: "الرئيسية", exact: true }).click();
+  const beforeWithdrawal = await page.locator(".salary-hero h1").innerText();
+  await page
+    .getByRole("button", { name: "سحب من البنك إلى الكاش", exact: true })
+    .click();
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("100");
+  await save();
+  await expect(page.locator(".salary-hero h1")).toHaveText(beforeWithdrawal);
+  await expect(
+    page.getByRole("region", { name: "توزيع المرتب", exact: true }),
+  ).toBeVisible();
   expect(errors).toEqual([]);
   expect(
     await page.evaluate(

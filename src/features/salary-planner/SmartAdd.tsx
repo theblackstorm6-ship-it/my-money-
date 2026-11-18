@@ -1,3 +1,6 @@
+import { Icon } from "../../components/ui/Icon";
+import { defaultPaymentChannel } from "../../lib/financial/preferences";
+import { t as tr, formatDate } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import type { Account } from "../../types";
 import { useCommand } from "../../hooks/useRows";
@@ -14,21 +17,7 @@ const toInput = (n: string | number | undefined) => {
   const v = BigInt(n ?? 0);
   return `${v / 100n}.${String(v % 100n).padStart(2, "0")}`;
 };
-const operations = [
-  ["salary", "💰 راتب أساسي متكرر"],
-  ["income", "✨ مكافأة / حافز / دخل إضافي"],
-  ["obligation", "📌 التزام أساسي"],
-  ["contribution", "🤝 مساهمة دورية — التزام عادي"],
-  ["optional", "🛍️ شراء اختياري مخطط"],
-  ["credit_purchase", "💳 شراء عادي بالبطاقة"],
-  ["credit_installment", "🧾 شراء بالتقسيط"],
-  ["credit_advance", "🏧 سحب نقدي"],
-  ["credit_repay", "↗ سداد بطاقة"],
-  ["credit_opening", "📅 قسط / دين بطاقة قائم"],
-  ["credit_configure", "▰ إضافة بطاقة"],
-  ["wish_create", "♡ إضافة إلى الرغبات"],
-  ["account", "🏦 حساب نقدي أو بنكي"],
-];
+
 export function SmartAdd({
   intent,
   month,
@@ -44,6 +33,32 @@ export function SmartAdd({
   onDone: () => Promise<void>;
   onClose: () => void;
 }) {
+  const operations = [
+    ["withdrawal", tr("withdrawal")],
+    ["salary", tr("m322")],
+    ["income", tr("m323")],
+    ["obligation", tr("m324")],
+    ["contribution", tr("m325")],
+    ["optional", tr("m326")],
+    ["credit_purchase", tr("m327")],
+    ["credit_installment", tr("m328")],
+    ["credit_advance", tr("m329")],
+    ["credit_repay", tr("m330")],
+    ["credit_opening", tr("m331")],
+    ["credit_configure", tr("m332")],
+    ["wish_create", tr("m333")],
+    ["account", tr("m334")],
+  ];
+
+  const [channel, setChannel] = useState(
+    (intent.type === "legacy_settle"
+      ? (intent.schedule?.payment_channel ?? "bank")
+      : undefined) ??
+      intent.payment?.payment_channel ??
+      intent.item?.payment_channel ??
+      intent.wish?.payment_channel ??
+      defaultPaymentChannel(),
+  );
   const [legacyId, setLegacyId] = useState(""),
     [existingEvent, setExistingEvent] = useState(""),
     [existingIncome, setExistingIncome] = useState("");
@@ -52,9 +67,7 @@ export function SmartAdd({
       intent.item?.method ?? intent.wish?.method ?? "cash",
     ),
     [emoji, setEmoji] = useState(
-      intent.item?.emoji ??
-        intent.wish?.emoji ??
-        (intent.type === "contribution" ? "🤝" : "📌"),
+      intent.item?.emoji ?? intent.wish?.emoji ?? "budget",
     ),
     [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -72,6 +85,9 @@ export function SmartAdd({
       data.profiles[0]?.card_id ??
       "",
   );
+  useEffect(() => {
+    if (!cardId && data.profiles.length) setCardId(data.profiles[0].card_id);
+  }, [cardId, data.profiles]);
   useEffect(() => {
     dialog.current?.showModal();
     return () => dialog.current?.close();
@@ -109,7 +125,8 @@ export function SmartAdd({
   const showAmount =
     type !== "credit_cancel" &&
     type !== "credit_configure" &&
-    type !== "account";
+    type !== "account" &&
+    !(type === "pay" && !incomePay && channel === "split");
   const amountDefault =
     type === "item_edit" && item?.cancelled
       ? (item.planned_minor ?? item.original_amount_minor ?? item.amount_minor)
@@ -133,12 +150,14 @@ export function SmartAdd({
                         wish?.amount_minor ??
                         item?.amount_minor);
   const selectCash = (
-    label = "الحساب النقدي / البنكي",
+    label = tr("m335"),
     name = "account_id",
+    choices = cash,
   ) => (
     <label>
       {label}
       <select
+        aria-label={label}
         name={name}
         defaultValue={
           name === "destination_id"
@@ -151,7 +170,7 @@ export function SmartAdd({
         }
         required
       >
-        {cash.map((a) => (
+        {choices.map((a) => (
           <option key={a.id} value={a.id}>
             {a.name}
           </option>
@@ -161,19 +180,20 @@ export function SmartAdd({
   );
   const selectCard = (
     <label>
-      البطاقة
+      {tr("m336")}
       <select
+        aria-label={tr("m336")}
         name="card_id"
         value={cardId}
         onChange={(e) => setCardId(e.target.value)}
         required
       >
         <option value="" disabled>
-          اختر بطاقة مضبوطة
+          {tr("m337")}
         </option>
         {data.profiles.map((p) => (
           <option key={p.card_id} value={p.card_id}>
-            {p.name} · متاح {M(p.available_minor)}
+            {p.name} {tr("m338")} {M(p.available_minor)}
           </option>
         ))}
       </select>
@@ -192,9 +212,7 @@ export function SmartAdd({
           ) ||
           (evt && ["credit_repay", "credit_advance"].includes(type)) ||
           evt?.kind === "refund") &&
-        !window.confirm(
-          "تأكيد التصحيح أو الإلغاء؟ يُحفظ القيد السابق ويُعكس بأمان قبل تسجيل التصحيح.",
-        )
+        !window.confirm(tr("m339"))
       )
         return;
       const form: Record<string, unknown> = Object.fromEntries(f.entries());
@@ -206,6 +224,7 @@ export function SmartAdd({
       if (type === "journal_edit") form.id = intent.transaction!.id;
       if (type === "legacy_contract_edit") form.id = contract!.id;
       if (type === "payment_edit") {
+        if (intent.payment?.source !== "credit") form.payment_channel = channel;
         form.id = intent.payment!.id;
         form.source = intent.payment!.source;
         form.transaction_id = intent.payment!.transaction_id;
@@ -250,6 +269,35 @@ export function SmartAdd({
         form.date = cairoDate();
         if (existingEvent) form.existing_event_id = existingEvent;
       }
+      if ((isRule && kind !== "income") || isWish) {
+        form.payment_channel = method === "cash" ? channel : null;
+        form.cash_share_minor =
+          method === "cash" && channel === "split"
+            ? parseMoney(String(f.get("cash_share") || "0"))
+            : 0;
+      }
+      if (isPay && item?.method === "cash" && !incomePay) {
+        if (channel === "split") {
+          action = "pay_split";
+          form.parts = [
+            {
+              payment_channel: "cash",
+              amount_minor: parseMoney(String(f.get("cash_part"))),
+              account_id: f.get("cash_account"),
+            },
+            {
+              payment_channel: "debit",
+              amount_minor: parseMoney(String(f.get("debit_part"))),
+              account_id: f.get("bank_account"),
+            },
+          ];
+        } else form.payment_channel = channel;
+      }
+      if (type === "withdrawal") {
+        form.title = tr("withdrawal");
+        form.source_id = f.get("source_id");
+        form.destination_id = f.get("destination_id");
+      }
       if (isCredit) {
         form.card_id = cardId || null;
         form.periods = Number(f.get("periods") || 1);
@@ -285,7 +333,8 @@ export function SmartAdd({
           form.interest_minor = parseMoney(String(f.get("interest")));
       }
       if (type === "legacy_settle") {
-        await legacy.run("settle", {
+        await command.run("legacy_pay", {
+          payment_channel: channel,
           schedule_id: intent.schedule!.id,
           account_id: f.get("account_id"),
           amount_minor: form.amount_minor,
@@ -300,33 +349,33 @@ export function SmartAdd({
         action = "credit_event_replace";
       await command.run(action, form);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "تحقق من البيانات.");
+      setError(e instanceof Error ? e.message : tr("m340"));
     }
   }
   const heading =
     type === "journal_edit"
-      ? "تصحيح قيد نقدي مستقل"
+      ? tr("m341")
       : type === "legacy_contract_edit"
-        ? "تصحيح عقد / قسط قائم"
+        ? tr("m342")
         : type === "payment_edit"
-          ? "تعديل مبلغ التأكيد"
+          ? tr("m343")
           : type === "pay"
             ? incomePay
-              ? "تأكيد استلام الدخل"
-              : "تسجيل دفعة"
+              ? tr("m344")
+              : tr("m345")
             : type === "item_edit"
-              ? "تعديل الالتزام"
+              ? tr("m346")
               : type === "credit_refund"
-                ? "استرداد شراء"
+                ? tr("m347")
                 : type === "credit_correct"
-                  ? "تصحيح القيمة والأقساط المستقبلية"
+                  ? tr("m348")
                   : type === "credit_cancel"
-                    ? "إلغاء إدخال خاطئ"
+                    ? tr("m349")
                     : type === "buffer"
-                      ? "هامش الأمان"
+                      ? tr("m128")
                       : type === "legacy_settle"
-                        ? "سداد التزام قائم"
-                        : "إضافة ذكية";
+                        ? tr("m350")
+                        : tr("m026");
   return (
     <dialog
       ref={dialog}
@@ -348,11 +397,11 @@ export function SmartAdd({
         </div>
         <button
           className="quiet"
-          aria-label="إغلاق الإضافة"
+          aria-label={tr("m351")}
           disabled={busy}
           onClick={onClose}
         >
-          ✕
+          <Icon name="close" />
         </button>
       </div>
       {!profile &&
@@ -372,8 +421,9 @@ export function SmartAdd({
           "legacy_contract_edit",
         ].includes(type) && (
           <label className="operation-select">
-            ماذا تريد أن تضيف؟
+            {tr("m352")}
             <select
+              aria-label={tr("m352")}
               value={type}
               onChange={(e) => {
                 setType(e.target.value);
@@ -411,18 +461,8 @@ export function SmartAdd({
       ) : (
         <form key={type} onSubmit={submit}>
           <fieldset disabled={busy} className="smart-fields">
-            {type === "contribution" && (
-              <p>
-                المساهمة التزام متكرر عادي. أضف أي قبض متوقع كبند دخل مستقل؛
-                الإيقاف لا يحذف قبضاً أو دفعة مؤكدة.
-              </p>
-            )}
-            {item?.cancelled && (
-              <p className="notice">
-                هذا البند متوقف. التعديل لا يعيد تفعيله؛ استخدم «إعادة هذا الشهر
-                فقط» أو التراجع عن الإيقاف.
-              </p>
-            )}
+            {type === "contribution" && <p>{tr("m353")}</p>}
+            {item?.cancelled && <p className="notice">{tr("m354")}</p>}
             {(isRule ||
               isWish ||
               [
@@ -434,7 +474,7 @@ export function SmartAdd({
                 "legacy_contract_edit",
               ].includes(type)) && (
               <label>
-                العنوان
+                {tr("m057")}
                 <input
                   name="title"
                   required
@@ -444,7 +484,7 @@ export function SmartAdd({
                     evt?.title ??
                     item?.title ??
                     wish?.title ??
-                    (type === "salary" ? "الراتب الأساسي" : "")
+                    (type === "salary" ? tr("m355") : "")
                   }
                   autoComplete="off"
                 />
@@ -453,8 +493,9 @@ export function SmartAdd({
             {type === "salary" &&
               data.items.some((i) => i.kind === "income") && (
                 <label>
-                  الربط بدخل مخطط قائم لمنع التكرار
+                  {tr("m356")}
                   <select
+                    aria-label={tr("m356")}
                     name="existing_income"
                     value={existingIncome}
                     onChange={(e) => {
@@ -473,7 +514,7 @@ export function SmartAdd({
                       }
                     }}
                   >
-                    <option value="">راتب جديد مستقل عن الدخول الحالية</option>
+                    <option value="">{tr("m357")}</option>
                     {data.items
                       .filter((i) => i.kind === "income")
                       .map((i) => (
@@ -489,13 +530,12 @@ export function SmartAdd({
               !existingIncome && (
                 <label className="check-label">
                   <input type="checkbox" required />
-                  أؤكد أن هذا راتب جديد مستقل عن الدخول المخططة الحالية، ولن
-                  أضيف الراتب نفسه مرتين.
+                  {tr("m358")}
                 </label>
               )}
             {isRule && (
               <label>
-                الشهر
+                {tr("m086")}
                 <input
                   name="month"
                   type="month"
@@ -506,26 +546,30 @@ export function SmartAdd({
             )}
             {type === "item_edit" && (
               <label>
-                تطبيق التعديل
-                <select name="scope" defaultValue="month">
-                  <option value="month">هذا الشهر فقط</option>
-                  <option value="forward">من هذا الشهر فصاعداً</option>
+                {tr("m359")}
+                <select
+                  aria-label={tr("m359")}
+                  name="scope"
+                  defaultValue="month"
+                >
+                  <option value="month">{tr("m360")}</option>
+                  <option value="forward">{tr("m361")}</option>
                 </select>
               </label>
             )}
             {isPay && (
               <div className="form-context">
                 <strong>
-                  {item!.emoji} {item!.title}
+                  <Icon name="budget" /> {item!.title}
                 </strong>
                 <p>
-                  التقدير الأصلي {M(item!.amount_minor)} · المتبقي{" "}
+                  {tr("m134")} {M(item!.amount_minor)} {tr("m362")}{" "}
                   {M(item!.remaining_minor)}
                 </p>
                 <p>
                   {incomePay
-                    ? "أدخل المستلم فعلياً. يُحفظ التقدير الأصلي للمقارنة."
-                    : methodName(item!.method)}
+                    ? tr("m363")
+                    : methodName(item!.method, item!.payment_channel)}
                 </p>
               </div>
             )}
@@ -533,7 +577,7 @@ export function SmartAdd({
               <div className="form-context">
                 <strong>{evt.title}</strong>
                 <p>
-                  {M(evt.amount_minor)} · {evt.event_date}
+                  {M(evt.amount_minor)} · {formatDate(evt.event_date)}
                 </p>
               </div>
             )}
@@ -543,8 +587,9 @@ export function SmartAdd({
                 (e) => e.card_id === item?.card_id,
               ) && (
                 <label>
-                  شراء جديد أم عملية مسجلة؟
+                  {tr("m364")}
                   <select
+                    aria-label={tr("m364")}
                     value={existingEvent}
                     onChange={(e) => {
                       setExistingEvent(e.target.value);
@@ -560,14 +605,15 @@ export function SmartAdd({
                           : toInput(item!.remaining_minor);
                     }}
                   >
-                    <option value="">إنشاء شراء جديد عند التأكيد</option>
+                    <option value="">{tr("m365")}</option>
                     {data
                       .unlinked_credit_events!.filter(
                         (e) => e.card_id === item?.card_id,
                       )
                       .map((e) => (
                         <option key={e.id} value={e.id}>
-                          {e.title} · {M(e.amount_minor)} · {e.event_date}
+                          {e.title} · {M(e.amount_minor)} ·{" "}
+                          {formatDate(e.event_date)}
                         </option>
                       ))}
                   </select>
@@ -576,11 +622,11 @@ export function SmartAdd({
             {showAmount && (
               <label>
                 {incomePay
-                  ? "المبلغ المستلم فعلياً"
+                  ? tr("m366")
                   : type === "credit_correct"
-                    ? "القيمة الإجمالية المصححة، شاملة المدفوع"
-                    : "المبلغ"}{" "}
-                · ج.م
+                    ? tr("m367")
+                    : tr("m052")}{" "}
+                {tr("m368")}
                 <input
                   name="amount"
                   inputMode="decimal"
@@ -596,7 +642,7 @@ export function SmartAdd({
             {type === "legacy_contract_edit" && (
               <>
                 <label>
-                  عدد الدفعات
+                  {tr("m369")}
                   <input
                     name="periods"
                     type="number"
@@ -607,7 +653,7 @@ export function SmartAdd({
                   />
                 </label>
                 <label>
-                  تاريخ أول دفعة
+                  {tr("m062")}
                   <input
                     name="start_date"
                     type="date"
@@ -617,7 +663,7 @@ export function SmartAdd({
                 </label>
                 {contract?.kind === "association" && (
                   <label>
-                    دور القبض
+                    {tr("m370")}
                     <input
                       name="payout_period"
                       type="number"
@@ -632,7 +678,7 @@ export function SmartAdd({
             )}
             {type === "journal_edit" && (
               <label>
-                وصف القيد
+                {tr("m371")}
                 <input
                   name="description"
                   defaultValue={intent.transaction?.description}
@@ -642,44 +688,64 @@ export function SmartAdd({
             )}
             {type === "income" && (
               <label>
-                نوع الدخل
-                <select name="income_type">
-                  <option value="bonus">مكافأة</option>
-                  <option value="incentive">حافز</option>
-                  <option value="additional">دخل إضافي</option>
+                {tr("m372")}
+                <select aria-label={tr("m372")} name="income_type">
+                  <option value="bonus">{tr("m373")}</option>
+                  <option value="incentive">{tr("m374")}</option>
+                  <option value="additional">{tr("m375")}</option>
                 </select>
               </label>
             )}
             {(isRule || isWish) && (
               <>
-                <label>
-                  رمز البند
-                  <input
-                    value={emoji}
-                    onChange={(e) => setEmoji(e.target.value)}
-                    maxLength={16}
-                  />
-                </label>
-                <div className="emoji-picker">
-                  {["💰", "🏠", "📌", "🚗", "🛒", "💊", "📱", "🎓", "✨"].map(
-                    (v) => (
-                      <button
-                        type="button"
-                        key={v}
-                        aria-label={"اختيار " + v}
-                        onClick={() => setEmoji(v)}
-                      >
-                        {v}
-                      </button>
-                    ),
-                  )}
-                </div>
+                <fieldset className="icon-picker">
+                  <legend>{tr("icon")}</legend>
+                  {(
+                    [
+                      "income",
+                      "home",
+                      "budget",
+                      "bank",
+                      "cash",
+                      "card",
+                      "wishlist",
+                      "transfer",
+                    ] as const
+                  ).map((v) => (
+                    <button
+                      type="button"
+                      key={v}
+                      aria-label={
+                        tr("m377") +
+                        tr(
+                          v === "income"
+                            ? "m027"
+                            : v === "home"
+                              ? "m021"
+                              : v === "budget"
+                                ? "m022"
+                                : v === "card"
+                                  ? "m023"
+                                  : v === "wishlist"
+                                    ? "m024"
+                                    : v === "transfer"
+                                      ? "m557"
+                                      : v,
+                        )
+                      }
+                      aria-pressed={emoji === v}
+                      onClick={() => setEmoji(v)}
+                    >
+                      <Icon name={v} />
+                    </button>
+                  ))}
+                </fieldset>
               </>
             )}
             {isRule && (
               <>
                 <label>
-                  يوم الاستحقاق / الاستلام
+                  {tr("m378")}
                   <input
                     name="due_day"
                     type="number"
@@ -696,20 +762,21 @@ export function SmartAdd({
                       type="checkbox"
                       defaultChecked={item?.recurring ?? false}
                     />
-                    يتكرر كل شهر
+                    {tr("m379")}
                   </label>
                 )}
                 {kind === "obligation" && (
                   <label>
-                    التصنيف
+                    {tr("m380")}
                     <select
+                      aria-label={tr("m380")}
                       name="essential"
                       defaultValue={
                         item?.essential === false ? "optional" : "essential"
                       }
                     >
-                      <option value="essential">أساسي</option>
-                      <option value="optional">اختياري</option>
+                      <option value="essential">{tr("m198")}</option>
+                      <option value="optional">{tr("m199")}</option>
                     </select>
                   </label>
                 )}
@@ -717,20 +784,134 @@ export function SmartAdd({
             )}
             {(isWish || (isRule && kind !== "income")) && (
               <label>
-                طريقة الدفع
+                {tr("m381")}
                 <select
-                  value={method}
-                  onChange={(e) => setMethod(e.target.value as typeof method)}
+                  aria-label={tr("m381")}
+                  value={method === "cash" ? channel : method}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (["cash", "debit", "bank", "split"].includes(v)) {
+                      setMethod("cash");
+                      setChannel(v as typeof channel);
+                    } else setMethod(v as typeof method);
+                  }}
                 >
-                  <option value="cash">نقدي / حساب بنكي</option>
+                  <option value="cash">{tr("cash")}</option>
+                  <option value="debit">{tr("debit")}</option>
+                  <option value="bank">{tr("bank")}</option>
+                  <option value="split">{tr("split")}</option>
                   {data.profiles.length > 0 && (
-                    <option value="visa">Visa · بطاقة بدفعة واحدة</option>
+                    <option value="visa">{tr("m383")}</option>
                   )}
                   {data.profiles.length > 0 && (
-                    <option value="credit">Credit · تقسيط على البطاقة</option>
+                    <option value="credit">{tr("m384")}</option>
                   )}
                 </select>
               </label>
+            )}
+            {((isRule && kind !== "income") || isWish) &&
+              method === "cash" &&
+              channel === "split" && (
+                <label>
+                  {tr("cashShare")}
+                  <input
+                    name="cash_share"
+                    inputMode="decimal"
+                    defaultValue={toInput(
+                      item?.cash_share_minor ?? wish?.cash_share_minor ?? 0,
+                    )}
+                    required
+                  />
+                </label>
+              )}
+            {isPay && item?.method === "cash" && !incomePay && (
+              <>
+                <label>
+                  {tr("m381")}
+                  <select
+                    aria-label={tr("m381")}
+                    value={channel}
+                    onChange={(e) =>
+                      setChannel(e.target.value as typeof channel)
+                    }
+                  >
+                    {(["cash", "debit", "bank", "split"] as const).map((c) => (
+                      <option key={c} value={c}>
+                        {tr(c)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {channel === "split" && (
+                  <>
+                    <label>
+                      {tr("cashPart")}
+                      <input name="cash_part" inputMode="decimal" required />
+                    </label>
+                    {selectCash(
+                      tr("cashAccount"),
+                      "cash_account",
+                      cash.filter((a) => a.kind === "cash"),
+                    )}
+                    <label>
+                      {tr("debitPart")}
+                      <input name="debit_part" inputMode="decimal" required />
+                    </label>
+                    {selectCash(
+                      tr("bankAccount"),
+                      "bank_account",
+                      cash.filter((a) => a.kind === "bank"),
+                    )}
+                  </>
+                )}
+              </>
+            )}
+            {type === "payment_edit" && intent.payment?.source !== "credit" && (
+              <label>
+                {tr("m381")}
+                <select
+                  aria-label={tr("m381")}
+                  value={channel}
+                  onChange={(e) => setChannel(e.target.value as typeof channel)}
+                >
+                  {(["cash", "debit", "bank"] as const).map((c) => (
+                    <option key={c} value={c}>
+                      {tr(c)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {type === "legacy_settle" && (
+              <label>
+                {tr("m381")}
+                <select
+                  aria-label={tr("m381")}
+                  value={channel}
+                  onChange={(e) => setChannel(e.target.value as typeof channel)}
+                >
+                  {(["cash", "debit", "bank"] as const).map((c) => (
+                    <option key={c} value={c}>
+                      {tr(c)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {type === "withdrawal" && (
+              <>
+                <p className="notice">{tr("withdrawalNote")}</p>
+                {selectCash(
+                  tr("bankAccount"),
+                  "source_id",
+                  cash.filter((a) => a.kind === "bank"),
+                )}
+                {selectCash(
+                  tr("cashAccount"),
+                  "destination_id",
+                  cash.filter((a) => a.kind === "cash"),
+                )}
+              </>
             )}
             {(((isRule || isWish) && method !== "cash" && kind !== "income") ||
               (isCredit &&
@@ -748,7 +929,7 @@ export function SmartAdd({
                 "credit_correct",
               ].includes(type)) && (
               <label>
-                عدد الأقساط المستقبلية
+                {tr("m385")}
                 <input
                   name="periods"
                   type="number"
@@ -764,8 +945,9 @@ export function SmartAdd({
             {type === "credit_opening" &&
               !!data.existing_installments?.length && (
                 <label>
-                  ربط قسط قائم لمنع احتسابه مرتين
+                  {tr("m386")}
                   <select
+                    aria-label={tr("m386")}
                     name="legacy_obligation_id"
                     value={legacyId}
                     onChange={(e) => {
@@ -780,7 +962,7 @@ export function SmartAdd({
                         input.value = toInput(linked.outstanding_minor);
                     }}
                   >
-                    <option value="">دين يدوي غير مسجل كقسط سابق</option>
+                    <option value="">{tr("m387")}</option>
                     {data.existing_installments!.map((o) => (
                       <option value={o.id} key={o.id}>
                         {o.title} · {M(o.outstanding_minor)}
@@ -795,7 +977,7 @@ export function SmartAdd({
               "credit_advance",
             ].includes(type) && (
               <label>
-                تاريخ العملية
+                {tr("m388")}
                 <input
                   name="date"
                   type="date"
@@ -814,7 +996,7 @@ export function SmartAdd({
             ].includes(type) ||
               (isPay && item?.method !== "cash" && !existingEvent)) && (
               <label>
-                تاريخ الاستحقاق / أول قسط (تجاوز يدوي اختياري)
+                {tr("m389")}
                 <input
                   name="first_due"
                   type="date"
@@ -825,26 +1007,32 @@ export function SmartAdd({
             )}
             {(type === "credit_repay" ||
               type === "credit_advance" ||
-              (isPay && (incomePay || item?.method === "cash")) ||
+              (isPay &&
+                (incomePay || item?.method === "cash") &&
+                (incomePay || channel !== "split")) ||
               type === "legacy_settle" ||
               type === "payment_edit" ||
               type === "journal_edit") &&
               selectCash(
-                type === "credit_advance"
-                  ? "الحساب المستلم للسحب"
-                  : "الحساب النقدي / البنكي",
+                type === "credit_advance" ? tr("m390") : tr("m335"),
+                "account_id",
+                (isPay && !incomePay) ||
+                  type === "legacy_settle" ||
+                  (type === "payment_edit" &&
+                    intent.payment?.source !== "credit")
+                  ? cash.filter(
+                      (a) => a.kind === (channel === "cash" ? "cash" : "bank"),
+                    )
+                  : cash,
               )}
             {type === "journal_edit" &&
               intent.transaction?.kind === "transfer" &&
-              selectCash("إلى حساب", "destination_id")}
+              selectCash(tr("m391"), "destination_id")}
             {type === "credit_advance" && (
               <>
-                <p className="muted small">
-                  السحب ليس دخلاً. الرسوم والفائدة مصروف منفصل. اترك الحقول فارغة
-                  لاستخدام إعدادات البطاقة؛ لا نفترض فترة سماح 55 يوماً.
-                </p>
+                <p className="muted small">{tr("m392")}</p>
                 <label>
-                  رسوم السحب الفعلية (اختياري)
+                  {tr("m393")}
                   <input
                     name="fee"
                     inputMode="decimal"
@@ -852,7 +1040,7 @@ export function SmartAdd({
                   />
                 </label>
                 <label>
-                  الفائدة المعروفة لهذه العملية (اختياري)
+                  {tr("m394")}
                   <input
                     name="interest"
                     inputMode="decimal"
@@ -864,13 +1052,13 @@ export function SmartAdd({
             {type === "credit_repay" && (
               <label className="check-label">
                 <input name="allow_credit" type="checkbox" />
-                السماح بمبلغ يزيد عن الدين ويُنشئ رصيداً دائناً
+                {tr("m395")}
               </label>
             )}
             {type === "credit_configure" && (
               <>
                 <label>
-                  اسم البطاقة
+                  {tr("m396")}
                   <input
                     name="name"
                     required
@@ -883,7 +1071,7 @@ export function SmartAdd({
                   />
                 </label>
                 <label>
-                  البنك
+                  {tr("m397")}
                   <input
                     name="bank"
                     maxLength={100}
@@ -891,7 +1079,7 @@ export function SmartAdd({
                   />
                 </label>
                 <label>
-                  الحد الائتماني · ج.م
+                  {tr("m398")}
                   <input
                     name="limit"
                     inputMode="decimal"
@@ -902,11 +1090,11 @@ export function SmartAdd({
                 {!profile ? (
                   <>
                     <label>
-                      المتاح حالياً وفق البنك · ج.م
+                      {tr("m399")}
                       <input name="available" inputMode="decimal" required />
                     </label>
                     <label>
-                      استحقاق الدين الافتتاحي غير الموزع
+                      {tr("m400")}
                       <input
                         name="opening_due"
                         type="date"
@@ -914,20 +1102,17 @@ export function SmartAdd({
                         required
                       />
                     </label>
-                    <p className="muted small">
-                      الدين الافتتاحي = الحد − المتاح. مطابقة بطاقة قائمة تُسجّل
-                      فرقاً افتتاحياً فقط، ولا تعيد كتابة العمليات السابقة.
-                    </p>
+                    <p className="muted small">{tr("m401")}</p>
                   </>
                 ) : (
                   <p>
-                    المتاح الفعلي: {M(profile.available_minor)}. تغيير الحد أو
-                    قواعد البنك لا يعيد كتابة المديونية أو الأقساط السابقة.
+                    {tr("m402")} {M(profile.available_minor)}
+                    {tr("m403")}
                   </p>
                 )}
                 <div className="form-grid">
                   <label>
-                    يوم قفل الكشف
+                    {tr("m404")}
                     <input
                       name="statement_day"
                       type="number"
@@ -938,7 +1123,7 @@ export function SmartAdd({
                     />
                   </label>
                   <label>
-                    يوم السداد
+                    {tr("m405")}
                     <input
                       name="due_day"
                       type="number"
@@ -950,21 +1135,22 @@ export function SmartAdd({
                   </label>
                 </div>
                 <label>
-                  موعد السداد بعد شهر القفل
+                  {tr("m406")}
                   <select
+                    aria-label={tr("m406")}
                     name="due_offset"
                     defaultValue={profile?.due_offset ?? 1}
                   >
-                    <option value="0">نفس الشهر</option>
-                    <option value="1">الشهر التالي</option>
-                    <option value="2">بعد شهرين</option>
-                    <option value="3">بعد ثلاثة أشهر</option>
+                    <option value="0">{tr("m407")}</option>
+                    <option value="1">{tr("m300")}</option>
+                    <option value="2">{tr("m408")}</option>
+                    <option value="3">{tr("m409")}</option>
                   </select>
                 </label>
                 <details>
-                  <summary>رسوم وفائدة السحب النقدي الافتراضية</summary>
+                  <summary>{tr("m410")}</summary>
                   <label>
-                    رسوم ثابتة
+                    {tr("m411")}
                     <input
                       name="advance_fee"
                       inputMode="decimal"
@@ -972,7 +1158,7 @@ export function SmartAdd({
                     />
                   </label>
                   <label>
-                    نسبة الرسوم %
+                    {tr("m412")}
                     <input
                       name="advance_percent"
                       inputMode="decimal"
@@ -980,7 +1166,7 @@ export function SmartAdd({
                     />
                   </label>
                   <label>
-                    فائدة ثابتة معروفة لكل سحب (قابلة للتجاوز)
+                    {tr("m413")}
                     <input
                       name="advance_interest"
                       inputMode="decimal"
@@ -992,7 +1178,7 @@ export function SmartAdd({
             )}
             {type === "credit_correct" && (
               <label>
-                التعديل من شهر
+                {tr("m414")}
                 <input
                   name="from_month"
                   type="month"
@@ -1003,15 +1189,14 @@ export function SmartAdd({
             )}
             {type === "credit_correct" && (
               <p className="muted small">
-                يطبق تعديل الجدول من {month}. المدفوع والأقساط الأقدم يظلان كما
-                هما؛ فرق القيمة يُسجل بقيد تصحيح.
+                {tr("m415")} {month}
+                {tr("m416")}
               </p>
             )}
             {type === "credit_cancel" && (
               <label className="check-label">
                 <input type="checkbox" required />
-                أؤكد أن الإدخال خاطئ. يُحفظ السجل ويُنشأ قيد عكسي؛ لا تُحذف
-                العمليات.
+                {tr("m417")}
               </label>
             )}
             {error && (
@@ -1026,16 +1211,14 @@ export function SmartAdd({
             )}
             <button className="primary" disabled={busy || !navigator.onLine}>
               {busy
-                ? "جارٍ الحفظ…"
+                ? tr("m418")
                 : type === "credit_cancel"
-                  ? "تأكيد الإلغاء بقيد عكسي"
+                  ? tr("m419")
                   : isPay
-                    ? "تأكيد الدفع / الاستلام"
-                    : "حفظ ومزامنة"}
+                    ? tr("m420")
+                    : tr("m421")}
             </button>
-            <p className="footnote">
-              يحفظ بأمان في حسابك. كل المبالغ بالجنيه المصري.
-            </p>
+            <p className="footnote">{tr("m422")}</p>
           </fieldset>
         </form>
       )}

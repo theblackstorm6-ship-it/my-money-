@@ -1,12 +1,14 @@
+import { Icon } from "../../components/ui/Icon";
+import { t as tr, formatDate, formatNumber } from "../../lib/i18n";
 import type { SalarySnapshot, SmartIntent, PaidRow } from "./model";
 import { displayMoney as M } from "./model";
 import { RecordActions, PaymentList } from "./RecordActions";
 const sourceName = (s: string) =>
   s === "legacy_plan"
-    ? "بند سابق / مستورد"
+    ? tr("m263")
     : s === "legacy_receivable"
-      ? "جدول تحصيل مستحقات سابق"
-      : "إدخال مخطط";
+      ? tr("m264")
+      : tr("m265");
 export function Income({
   data,
   month,
@@ -27,8 +29,8 @@ export function Income({
     <>
       <div className="section-intro">
         <div>
-          <h1>الدخل والراتب</h1>
-          <p>كل مصدر ظاهر بشهره. التوقع منفصل عن المبلغ المستلم فعلياً.</p>
+          <h1>{tr("m137")}</h1>
+          <p>{tr("m266")}</p>
         </div>
         <button
           onClick={() =>
@@ -39,20 +41,20 @@ export function Income({
             })
           }
         >
-          ＋ دخل
+          {tr("m267")}
         </button>
       </div>
       <section className="panel income-breakdown">
-        <h2>كيف حُسب الدخل المتوقع؟</h2>
+        <h2>{tr("m268")}</h2>
         {b ? (
           <>
             <dl>
               {[
-                ["الراتب الأساسي قبل تعديل الشهر", b.base_minor],
-                ["تعديلات الراتب لهذا الشهر", b.adjustments_minor],
-                ["مكافآت وحوافز", b.bonuses_minor],
-                ["دخل إضافي، بما فيه المتكرر", b.additional_minor],
-                ["تحصيلات مستحقات — ليست راتباً", b.collections_minor],
+                [tr("m269"), b.base_minor],
+                [tr("m270"), b.adjustments_minor],
+                [tr("m271"), b.bonuses_minor],
+                [tr("m272"), b.additional_minor],
+                [tr("m273"), b.collections_minor],
               ].map(([label, amount]) => (
                 <div className="due-line" key={label}>
                   <dt>{label}</dt>
@@ -61,14 +63,16 @@ export function Income({
               ))}
             </dl>
             <div className="due-line">
-              <strong>إجمالي الدخل المتوقع · {month}</strong>
+              <strong>
+                {tr("m274")} {month}
+              </strong>
               <strong>{M(b.total_minor)}</strong>
             </div>
             <div className="due-line">
-              <span>المعتمد بعد تأكيد الاستلام</span>
+              <span>{tr("m136")}</span>
               <strong>{M(b.effective_total_minor)}</strong>
             </div>
-            <h3>مصدر كل مبلغ</h3>
+            <h3>{tr("m275")}</h3>
             {b.components.map((c, i) => (
               <div className="income-source" key={c.series_id ?? i}>
                 <strong>
@@ -76,43 +80,44 @@ export function Income({
                 </strong>
                 <p>
                   {sourceName(c.source)} · {c.month.slice(0, 7)} ·{" "}
-                  {c.recurring ? "متكرر" : "لهذا الشهر"}
+                  {c.recurring ? tr("m196") : tr("m276")}
                 </p>
-                <p>المؤكد فعلياً: {M(c.confirmed_minor)}</p>
+                <p>
+                  {tr("m277")} {M(c.confirmed_minor)}
+                </p>
               </div>
             ))}
-            {!b.components.length && (
-              <p>لا توجد مصادر دخل متوقعة في هذا الشهر.</p>
-            )}
+            {!b.components.length && <p>{tr("m278")}</p>}
           </>
         ) : (
-          <p>يلزم تطبيق migration 007 لإظهار التفصيل الموثق من الخادم.</p>
+          <p>{tr("m279")}</p>
         )}
       </section>
       <section className="panel">
-        <h2>مصادر الدخل</h2>
+        <h2>{tr("m280")}</h2>
         {items.map((item) => (
           <article className="budget-tile" key={item.series_id}>
-            <div className="item-emoji">{item.emoji}</div>
+            <div className="item-emoji">
+              <Icon name={item.emoji} />
+            </div>
             <div className="grow">
               <h3>{item.title}</h3>
               <strong>{M(item.amount_minor)}</strong>
               <p>
-                {item.due_date} · {item.recurring ? "دخل متكرر" : "مرة واحدة"}
-                {item.legacy_plan_id ? " · بند سابق / مستورد" : ""}
+                {formatDate(item.due_date)} ·{" "}
+                {item.recurring ? tr("m281") : tr("m197")}
+                {item.legacy_plan_id ? tr("m282") : ""}
               </p>
               {BigInt(item.remaining_minor) > 0n && !item.cancelled ? (
                 <button
                   className="primary small-button"
                   onClick={() => onAdd({ type: "pay", item })}
                 >
-                  تأكيد الاستلام
+                  {tr("m202")}
                 </button>
               ) : (
                 <span className="badge">
-                  {item.cancelled
-                    ? "متوقف — التأكيدات محفوظة"
-                    : "تم تأكيد الاستلام"}
+                  {item.cancelled ? tr("m283") : tr("m284")}
                 </span>
               )}
               <RecordActions
@@ -126,25 +131,24 @@ export function Income({
         ))}
         {!items.length && (
           <button onClick={() => onAdd({ type: "salary" })}>
-            إضافة راتب أساسي
+            {tr("m285")}
           </button>
         )}
       </section>
       <section className="panel">
-        <h2>تأكيدات الاستلام وتصحيحها</h2>
-        <p>
-          تعديل مبلغ مؤكد ينشئ قيداً عكسياً ثم تأكيداً جديداً في عملية ذرية واحدة.
-        </p>
+        <h2>{tr("m286")}</h2>
+        <p>{tr("m287")}</p>
         <PaymentList payments={paid} onAdd={onAdd} onReverse={onReverse} />
       </section>
       <section className="panel">
-        <h2>سجل تغييرات الراتب والدخل</h2>
-        <p>
-          يشمل القيم السابقة والتعديلات الخاصة بالأشهر، دون حذف تاريخ الاستلام.
-        </p>
+        <h2>{tr("m288")}</h2>
+        <p>{tr("m289")}</p>
         {data.income_history?.length ? (
           <details>
-            <summary>عرض السجل ({data.income_history.length})</summary>
+            <summary>
+              {tr("m290")}
+              {formatNumber(data.income_history.length)})
+            </summary>
             {data.income_history.map((h, i) => (
               <div className="due-line" key={h.id ?? i}>
                 <div>
@@ -156,14 +160,14 @@ export function Income({
                       : ""} ·{" "}
                     {h.history_type === "change_event"
                       ? h.action === "item_cancel"
-                        ? "إلغاء من هذا الشهر"
+                        ? tr("m291")
                         : h.action === "item_delete"
-                          ? "حذف لهذا الشهر"
-                          : "عملية تعديل محفوظة"
+                          ? tr("m292")
+                          : tr("m293")
                       : h.history_type === "override"
-                        ? "تعديل شهر واحد"
-                        : "قيمة أساسية / متكررة"}
-                    {h.archived ? " · ملغى" : ""}
+                        ? tr("m294")
+                        : tr("m295")}
+                    {h.archived ? tr("m296") : ""}
                   </small>
                 </div>
                 <b>{M(h.amount_minor ?? h.patch?.amount_minor)}</b>
@@ -171,7 +175,7 @@ export function Income({
             ))}
           </details>
         ) : (
-          <p>لا توجد تغييرات بعد.</p>
+          <p>{tr("m297")}</p>
         )}
       </section>
     </>

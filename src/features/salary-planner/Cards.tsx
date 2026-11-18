@@ -1,3 +1,5 @@
+import { Icon } from "../../components/ui/Icon";
+import { t as tr, formatDate } from "../../lib/i18n";
 import { ManagementActions } from "./RecordActions";
 import { useCommand } from "../../hooks/useRows";
 import { useEffect, useState } from "react";
@@ -10,15 +12,7 @@ import {
   type CreditEvent,
   type SmartIntent,
 } from "./model";
-const names: Record<string, string> = {
-  purchase: "شراء عادي",
-  installment: "شراء بالتقسيط",
-  cash_advance: "سحب نقدي",
-  repayment: "سداد",
-  refund: "استرداد",
-  opening: "تقسيط دين افتتاحي",
-  correction: "تصحيح",
-};
+
 export function Cards({
   data,
   accounts,
@@ -32,6 +26,16 @@ export function Cards({
   revision: number;
   onDone: () => Promise<void>;
 }) {
+  const names: Record<string, string> = {
+    purchase: tr("m219"),
+    installment: tr("m059"),
+    cash_advance: tr("m220"),
+    repayment: tr("m221"),
+    refund: tr("m222"),
+    opening: tr("m223"),
+    correction: tr("m224"),
+  };
+
   const command = useCommand("salary_command", onDone);
   const [selected, setSelected] = useState(""),
     [events, setEvents] = useState<CreditEvent[]>([]),
@@ -46,7 +50,7 @@ export function Cards({
         .select("*")
         .eq("id", e.reference_id!)
         .single();
-      if (r.error) setError("تعذر تحميل الأصل");
+      if (r.error) setError(tr("m225"));
       else
         onAdd({
           type: "credit_correct",
@@ -82,7 +86,7 @@ export function Cards({
         .order("id")
         .range(offset, offset + 49);
       if (live) {
-        if (r.error) setError("تعذر تحميل العمليات");
+        if (r.error) setError(tr("m226"));
         else {
           setEvents(r.data ?? []);
           setError("");
@@ -97,11 +101,11 @@ export function Cards({
     <>
       <div className="section-intro">
         <div>
-          <h1>بطاقاتك</h1>
-          <p>كل بطاقة بقواعدها. إدخال يدوي، دون ربط بنكي.</p>
+          <h1>{tr("m227")}</h1>
+          <p>{tr("m228")}</p>
         </div>
         <button onClick={() => onAdd({ type: "credit_configure" })}>
-          ＋ بطاقة
+          {tr("m229")}
         </button>
       </div>
       {accounts
@@ -114,13 +118,13 @@ export function Cards({
         .map((a) => (
           <div className="notice" key={a.id}>
             <strong>{a.name}</strong>
-            <p>بطاقة قائمة تحتاج إعداد دورة السداد والمتاح.</p>
+            <p>{tr("m230")}</p>
             <button
               onClick={() =>
                 onAdd({ type: "credit_configure", accountId: a.id })
               }
             >
-              إكمال الإعداد
+              {tr("m231")}
             </button>
           </div>
         ))}
@@ -142,15 +146,15 @@ export function Cards({
                 }}
               >
                 <span className="card-bank">
-                  {p.bank || "بطاقة يدوية"} <span>▰</span>
+                  {p.bank || tr("m232")} <Icon name="card" />
                 </span>
                 <strong>{p.name}</strong>
-                <small>المتاح الآن</small>
+                <small>{tr("m233")}</small>
                 <b>{M(p.available_minor)}</b>
                 <span className="card-footer">
-                  حد {M(p.limit_minor)}{" "}
+                  {tr("m234")} {M(p.limit_minor)}{" "}
                   <span>
-                    قفل {p.statement_day} · سداد {p.due_day}
+                    {tr("m235")} {p.statement_day} {tr("m236")} {p.due_day}
                   </span>
                 </span>
               </button>
@@ -165,17 +169,17 @@ export function Cards({
                     onAdd({ type: "credit_purchase", accountId: card.card_id })
                   }
                 >
-                  شراء / تقسيط
+                  {tr("m237")}
                 </button>
                 <button
                   onClick={() =>
                     onAdd({ type: "credit_repay", accountId: card.card_id })
                   }
                 >
-                  سداد البطاقة
+                  {tr("m071")}
                 </button>
                 <button
-                  aria-label="إعدادات البطاقة"
+                  aria-label={tr("m238")}
                   onClick={() =>
                     onAdd({ type: "credit_configure", profile: card })
                   }
@@ -190,38 +194,23 @@ export function Cards({
                     onAdd({ type: "credit_configure", profile: card })
                   }
                   onDelete={() => {
-                    if (
-                      window.confirm(
-                        "حذف البطاقة من العرض النشط؟ يجب تصفية رصيدها أولاً؛ يظل التاريخ المالي محفوظاً.",
-                      )
-                    )
+                    if (window.confirm(tr("m239")))
                       void command.run("card_archive", {
                         card_id: card.card_id,
                       });
                   }}
                   onCancel={() => {
-                    if (
-                      window.confirm(
-                        "إغلاق / إيقاف البطاقة؟ الرصيد والمدفوعات القائمة لا تُلغى؛ يجب تصفيتها أولاً.",
-                      )
-                    )
+                    if (window.confirm(tr("m240")))
                       void command.run("card_archive", {
                         card_id: card.card_id,
                       });
                   }}
-                  cancelLabel="إغلاق / حذف البطاقة"
+                  cancelLabel={tr("m241")}
                 />
-                <p className="small muted">
-                  السجل المحاسبي محفوظ. لا يمكن إغلاق بطاقة برصيد أو أقساط غير
-                  مسددة؛ صفِّ الرصيد الدائن أو المدين، ثم غيّر الخطط والرغبات
-                  المرتبطة.
-                </p>
-                <h2>المديونية الحالية</h2>
+                <p className="small muted">{tr("m242")}</p>
+                <h2>{tr("m243")}</h2>
                 <p>
-                  {BigInt(card.balance_minor) > 0n
-                    ? "رصيد دائن"
-                    : "مبلغ مستخدم"}
-                  :{" "}
+                  {BigInt(card.balance_minor) > 0n ? tr("m244") : tr("m245")}:{" "}
                   <strong>
                     {M(
                       BigInt(card.balance_minor) > 0n
@@ -233,12 +222,11 @@ export function Cards({
                 {BigInt(card.unallocated_remaining_minor) > 0n && (
                   <div className="notice">
                     <strong>
-                      دين افتتاحي غير موزع:{" "}
-                      {M(card.unallocated_remaining_minor)}
+                      {tr("m246")} {M(card.unallocated_remaining_minor)}
                     </strong>
                     <p>
-                      محتسب بتاريخ {card.opening_due}. وزّع الأقساط القائمة دون
-                      تسجيل شراء جديد.
+                      {tr("m247")} {card.opening_due}
+                      {tr("m248")}
                     </p>
                     <button
                       onClick={() =>
@@ -248,11 +236,11 @@ export function Cards({
                         })
                       }
                     >
-                      توزيع دين / قسط قائم
+                      {tr("m249")}
                     </button>
                   </div>
                 )}
-                <h3>دفعات الشهر المختار</h3>
+                <h3>{tr("m250")}</h3>
                 {data.credit_dues
                   .filter((d) => d.card_id === card.card_id)
                   .map((d, i) => (
@@ -260,8 +248,8 @@ export function Cards({
                       <div>
                         <strong>{d.title}</strong>
                         <small>
-                          {d.due_date} ·{" "}
-                          {d.source === "planned" ? "توقع غير منفذ" : "مسجل"}
+                          {formatDate(d.due_date)} ·{" "}
+                          {d.source === "planned" ? tr("m251") : tr("m143")}
                         </small>
                       </div>
                       {d.source === "posted" && d.id && (
@@ -269,28 +257,26 @@ export function Cards({
                           className="quiet danger"
                           disabled={command.busy}
                           onClick={() => {
-                            if (
-                              window.confirm(
-                                "إلغاء الجزء غير المدفوع من هذه الدفعة فقط كتخفيض/استرداد فعلي للشراء؟ لا تُستخدم لإخفاء دين ما زال مستحقاً.",
-                              )
-                            )
+                            if (window.confirm(tr("m252")))
                               void command.run("credit_due_cancel", {
                                 due_id: d.id,
                               });
                           }}
                         >
-                          إلغاء هذه الدفعة فقط
+                          {tr("m253")}
                         </button>
                       )}
                       <div>
                         <b>{M(d.gross_minor)}</b>
-                        <small>غير مسدد {M(d.remaining_minor)}</small>
+                        <small>
+                          {tr("m254")} {M(d.remaining_minor)}
+                        </small>
                       </div>
                     </div>
                   ))}
               </section>
               <section className="panel">
-                <h2>العمليات والتصحيحات</h2>
+                <h2>{tr("m255")}</h2>
                 {error && <ErrorMessage>{error}</ErrorMessage>}
                 {events.length ? (
                   events.map((e) => (
@@ -303,8 +289,9 @@ export function Cards({
                       <div>
                         <strong>{e.title}</strong>
                         <p>
-                          {names[e.kind]} · {e.event_date} · {M(e.amount_minor)}
-                          {e.cancelled ? " · ملغاة بقيد عكسي" : ""}
+                          {names[e.kind]} · {formatDate(e.event_date)} ·{" "}
+                          {M(e.amount_minor)}
+                          {e.cancelled ? tr("m256") : ""}
                         </p>
                       </div>
                       {!e.cancelled && (
@@ -316,7 +303,7 @@ export function Cards({
                                   onAdd({ type: "credit_refund", event: e })
                                 }
                               >
-                                استرداد
+                                {tr("m222")}
                               </button>
                             </>
                           )}
@@ -328,11 +315,7 @@ export function Cards({
                             onStop={
                               ["purchase", "installment"].includes(e.kind)
                                 ? () => {
-                                    if (
-                                      window.confirm(
-                                        "هل أُلغي الشراء أو باقي التقسيط فعلاً؟ هذا تصحيح يخفض المديونية غير المدفوعة من الشهر المختار، وليس مجرد التوقف عن سداد دين. تبقى المدفوعات والاستحقاقات الأقدم محفوظة.",
-                                      )
-                                    )
+                                    if (window.confirm(tr("m257")))
                                       void command.run("credit_plan_stop", {
                                         event_id: e.id,
                                         month: data.month,
@@ -340,27 +323,27 @@ export function Cards({
                                   }
                                 : undefined
                             }
-                            stopLabel="إلغاء المتبقي من الخطة"
+                            stopLabel={tr("m258")}
                           />
                         </div>
                       )}
                     </article>
                   ))
                 ) : (
-                  <Empty>لا توجد عمليات مسجلة بعد.</Empty>
+                  <Empty>{tr("m259")}</Empty>
                 )}
                 <div className="actions">
                   <button
                     disabled={!offset}
                     onClick={() => setOffset((n) => Math.max(0, n - 50))}
                   >
-                    الأحدث
+                    {tr("m260")}
                   </button>
                   <button
                     disabled={events.length < 50}
                     onClick={() => setOffset((n) => n + 50)}
                   >
-                    عمليات أقدم
+                    {tr("m261")}
                   </button>
                 </div>
               </section>
@@ -368,7 +351,7 @@ export function Cards({
           )}
         </>
       ) : (
-        <Empty>أضف أول بطاقة واضبط المتاح ودورة السداد.</Empty>
+        <Empty>{tr("m262")}</Empty>
       )}
     </>
   );

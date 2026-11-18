@@ -2,6 +2,8 @@
 
 The existing private Arabic RTL PWA, redesigned around **“How much of next month's salary will remain?”** React/TypeScript/Vite, Supabase Auth/PostgreSQL/RLS, EGP integer minor units and Africa/Cairo dates remain unchanged. The existing owner, database, environment settings, deployment and PWA infrastructure are retained.
 
+**Latest update:** [Arabic/English UI, black dark mode, Cash/Debit/Credit and Salary Allocation](docs/BILINGUAL-ALLOCATION.md), with complete guarded migration **009** after 008. [December cleanup](docs/DECEMBER-CLEANUP.md) is preview-only until reviewed, backed up and explicitly confirmed.
+
 **Universal financial actions:** [migration 008 and local test steps](docs/UNIVERSAL-LIFECYCLE.md) add month-only/forward edits, single-occurrence cancellation, future stopping, safe corrections and ordinary recurring association contributions. Run the complete guarded 008 package after 007.
 
 **Earlier user-testing fixes:** see [migration 007 and the verification checklist](docs/USER-TESTING-FIXES.md). Income management is now a dedicated page, credit cards are optional, and records have safe edit/cancel/delete actions. Do not rerun migration 006.
@@ -33,7 +35,7 @@ Migrations 001–005 are prerequisites; the owner reported they were already app
 1. Take and verify a private PostgreSQL backup, including the `public` and `auth` schemas. Do not commit the backup.
 2. If 006 is not already installed, follow [the Windows setup guide](docs/WINDOWS-LOCAL.md) and use the complete guarded `supabase/checks/006-complete-guarded.sql`. Never apply a selected fragment.
 3. Run `supabase/checks/salary-readiness.sql` and `supabase/checks/application-readiness.sql`. Every `passed` value must be true (16 and 14 rows respectively).
-4. Apply 007 and then [008](docs/UNIVERSAL-LIFECYCLE.md) once if missing, using their complete guarded files.
+4. Apply 007, then [008](docs/UNIVERSAL-LIFECYCLE.md), then [009](docs/BILINGUAL-ALLOCATION.md) once if missing, using their complete guarded files.
 5. Run this branch locally with the same public environment settings; sign in with the existing owner.
 
 006 is additive: it preserves accounts, journals, old planning/schedules, Auth and allowlist membership. It adds synced planner/card tables and security-checked RPCs, mirrors existing plans by identity, and adds compensating reversals. It does not import Notion records or automatically attribute old card debt to particular purchases. Existing cards need manual billing configuration and review of their current available credit. Existing installments can be explicitly assigned to opening card debt; their original dates and prior payments remain intact.

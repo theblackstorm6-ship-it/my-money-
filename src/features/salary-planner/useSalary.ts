@@ -1,3 +1,4 @@
+import { t as tr } from "../../lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import type { SalarySnapshot } from "./model";
@@ -20,9 +21,7 @@ export function useSalary(month: string, revision: number) {
     } catch {
       if (n === g.current) {
         setData(null);
-        setError(
-          "تعذر تحميل خطة الراتب. تحقق من الاتصال وتحديث قاعدة البيانات إلى الإصدار الجديد.",
-        );
+        setError(tr("m504"));
       }
     } finally {
       if (n === g.current) setLoading(false);

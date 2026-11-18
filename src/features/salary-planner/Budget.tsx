@@ -1,3 +1,5 @@
+import { Icon } from "../../components/ui/Icon";
+import { t as tr, formatNumber, formatDate } from "../../lib/i18n";
 import { useCommand } from "../../hooks/useRows";
 import { ErrorMessage } from "../../components/ui/State";
 import { ManagementActions, RecordActions, PaymentList } from "./RecordActions";
@@ -31,20 +33,23 @@ export function Budget({
       {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
       <div className="section-intro">
         <div>
-          <h1>ميزانية الشهر</h1>
-          <p>التوقعات تتولد تلقائياً. التعديلات لا تعيد كتابة الأشهر السابقة.</p>
+          <h1>{tr("m190")}</h1>
+          <p>{tr("m191")}</p>
         </div>
-        <button onClick={() => onAdd({ type: "obligation" })}>＋ بند</button>
+        <button onClick={() => onAdd({ type: "obligation" })}>
+          {tr("m192")}
+        </button>
       </div>
-      <div className="segmented" aria-label="عرض الميزانية">
+      <div className="segmented" aria-label={tr("m193")}>
         <button
           aria-pressed={view === "required"}
           onClick={() => setView("required")}
         >
-          المطلوب دفعه <span>{pending.length}</span>
+          {tr("m194")}
+          <span>{formatNumber(pending.length)}</span>
         </button>
         <button aria-pressed={view === "paid"} onClick={() => setView("paid")}>
-          تم الدفع
+          {tr("m195")}
         </button>
       </div>
       {view === "required" ? (
@@ -52,33 +57,34 @@ export function Budget({
           {allItems.length ? (
             allItems.map((item) => (
               <article className="budget-tile" key={item.series_id}>
-                <div className="item-emoji">{item.emoji}</div>
+                <div className="item-emoji">
+                  <Icon name={item.emoji} />
+                </div>
                 <div className="grow">
                   <div className="section-head">
                     <h2>{item.title}</h2>
                     <strong>{M(item.amount_minor)}</strong>
                   </div>
                   <p>
-                    {item.due_date} · {methodName(item.method)} ·{" "}
-                    {item.recurring ? "متكرر" : "مرة واحدة"}
+                    {formatDate(item.due_date)} ·{" "}
+                    {methodName(item.method, item.payment_channel)} ·{" "}
+                    {item.recurring ? tr("m196") : tr("m197")}
                   </p>
                   <div className="chips">
                     <span className="badge">
                       {item.kind === "income"
-                        ? "دخل متوقع"
+                        ? tr("m093")
                         : item.essential && item.kind !== "optional"
-                          ? "أساسي"
-                          : "اختياري"}
+                          ? tr("m198")
+                          : tr("m199")}
                     </span>
                     {BigInt(item.settled_minor) > 0n && (
                       <span className="badge">
-                        متبقٍ {M(item.remaining_minor)}
+                        {tr("m200")} {M(item.remaining_minor)}
                       </span>
                     )}
                     {item.method !== "cash" && (
-                      <span className="badge credit">
-                        محتسب في دفعات البطاقة
-                      </span>
+                      <span className="badge credit">{tr("m201")}</span>
                     )}
                   </div>
                   <div className="row-actions">
@@ -87,15 +93,11 @@ export function Budget({
                         className="primary small-button"
                         onClick={() => onAdd({ type: "pay", item })}
                       >
-                        {item.kind === "income"
-                          ? "تأكيد الاستلام"
-                          : "تسجيل الدفع"}
+                        {item.kind === "income" ? tr("m202") : tr("m203")}
                       </button>
                     ) : (
                       <span className="badge">
-                        {item.cancelled
-                          ? "متوقف / ملغى — المؤكد محفوظ"
-                          : "تم الدفع"}
+                        {item.cancelled ? tr("m204") : tr("m195")}
                       </span>
                     )}
                     <RecordActions
@@ -109,7 +111,7 @@ export function Budget({
               </article>
             ))
           ) : (
-            <Empty>لا توجد بنود غير مسددة في هذا الشهر.</Empty>
+            <Empty>{tr("m205")}</Empty>
           )}
           {data.legacy_schedules
             ?.filter(
@@ -117,11 +119,21 @@ export function Budget({
             )
             .map((s) => (
               <article className="budget-tile" key={s.id}>
-                <div className="item-emoji">📅</div>
+                <div className="item-emoji">
+                  <Icon name="budget" />
+                </div>
                 <div className="grow">
                   <h2>{s.title}</h2>
-                  <p>{s.due_date} · جدول قائم</p>
+                  <p>
+                    {formatDate(s.due_date)} {tr("m206")}
+                  </p>
                   <strong>{M(s.remaining_minor)}</strong>
+                  <LegacyMethod
+                    obligationId={s.obligation_id!}
+                    month={month}
+                    channel={s.payment_channel ?? "bank"}
+                    onDone={onDone}
+                  />
                   <ManagementActions
                     busy={command.busy}
                     onEdit={() => {
@@ -132,44 +144,32 @@ export function Budget({
                         onAdd({ type: "legacy_contract_edit", contract });
                     }}
                     onDelete={() => {
-                      if (
-                        window.confirm(
-                          "حذف الجزء غير المدفوع كإلغاء/رد فعلي لأصل القسط؟ لا يُمحى دين مستحق بمجرد حذف جدوله.",
-                        )
-                      )
+                      if (window.confirm(tr("m207")))
                         void command.run("legacy_due_cancel", {
                           schedule_id: s.id,
                         });
                     }}
                     onCancel={() => {
-                      if (
-                        window.confirm(
-                          "إلغاء هذه الدفعة فقط كتخفيض فعلي للقسط؟ تبقى الدفعات الأخرى والمدفوعات السابقة محفوظة.",
-                        )
-                      )
+                      if (window.confirm(tr("m208")))
                         void command.run("legacy_due_cancel", {
                           schedule_id: s.id,
                         });
                     }}
                     onStop={() => {
-                      if (
-                        window.confirm(
-                          "إلغاء بقية القسط من الشهر المختار كتخفيض فعلي للمديونية؟ المدفوعات السابقة محفوظة.",
-                        )
-                      )
+                      if (window.confirm(tr("m209")))
                         void command.run("legacy_contract_stop", {
                           id: s.obligation_id,
                           month: month + "-01",
                         });
                     }}
-                    stopLabel="إيقاف المتبقي"
+                    stopLabel={tr("m210")}
                   />
                   <button
                     onClick={() =>
                       onAdd({ type: "legacy_settle", schedule: s })
                     }
                   >
-                    تسجيل سداد
+                    {tr("m211")}
                   </button>
                 </div>
               </article>
@@ -178,17 +178,19 @@ export function Budget({
             .filter((d) => BigInt(d.remaining_minor) > 0n)
             .map((d, i) => (
               <article className="budget-tile" key={d.id ?? i}>
-                <div className="item-emoji">💳</div>
+                <div className="item-emoji">
+                  <Icon name="card" />
+                </div>
                 <div className="grow">
                   <h2>{d.title}</h2>
                   <p>
-                    {d.due_date} · دفعة بطاقة{" "}
-                    {d.source === "planned" ? "متوقعة" : ""}
+                    {formatDate(d.due_date)} {tr("m212")}{" "}
+                    {d.source === "planned" ? tr("m213") : ""}
                   </p>
                   <strong>{M(d.remaining_minor)}</strong>
                   {d.source === "planned" ? (
                     <button onClick={() => onMonth(d.plan_month!.slice(0, 7))}>
-                      فتح بند الشراء المخطط
+                      {tr("m214")}
                     </button>
                   ) : (
                     <button
@@ -196,7 +198,7 @@ export function Budget({
                         onAdd({ type: "credit_repay", accountId: d.card_id })
                       }
                     >
-                      سداد بطاقة
+                      {tr("m215")}
                     </button>
                   )}
                 </div>
@@ -205,7 +207,7 @@ export function Budget({
         </>
       ) : (
         <section className="panel">
-          <h2>سجل مدفوعات الشهر</h2>
+          <h2>{tr("m216")}</h2>
           <PaymentList
             payments={data.payments.filter((p) => !p.income)}
             onAdd={onAdd}
@@ -214,9 +216,68 @@ export function Budget({
         </section>
       )}
       <p className="footnote">
-        فائض هذا الشهر مستقل: {M(data.remaining_minor)}. المتأخرات تُعرض منفصلة
-        في الرئيسية.
+        {tr("m217")} {M(data.remaining_minor)}
+        {tr("m218")}
       </p>
     </>
+  );
+}
+
+function LegacyMethod({
+  obligationId,
+  month,
+  channel,
+  onDone,
+}: {
+  obligationId: string;
+  month: string;
+  channel: string;
+  onDone: () => Promise<void>;
+}) {
+  const command = useCommand("salary_command", onDone);
+  const [value, setValue] = useState(channel);
+  const [scope, setScope] = useState("month");
+  return (
+    <div className="legacy-method">
+      <label>
+        {tr("m381")}
+        <select
+          aria-label={tr("m381")}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        >
+          {(["cash", "debit", "bank"] as const).map((c) => (
+            <option value={c} key={c}>
+              {tr(c)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {tr("m359")}
+        <select
+          aria-label={tr("m359")}
+          value={scope}
+          onChange={(e) => setScope(e.target.value)}
+        >
+          <option value="month">{tr("m360")}</option>
+          <option value="forward">{tr("m361")}</option>
+        </select>
+      </label>
+      <button
+        disabled={command.busy}
+        onClick={() =>
+          void command.run("legacy_payment_channel", {
+            obligation_id: obligationId,
+            month: month + "-01",
+            payment_channel: value,
+            scope,
+          })
+        }
+      >
+        {tr("m561")}
+      </button>
+      {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
+    </div>
   );
 }

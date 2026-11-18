@@ -1,3 +1,4 @@
+import { t as tr } from "../../lib/i18n";
 import { useRef, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import { parseMoney } from "../../lib/financial/money";
@@ -28,7 +29,7 @@ export function TransactionForm({
     const f = new FormData(e.currentTarget);
     try {
       const amount = parseMoney(String(f.get("amount")));
-      if (!opening && amount === 0) throw new Error("أدخل مبلغاً أكبر من صفر");
+      if (!opening && amount === 0) throw new Error(tr("m544"));
       const payload = {
         p_kind: opening ? "opening" : kind,
         p_amount: amount,
@@ -45,7 +46,7 @@ export function TransactionForm({
         payload.p_source === payload.p_destination &&
         !opening
       )
-        throw new Error("اختر حسابين مختلفين");
+        throw new Error(tr("m545"));
       const signature = JSON.stringify(payload);
       if (!pending.current || pending.current.signature !== signature)
         pending.current = { key: crypto.randomUUID(), signature };
@@ -55,15 +56,12 @@ export function TransactionForm({
         p_key: pending.current.key,
         ...payload,
       });
-      if (error)
-        throw new Error(
-          "لم يتأكد الحفظ. تحقق من الاتصال والصلاحيات ثم أعد المحاولة بنفس البيانات.",
-        );
+      if (error) throw new Error(tr("m546"));
       finishMutation(uid, pending.current.key);
       pending.current = null;
       await onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر الحفظ");
+      setError(err instanceof Error ? err.message : tr("m547"));
     } finally {
       setBusy(false);
     }
@@ -71,7 +69,7 @@ export function TransactionForm({
   const select = (name: string, label: string) => (
     <label>
       {label}
-      <select name={name} required>
+      <select aria-label={label} name={name} required>
         {accounts.map((a) => (
           <option key={a.id} value={a.id}>
             {a.name}
@@ -83,44 +81,46 @@ export function TransactionForm({
   return (
     <section className="panel">
       <div className="section-head">
-        <h2>{opening ? "حساب جديد" : "تسجيل معاملة"}</h2>
+        <h2>{opening ? tr("m548") : tr("m549")}</h2>
         <button className="quiet" onClick={onCancel} disabled={busy}>
-          إغلاق
+          {tr("m550")}
         </button>
       </div>
       <form onSubmit={submit}>
         {opening ? (
           <>
             <label>
-              اسم الحساب
+              {tr("m551")}
               <input name="name" required maxLength={80} autoComplete="off" />
             </label>
             <label>
-              نوع الحساب
-              <select name="accountKind">
-                <option value="cash">نقدي</option>
-                <option value="bank">بنكي</option>
-                {!cashOnly && <option value="credit_card">بطاقة ائتمان</option>}
+              {tr("m552")}
+              <select aria-label={tr("m552")} name="accountKind">
+                <option value="cash">{tr("m033")}</option>
+                <option value="bank">{tr("m553")}</option>
+                {!cashOnly && <option value="credit_card">{tr("m554")}</option>}
               </select>
             </label>
-            <p className="muted">
-              رصيد البطاقة الافتتاحي هو المبلغ المستحق عليك.
-            </p>
+            <p className="muted">{tr("m555")}</p>
           </>
         ) : (
           <label>
-            نوع المعاملة
-            <select value={kind} onChange={(e) => setKind(e.target.value)}>
-              <option value="expense">مصروف</option>
-              <option value="income">دخل</option>
-              <option value="transfer">تحويل</option>
+            {tr("m556")}
+            <select
+              aria-label={tr("m556")}
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
+            >
+              <option value="expense">{tr("m185")}</option>
+              <option value="income">{tr("m184")}</option>
+              <option value="transfer">{tr("m557")}</option>
             </select>
           </label>
         )}
-        {!opening && kind !== "income" && select("source", "من حساب")}
-        {!opening && kind !== "expense" && select("destination", "إلى حساب")}
+        {!opening && kind !== "income" && select("source", tr("m558"))}
+        {!opening && kind !== "expense" && select("destination", tr("m391"))}
         <label>
-          {opening ? "الرصيد الافتتاحي" : "المبلغ"} · ج.م
+          {opening ? tr("m559") : tr("m052")} {tr("m368")}
           <input
             name="amount"
             inputMode="decimal"
@@ -130,17 +130,14 @@ export function TransactionForm({
           />
         </label>
         <label>
-          وصف اختياري
+          {tr("m560")}
           <input name="description" maxLength={240} />
         </label>
         {error && <ErrorMessage>{error}</ErrorMessage>}
         <button className="primary" disabled={busy}>
-          {busy ? "جارٍ الحفظ…" : "حفظ"}
+          {busy ? tr("m418") : tr("m561")}
         </button>
-        <p className="muted small">
-          يُحفظ القيد بأمان عند الاتصال. عند فشل الاتصال، أعد المحاولة قبل إغلاق
-          النموذج.
-        </p>
+        <p className="muted small">{tr("m562")}</p>
       </form>
     </section>
   );

@@ -1,4 +1,11 @@
 const paths: Record<string, string> = {
+  cash: "M3 6h18v12H3zM7 10h.01M17 14h.01M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
+  debit: "M3 5h18v14H3zM3 10h18M7 15h3",
+  bank: "M3 10h18M4 10V8l8-5 8 5v2M6 11v7m6-7v7m6-7v7M3 21h18",
+  transfer: "M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4",
+  allocation: "M4 20V10m8 10V4m8 16v-7M2 22h20",
+  close: "m6 6 12 12M18 6 6 18",
+  check: "m4 12 5 5L20 6",
   income: "M12 3v18M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6",
   home: "M3 10 12 3l9 7M5 9v11h5v-6h4v6h5V9",
   budget: "M5 4h14v17H5zM8 2v4m8-4v4M8 10h8M8 14h3m3 0h2M8 18h3",
@@ -23,7 +30,7 @@ export function Icon({ name, size = 23 }: { name: string; size?: number }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={paths[name] ?? paths.plus} />
+      <path d={paths[name] ?? paths.budget} />
     </svg>
   );
 }

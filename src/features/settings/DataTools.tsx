@@ -1,3 +1,4 @@
+import { t as tr, formatNumber } from "../../lib/i18n";
 import { useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import { useRows, useCommand } from "../../hooks/useRows";
@@ -67,18 +68,16 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
           `my-money-backup-${cairoDate()}.json`,
           JSON.stringify(await makeBackup(data), null, 2),
         );
-      setNotice(
-        "تم تجهيز التنزيل. النسخة تحتوي بيانات مالية خاصة؛ احفظها في مكان آمن خارج GitHub.",
-      );
+      setNotice(tr("m505"));
     } catch {
-      setError("تعذر التصدير؛ تحقق من الاتصال والصلاحيات.");
+      setError(tr("m506"));
     } finally {
       setExporting(false);
     }
   }
   return (
     <section className="panel">
-      <h2>البيانات والاستيراد والنسخ الاحتياطي</h2>
+      <h2>{tr("m507")}</h2>
       {[error, command.error, batches.error].filter(Boolean).map((s, i) => (
         <ErrorMessage key={i}>{s}</ErrorMessage>
       ))}
@@ -92,23 +91,20 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
           disabled={exporting || !navigator.onLine}
           onClick={() => void exportData()}
         >
-          تنزيل نسخة JSON كاملة
+          {tr("m508")}
         </button>
         <button
           disabled={exporting || !navigator.onLine}
           onClick={() => void exportData(true)}
         >
-          تصدير المعاملات CSV
+          {tr("m509")}
         </button>
       </div>
-      <p className="small muted">
-        النسخة لا تشمل كلمة المرور أو جلسة الدخول، لكنها تحتوي بيانات مالية
-        حساسة. CSV للعرض وليس للاستعادة.
-      </p>
+      <p className="small muted">{tr("m510")}</p>
       <details>
-        <summary>استعادة نسخة مع مراجعة</summary>
+        <summary>{tr("m511")}</summary>
         <label>
-          ملف النسخة
+          {tr("m512")}
           <input
             type="file"
             accept=".json,application/json"
@@ -124,13 +120,17 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
                 const p = await verifyBackup(value);
                 const user = (await supabase!.auth.getSession()).data.session
                   ?.user.id;
-                if (p.user_id !== user) throw Error("النسخة تخص مستخدماً آخر");
+                if (p.user_id !== user) throw Error(tr("m513"));
                 setBackup(value);
                 setBackupSummary(
-                  `${p.tables.accounts.length} حساب · ${p.tables.transactions.length} معاملة · إصدار ${p.schema_version}.`,
+                  tr("backupSummary", {
+                    accounts: p.tables.accounts.length,
+                    transactions: p.tables.transactions.length,
+                    version: p.schema_version,
+                  }),
                 );
               } catch {
-                setError("تعذر التحقق من النسخة أو ملكيتها.");
+                setError(tr("m514"));
               }
             }}
           />
@@ -138,12 +138,9 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
         {backup && (
           <>
             <p>{backupSummary}</p>
-            <p>
-              الاستعادة تضيف السجلات المفقودة فقط؛ لا تحذف أو تستبدل البيانات.
-              أي تعارض يلغي العملية كلها.
-            </p>
+            <p>{tr("m515")}</p>
             <label>
-              راجعت النسخة وأوافق على إضافتها
+              {tr("m516")}
               <input
                 type="checkbox"
                 checked={restoreConsent}
@@ -160,24 +157,20 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
                   })
                 ) {
                   setBackup(null);
-                  setNotice("اكتملت الاستعادة دون استبدال السجلات الموجودة.");
+                  setNotice(tr("m517"));
                 }
               }}
             >
-              تأكيد الاستعادة
+              {tr("m518")}
             </button>
           </>
         )}
       </details>
       <details>
-        <summary>استيراد Monthly Supplies من Notion</summary>
-        <p>
-          استورد ملف المراجعة JSON الناتج من قراءة Notion. لا نكتب إلى Notion
-          ولا نستورد مدفوعات أو أرصدة تاريخية آلياً. راجع العملة والمبلغ النهائي؛
-          عناصر Visa والديون تحتاج تصنيفاً يدوياً لمنع تكرار الالتزام.
-        </p>
+        <summary>{tr("m519")}</summary>
+        <p>{tr("m520")}</p>
         <label>
-          ملف مراجعة Notion
+          {tr("m521")}
           <input
             type="file"
             accept=".json,application/json"
@@ -220,7 +213,7 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
                   })),
                 );
               } catch {
-                setError("ملف مراجعة غير صالح.");
+                setError(tr("m522"));
               }
             }}
           />
@@ -228,7 +221,7 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
         {rows.map((r, i) => (
           <article className="panel" key={r.source_id}>
             <label>
-              اختيار هذا البند
+              {tr("m523")}
               <input
                 type="checkbox"
                 checked={r.selected}
@@ -239,7 +232,7 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
               {r.source_status} · {r.warning}
             </p>
             <label>
-              العنوان
+              {tr("m057")}
               <input
                 value={r.title}
                 maxLength={120}
@@ -247,7 +240,7 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
               />
             </label>
             <label>
-              المبلغ النهائي بالجنيه المصري
+              {tr("m524")}
               <input
                 inputMode="decimal"
                 value={r.amount}
@@ -255,7 +248,7 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
               />
             </label>
             <label>
-              شهر الاستيراد
+              {tr("m525")}
               <input
                 type="month"
                 value={r.month}
@@ -263,7 +256,7 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
               />
             </label>
             <label>
-              الاستحقاق
+              {tr("m526")}
               <input
                 type="date"
                 value={r.due_date}
@@ -271,40 +264,43 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
               />
             </label>
             <label>
-              التصنيف
+              {tr("m380")}
               <select
+                aria-label={tr("m380")}
                 value={r.kind}
                 onChange={(e) => patch(i, { kind: e.target.value })}
               >
-                <option value="requirement">متطلب</option>
-                <option value="purchase">شراء مخطط</option>
-                <option value="income">دخل متوقع</option>
+                <option value="requirement">{tr("m527")}</option>
+                <option value="purchase">{tr("m109")}</option>
+                <option value="income">{tr("m093")}</option>
               </select>
             </label>
             <label>
-              المتابعة
+              {tr("m528")}
               <select
+                aria-label={tr("m528")}
                 value={r.mode}
                 onChange={(e) => patch(i, { mode: e.target.value })}
               >
-                <option value="direct">مباشر</option>
-                <option value="tracked">مظروف متابع</option>
-                <option value="funded">مظروف ممول</option>
+                <option value="direct">{tr("m529")}</option>
+                <option value="tracked">{tr("m082")}</option>
+                <option value="funded">{tr("m083")}</option>
               </select>
             </label>
             <label>
-              الأولوية
+              {tr("m114")}
               <select
+                aria-label={tr("m114")}
                 value={r.priority}
                 onChange={(e) => patch(i, { priority: Number(e.target.value) })}
               >
-                <option value="1">ضروري</option>
-                <option value="2">مهم</option>
-                <option value="3">اختياري</option>
+                <option value="1">{tr("m530")}</option>
+                <option value="2">{tr("m531")}</option>
+                <option value="3">{tr("m199")}</option>
               </select>
             </label>
             <label>
-              يتكرر شهرياً
+              {tr("m532")}
               <input
                 type="checkbox"
                 checked={r.recurring}
@@ -316,8 +312,7 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
         {rows.length > 0 && (
           <>
             <label>
-              راجعت المبالغ كقيم نهائية بعملة EGP، واستبعدت المدفوعات والأرصدة
-              التاريخية المكررة
+              {tr("m533")}
               <input
                 type="checkbox"
                 checked={reviewed}
@@ -356,29 +351,27 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
                     })
                   ) {
                     setRows([]);
-                    setNotice(
-                      "تم حفظ دفعة المراجعة. راجعها ثم اضغط تطبيق لاستيراد البنود فقط.",
-                    );
+                    setNotice(tr("m534"));
                   }
                 } catch {
-                  setError("صحح المبالغ قبل حفظ المراجعة.");
+                  setError(tr("m535"));
                 }
               }}
             >
-              حفظ دفعة المراجعة
+              {tr("m536")}
             </button>
           </>
         )}
-        <h3>دفعات المراجعة</h3>
+        <h3>{tr("m537")}</h3>
         {batches.rows.map((b) => (
           <article className="plan-row" key={b.id}>
             <p>
-              {b.rows.length} بند ·{" "}
-              {b.state === "applied" ? "تم التطبيق" : "بانتظار التطبيق"} ·{" "}
+              {formatNumber(b.rows.length)} {tr("m538")}{" "}
+              {b.state === "applied" ? tr("m539") : tr("m540")} ·{" "}
               {b.created_at.slice(0, 10)}
             </p>
             <details>
-              <summary>تفاصيل المراجعة المحفوظة</summary>
+              <summary>{tr("m541")}</summary>
               <pre
                 dir="ltr"
                 style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
@@ -391,12 +384,10 @@ export function DataTools({ onRefresh }: { onRefresh: () => Promise<void> }) {
                 disabled={command.busy || !navigator.onLine}
                 onClick={async () => {
                   if (await command.run("apply_import", { id: b.id }))
-                    setNotice(
-                      "اكتمل الاستيراد. المصادر المكررة لا تنشئ بنوداً إضافية.",
-                    );
+                    setNotice(tr("m542"));
                 }}
               >
-                تطبيق الاستيراد
+                {tr("m543")}
               </button>
             )}
           </article>

@@ -40,7 +40,7 @@ export async function salaryFixture(
     if (path.endsWith("/salary_snapshot")) {
       const p = route.request().postDataJSON();
       return reply({
-        ux_version: 8,
+        ux_version: 9,
         cards_hidden: false,
         archived_card_ids: [],
         income_breakdown: {

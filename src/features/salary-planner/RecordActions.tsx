@@ -1,17 +1,19 @@
+import { Icon } from "../../components/ui/Icon";
+import { t as tr } from "../../lib/i18n";
 import { useState } from "react";
 import { useCommand } from "../../hooks/useRows";
 import { supabase } from "../../lib/supabase/client";
 import { ErrorMessage } from "../../components/ui/State";
 import type { BudgetItem, SmartIntent, PaidRow } from "./model";
-import { displayMoney as M } from "./model";
+import { displayMoney as M, methodName } from "./model";
 export function ManagementActions({
   onEdit,
   onDelete,
   onCancel,
   onStop,
   busy = false,
-  cancelLabel = "إلغاء",
-  stopLabel = "إيقاف المستقبل",
+  cancelLabel = tr("m301"),
+  stopLabel = tr("m302"),
 }: {
   onEdit: () => void;
   onDelete: () => void;
@@ -24,10 +26,10 @@ export function ManagementActions({
   return (
     <div className="row-actions">
       <button className="quiet" disabled={busy} onClick={onEdit}>
-        تعديل
+        {tr("m303")}
       </button>
       <button className="quiet danger" disabled={busy} onClick={onDelete}>
-        حذف
+        {tr("m304")}
       </button>
       <button className="quiet danger" disabled={busy} onClick={onCancel}>
         {cancelLabel}
@@ -64,58 +66,32 @@ export function RecordActions({
       <ManagementActions
         busy={command.busy}
         onEdit={() => onAdd({ type: "item_edit", item })}
-        onDelete={() =>
-          act(
-            "item_remove",
-            "حذف البند الذي أُنشئ بالخطأ من كل الأشهر؟ لا تُحذف القيود المؤكدة. إن وُجدت، استخدم الإيقاف أو تصحيح المدفوعات.",
-          )
-        }
+        onDelete={() => act("item_remove", tr("m305"))}
         onCancel={() =>
-          act(
-            "item_cancel_occurrence",
-            "إلغاء المتبقي غير المدفوع في " +
-              month +
-              " فقط؟ المدفوعات المؤكدة تبقى محفوظة ولا تتوقف الأشهر الأخرى.",
-          )
+          act("item_cancel_occurrence", tr("m306") + month + tr("m307"))
         }
-        cancelLabel="إلغاء هذا الشهر"
+        cancelLabel={tr("m308")}
         onStop={
           item.recurring
-            ? () =>
-                act(
-                  "item_stop",
-                  "إيقاف جميع المبالغ غير المؤكدة من " +
-                    month +
-                    " فصاعداً؟ لن تتغير المدفوعات السابقة أو الدخل المسجل بشكل منفصل.",
-                )
+            ? () => act("item_stop", tr("m309") + month + tr("m310"))
             : undefined
         }
-        stopLabel="إيقاف من هذا الشهر"
+        stopLabel={tr("m311")}
       />
       {item.cancelled && (
         <button
           disabled={command.busy}
-          onClick={() =>
-            act(
-              "item_restore_occurrence",
-              "إعادة تفعيل هذا الشهر فقط؟ تبقى بقية السلسلة على حالها.",
-            )
-          }
+          onClick={() => act("item_restore_occurrence", tr("m312"))}
         >
-          إعادة هذا الشهر فقط
+          {tr("m313")}
         </button>
       )}
       {item.stopped_from && (
         <button
           disabled={command.busy}
-          onClick={() =>
-            act(
-              "item_undo_stop",
-              "التراجع عن إيقاف السلسلة وإعادة جميع الأشهر المتوقفة؟ الإلغاءات الخاصة بشهر واحد تبقى كما هي.",
-            )
-          }
+          onClick={() => act("item_undo_stop", tr("m314"))}
         >
-          التراجع عن إيقاف السلسلة
+          {tr("m315")}
         </button>
       )}
       {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
@@ -139,43 +115,44 @@ export function PaymentList({
       .select("*")
       .eq("id", p.card_event_id)
       .single();
-    if (r.error) setError("تعذر تحميل أصل الشراء. أعد المحاولة.");
+    if (r.error) setError(tr("m316"));
     else onAdd({ type: "credit_correct", event: r.data });
   }
   return (
     <>
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      {!payments.some((p) => !p.reversed) && (
-        <p>لا توجد تأكيدات مسجلة في هذا القسم.</p>
-      )}
+      {!payments.some((p) => !p.reversed) && <p>{tr("m317")}</p>}
       {payments
         .filter((p) => !p.reversed)
         .map((p) => (
           <div className="paid-line" key={p.source + p.id}>
-            <span className="paid-check">✓</span>
+            <span className="paid-check">
+              <Icon name="check" size={18} />
+            </span>
             <div className="grow">
               <strong>{p.title}</strong>
               <p>{M(p.amount_minor)}</p>
+              {!p.card_event_id && p.payment_channel && (
+                <small>{methodName("cash", p.payment_channel)}</small>
+              )}
             </div>
             <ManagementActions
               onEdit={() => void edit(p)}
               onDelete={() => onReverse(p)}
               onCancel={() => onReverse(p)}
-              cancelLabel="عكس الدفع"
+              cancelLabel={tr("m318")}
             />
-            <small>
-              حذف أو إلغاء تأكيد محفوظ ينشئ عكساً أو تصحيحاً؛ لا يمحو التاريخ.
-            </small>
+            <small>{tr("m319")}</small>
           </div>
         ))}
       {payments.some((p) => p.reversed) && (
         <details>
-          <summary>سجل التأكيدات المعكوسة</summary>
+          <summary>{tr("m320")}</summary>
           {payments
             .filter((p) => p.reversed)
             .map((p) => (
               <p key={p.id}>
-                {p.title} · {M(p.amount_minor)} · معكوس
+                {p.title} · {M(p.amount_minor)} {tr("m321")}
               </p>
             ))}
         </details>

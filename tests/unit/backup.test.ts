@@ -22,7 +22,7 @@ it("CSV quotes embedded content and prevents spreadsheet formula injection", () 
 });
 
 it("version 8 backups preserve archive metadata and older supported backups stay readable", async () => {
-  for (const version of [5, 6, 7, 8]) {
+  for (const version of [5, 6, 7, 8, 9]) {
     const p = {
       schema_version: version,
       user_id: "owner",

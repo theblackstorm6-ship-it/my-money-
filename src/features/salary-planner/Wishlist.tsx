@@ -1,3 +1,5 @@
+import { Icon } from "../../components/ui/Icon";
+import { t as tr } from "../../lib/i18n";
 import { useEffect, useState } from "react";
 import { useRows, useCommand } from "../../hooks/useRows";
 import { supabase } from "../../lib/supabase/client";
@@ -71,37 +73,41 @@ export function Wishlist({
       if (r.error) throw Error();
       setResult(r.data as SalarySnapshot);
     } catch {
-      setError("تحقق من المبلغ والبطاقة والفترة ثم أعد التجربة.");
+      setError(tr("m423"));
     }
   }
   return (
     <>
       <div className="section-intro">
         <div>
-          <h1>قائمة الرغبات</h1>
-          <p>جرّب قبل ما تلتزم. لا تؤثر الرغبات على الراتب إلا بعد اعتمادها.</p>
+          <h1>{tr("m424")}</h1>
+          <p>{tr("m425")}</p>
         </div>
-        <button onClick={() => onAdd({ type: "wish_create" })}>＋ رغبة</button>
+        <button onClick={() => onAdd({ type: "wish_create" })}>
+          {tr("m426")}
+        </button>
       </div>
       {[error, list.error, command.error].filter(Boolean).map((v, i) => (
         <ErrorMessage key={i}>{v}</ErrorMessage>
       ))}
       {list.loading ? (
-        <p role="status">جارٍ التحميل…</p>
+        <p role="status">{tr("m091")}</p>
       ) : !active.length ? (
-        <Empty>ما الذي تخطط لشرائه؟ أضفه وجرّب أثره على الأشهر القادمة.</Empty>
+        <Empty>{tr("m427")}</Empty>
       ) : (
         active.map((w) => (
           <article className="wishlist-tile" key={w.id}>
-            <div className="wish-visual">{w.emoji}</div>
+            <div className="wish-visual">
+              <Icon name={w.emoji} />
+            </div>
             <div className="grow">
               <div className="section-head">
                 <h2>{w.title}</h2>
                 <strong>{M(w.amount_minor)}</strong>
               </div>
               <p>
-                {methodName(w.method)}
-                {w.method === "credit" ? " · " + w.periods + " أقساط" : ""}
+                {methodName(w.method, w.payment_channel)}
+                {w.method === "credit" ? " · " + w.periods + tr("m428") : ""}
               </p>
               {w.approved_series_id ? (
                 <>
@@ -110,10 +116,10 @@ export function Wishlist({
                     disabled={command.busy}
                     onClick={() => onAdd({ type: "wish_edit", wish: w })}
                   >
-                    تعديل الرغبة
+                    {tr("m429")}
                   </button>
                   <span className="badge">
-                    معتمد في {w.approved_month?.slice(0, 7)}
+                    {tr("m430")} {w.approved_month?.slice(0, 7)}
                   </span>
                   <button
                     className="quiet"
@@ -122,7 +128,7 @@ export function Wishlist({
                       void command.run("wish_unapprove", { id: w.id })
                     }
                   >
-                    إلغاء الاعتماد إن لم يُدفع
+                    {tr("m431")}
                   </button>
                 </>
               ) : (
@@ -131,7 +137,7 @@ export function Wishlist({
                     className="primary small-button"
                     onClick={() => openScenario(w)}
                   >
-                    جرّب الأثر
+                    {tr("m432")}
                   </button>
                   <button
                     disabled={command.busy || !navigator.onLine}
@@ -142,13 +148,13 @@ export function Wishlist({
                       })
                     }
                   >
-                    اعتماد في {month}
+                    {tr("m433")} {month}
                   </button>
                   <button
                     className="quiet"
                     onClick={() => onAdd({ type: "wish_edit", wish: w })}
                   >
-                    تعديل
+                    {tr("m303")}
                   </button>
                 </div>
               )}
@@ -156,25 +162,21 @@ export function Wishlist({
                 className="quiet danger"
                 disabled={command.busy}
                 onClick={() => {
-                  if (
-                    window.confirm(
-                      "إلغاء الرغبة وبقية خطتها غير المؤكدة؟ المدفوعات السابقة تبقى محفوظة.",
-                    )
-                  )
+                  if (window.confirm(tr("m434")))
                     void command.run("wish_cancel", { id: w.id });
                 }}
               >
-                إلغاء الرغبة
+                {tr("m435")}
               </button>
               <button
                 className="quiet danger"
                 disabled={command.busy}
                 onClick={() => {
-                  if (window.confirm("حذف الرغبة وإلغاء بندها إن لم يُدفع؟"))
+                  if (window.confirm(tr("m436")))
                     void command.run("wish_delete", { id: w.id });
                 }}
               >
-                حذف الرغبة
+                {tr("m437")}
               </button>
             </div>
           </article>
@@ -182,38 +184,34 @@ export function Wishlist({
       )}
       {cancelled.length > 0 && (
         <section className="panel">
-          <h2>رغبات ملغاة</h2>
+          <h2>{tr("m438")}</h2>
           {cancelled.map((w) => (
             <article className="wishlist-tile" key={w.id}>
               <div className="grow">
                 <h3>{w.title}</h3>
-                <span className="badge">ملغاة — التاريخ المؤكد محفوظ</span>
+                <span className="badge">{tr("m439")}</span>
                 <div className="row-actions">
                   <button onClick={() => onAdd({ type: "wish_edit", wish: w })}>
-                    تعديل
+                    {tr("m303")}
                   </button>
                   <button
                     className="quiet danger"
                     disabled={command.busy}
                     onClick={() => {
-                      if (window.confirm("حذف الرغبة الملغاة من القائمة؟"))
+                      if (window.confirm(tr("m440")))
                         void command.run("wish_delete", { id: w.id });
                     }}
                   >
-                    حذف
+                    {tr("m304")}
                   </button>
                   <button
                     disabled={command.busy}
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          "إعادة الرغبة وخطتها غير المدفوعة إن وجدت؟",
-                        )
-                      )
+                      if (window.confirm(tr("m441")))
                         void command.run("wish_restore", { id: w.id });
                     }}
                   >
-                    استعادة
+                    {tr("m442")}
                   </button>
                 </div>
               </div>
@@ -224,15 +222,17 @@ export function Wishlist({
       {scenario && (
         <section className="panel scenario-panel">
           <div className="section-head">
-            <h2>تجربة: {scenario.title}</h2>
+            <h2>
+              {tr("m443")} {scenario.title}
+            </h2>
             <button className="quiet" onClick={() => setScenario(null)}>
-              إغلاق التجربة
+              {tr("m444")}
             </button>
           </div>
-          <p>هذه تجربة فقط. لا تنشئ التزاماً أو معاملة.</p>
+          <p>{tr("m445")}</p>
           <form onSubmit={simulate}>
             <label>
-              شهر الشراء
+              {tr("m446")}
               <input
                 type="month"
                 value={simMonth}
@@ -244,7 +244,7 @@ export function Wishlist({
               />
             </label>
             <label>
-              المبلغ التجريبي
+              {tr("m447")}
               <input
                 inputMode="decimal"
                 value={amount}
@@ -256,27 +256,29 @@ export function Wishlist({
               />
             </label>
             <label>
-              طريقة الشراء
+              {tr("m448")}
               <select
+                aria-label={tr("m448")}
                 value={method}
                 onChange={(e) => {
                   setMethod(e.target.value);
                   setResult(null);
                 }}
               >
-                <option value="cash">نقدي</option>
+                <option value="cash">{tr("m033")}</option>
                 {data.profiles.length > 0 && (
-                  <option value="visa">Visa · دفعة واحدة</option>
+                  <option value="visa">{tr("m449")}</option>
                 )}
                 {data.profiles.length > 0 && (
-                  <option value="credit">Credit · تقسيط</option>
+                  <option value="credit">{tr("m450")}</option>
                 )}
               </select>
             </label>
             {method !== "cash" && (
               <label>
-                بطاقة التجربة
+                {tr("m451")}
                 <select
+                  aria-label={tr("m451")}
                   value={card}
                   onChange={(e) => {
                     setCard(e.target.value);
@@ -285,7 +287,7 @@ export function Wishlist({
                   required
                 >
                   <option disabled value="">
-                    اختر بطاقة
+                    {tr("m452")}
                   </option>
                   {data.profiles.map((p) => (
                     <option key={p.card_id} value={p.card_id}>
@@ -297,7 +299,7 @@ export function Wishlist({
             )}
             {method === "credit" && (
               <label>
-                عدد الأقساط التجريبية
+                {tr("m453")}
                 <input
                   type="number"
                   min="1"
@@ -311,16 +313,20 @@ export function Wishlist({
                 />
               </label>
             )}
-            <button>حساب الأثر دون حفظ</button>
+            <button>{tr("m454")}</button>
           </form>
           {result && (
             <div className="scenario-result">
-              <p>متبقي الراتب في {month}</p>
+              <p>
+                {tr("m455")} {month}
+              </p>
               <strong>
                 {M(data.remaining_minor)} ← {M(result.remaining_minor)}
               </strong>
-              <p>المتاح بعد هامش الأمان: {M(result.safe_minor)}</p>
-              <h3>التزامات الأشهر الناتجة</h3>
+              <p>
+                {tr("m456")} {M(result.safe_minor)}
+              </p>
+              <h3>{tr("m457")}</h3>
               {result.scenario_effects.map((e, i) => (
                 <p key={i}>
                   {e.month.slice(0, 7)} · {M(e.amount_minor)}
@@ -340,12 +346,9 @@ export function Wishlist({
                   })
                 }
               >
-                اعتماد هذا السيناريو في شهر التجربة
+                {tr("m458")}
               </button>
-              <p className="footnote">
-                التجربة لا تغير البيانات. الاعتماد يحفظ اختيارات هذا السيناريو
-                كبند اختياري فقط، دون تأكيد شراء فعلي.
-              </p>
+              <p className="footnote">{tr("m459")}</p>
             </div>
           )}
         </section>

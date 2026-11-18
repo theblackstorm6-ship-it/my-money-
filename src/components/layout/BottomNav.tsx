@@ -1,10 +1,6 @@
+import { t as tr } from "../../lib/i18n";
 import { Icon } from "../ui/Icon";
-const tabs = [
-  ["home", "⌂", "الرئيسية"],
-  ["budget", "▦", "الميزانية"],
-  ["cards", "▰", "البطاقات"],
-  ["wishlist", "♡", "الرغبات"],
-];
+
 export function BottomNav({
   active,
   onChange,
@@ -16,9 +12,16 @@ export function BottomNav({
   onChange: (id: string) => void;
   onAdd: () => void;
 }) {
+  const tabs = [
+    ["home", tr("m021")],
+    ["budget", tr("m022")],
+    ["cards", tr("m023")],
+    ["wishlist", tr("m024")],
+  ];
+
   return (
-    <nav className="salary-nav" aria-label="التنقل الرئيسي">
-      {tabs.slice(0, 2).map(([id, icon, title]) => (
+    <nav className="salary-nav" aria-label={tr("m025")}>
+      {tabs.slice(0, 2).map(([id, title]) => (
         <button
           key={id}
           aria-current={active === id ? "page" : undefined}
@@ -40,11 +43,11 @@ export function BottomNav({
           {title}
         </button>
       ))}
-      <button className="central-add" aria-label="إضافة ذكية" onClick={onAdd}>
+      <button className="central-add" aria-label={tr("m026")} onClick={onAdd}>
         <Icon name="plus" size={30} />
       </button>
-      {(cardsHidden ? [["income", "", "الدخل"], tabs[3]] : tabs.slice(2)).map(
-        ([id, icon, title]) => (
+      {(cardsHidden ? [["income", tr("m027")], tabs[3]] : tabs.slice(2)).map(
+        ([id, title]) => (
           <button
             key={id}
             aria-current={active === id ? "page" : undefined}

@@ -1,9 +1,11 @@
+import { t as tr, useLanguage } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase/client";
 import { Workspace } from "../features/salary-planner/Workspace";
 import { ErrorMessage } from "../components/ui/State";
 export function App() {
+  useLanguage();
   const [session, setSession] = useState<Session | null>(null),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false),
@@ -11,19 +13,46 @@ export function App() {
     [online, setOnline] = useState(navigator.onLine);
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem("theme") ?? "light";
+      return localStorage.getItem("theme") ?? "system";
     } catch {
       return "light";
     }
   });
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      document.documentElement.dataset.theme =
+        theme === "system" ? (media.matches ? "dark" : "light") : theme;
+    };
+    apply();
+    media.addEventListener("change", apply);
     try {
       localStorage.setItem("theme", theme);
     } catch {
       /* Theme storage is optional; financial data remains on Supabase. */
     }
+    return () => media.removeEventListener("change", apply);
   }, [theme]);
+  useEffect(() => {
+    const invalid = (e: Event) => {
+      const el = e.target;
+      if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement)
+        el.setCustomValidity(tr("requiredField"));
+    };
+    const input = (e: Event) => {
+      const el = e.target;
+      if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement)
+        el.setCustomValidity("");
+    };
+    document.addEventListener("invalid", invalid, true);
+    document.addEventListener("input", input, true);
+    document.addEventListener("change", input, true);
+    return () => {
+      document.removeEventListener("invalid", invalid, true);
+      document.removeEventListener("input", input, true);
+      document.removeEventListener("change", input, true);
+    };
+  }, []);
   useEffect(() => {
     const sync = () => setOnline(navigator.onLine);
     window.addEventListener("online", sync);
@@ -44,13 +73,13 @@ export function App() {
       .then(({ data, error }) => {
         if (active) {
           setSession(data.session);
-          if (error) setError("تعذر استعادة الجلسة");
+          if (error) setError(tr("m001"));
           setLoading(false);
         }
       })
       .catch(() => {
         if (active) {
-          setError("تعذر الاتصال");
+          setError(tr("m002"));
           setLoading(false);
         }
       });
@@ -76,9 +105,9 @@ export function App() {
         email: String(f.get("email")),
         password: String(f.get("password")),
       });
-      if (r.error) setError("تعذر تسجيل الدخول. تحقق من بياناتك واتصالك.");
+      if (r.error) setError(tr("m003"));
     } catch {
-      setError("تعذر الاتصال بالخادم");
+      setError(tr("m004"));
     } finally {
       setBusy(false);
     }
@@ -97,37 +126,33 @@ export function App() {
     <div className="app salary-app auth-app">
       <header>
         <a className="brand" href="#">
-          <span className="logo">م</span>
+          <span className="logo">{tr("m005")}</span>
           <span>
-            أموالي<small>SALARY & CREDIT PLANNER</small>
+            {tr("m006")}
+            <small>{tr("tagline")}</small>
           </span>
         </a>
       </header>
       <main>
         {loading ? (
           <p role="status" className="panel">
-            جارٍ استعادة الجلسة…
+            {tr("m007")}
           </p>
         ) : !supabase ? (
           <section className="panel setup">
             <span className="eyebrow">MY MONEY</span>
-            <h1>بداية منظمة لأموالك.</h1>
-            <p>خطط للراتب القادم والتزامات بطاقاتك.</p>
-            <ErrorMessage>
-              لم يتم إعداد الاتصال. أضف إعدادات Supabase الحالية وفق README، دون
-              تغيير المشروع.
-            </ErrorMessage>
+            <h1>{tr("m008")}</h1>
+            <p>{tr("m009")}</p>
+            <ErrorMessage>{tr("m010")}</ErrorMessage>
           </section>
         ) : (
           <section className="panel login">
-            <span className="eyebrow">خطة أوضح لراتبك القادم</span>
-            <h1>أهلاً بك في أموالي</h1>
-            <p className="muted">
-              خطط قبل ما تقبض. نفس حسابك، وبياناتك محفوظة.
-            </p>
+            <span className="eyebrow">{tr("m011")}</span>
+            <h1>{tr("m012")}</h1>
+            <p className="muted">{tr("m013")}</p>
             <form onSubmit={signIn}>
               <label>
-                البريد الإلكتروني
+                {tr("m014")}
                 <input
                   type="email"
                   name="email"
@@ -137,7 +162,7 @@ export function App() {
                 />
               </label>
               <label>
-                كلمة المرور
+                {tr("m015")}
                 <input
                   type="password"
                   name="password"
@@ -147,17 +172,17 @@ export function App() {
               </label>
               {error && <ErrorMessage>{error}</ErrorMessage>}
               <button className="primary" disabled={busy || !online}>
-                {busy ? "جارٍ الدخول…" : "تسجيل الدخول"}
+                {busy ? tr("m016") : tr("m017")}
               </button>
             </form>
-            <p className="footnote">مساحة خاصة لصاحب الحساب المعتمد فقط.</p>
+            <p className="footnote">{tr("m018")}</p>
           </section>
         )}
       </main>
-      <footer>راتبك القادم، وقرارات أهدأ.</footer>
+      <footer>{tr("m019")}</footer>
       {!online && (
         <p role="status" className="notice">
-          أنت غير متصل. يلزم الاتصال للدخول والمزامنة.
+          {tr("m020")}
         </p>
       )}
     </div>

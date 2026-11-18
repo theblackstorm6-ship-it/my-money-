@@ -51,3 +51,61 @@ test("invalid sign-in remains on the existing authenticated boundary", async ({
   await expect(page.getByRole("alert")).toContainText("تعذر تسجيل الدخول");
   await expect(page.getByRole("navigation")).toHaveCount(0);
 });
+
+test("bilingual Settings persist direction, black dark mode and payment defaults without financial writes", async ({
+  page,
+}) => {
+  const writes = await salaryFixture(page);
+  await login(page);
+  await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
+  await page.getByLabel("اللغة", { exact: true }).selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("heading", { name: "Settings and data", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Appearance", { exact: true }).selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(
+    await page
+      .locator("html")
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe("rgb(9, 9, 11)");
+  await page
+    .getByLabel("Default payment method", { exact: true })
+    .selectOption("debit");
+  await page.reload();
+  await expect(page.getByLabel("Language", { exact: true })).toHaveValue("en");
+  await expect(
+    page.getByLabel("Default payment method", { exact: true }),
+  ).toHaveValue("debit");
+  await page.getByRole("button", { name: "Smart Add", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByLabel("What would you like to add?")
+    .selectOption("obligation");
+  await expect(
+    dialog.getByLabel("Payment method", { exact: true }),
+  ).toHaveValue("debit");
+  await expect(
+    dialog.getByRole("option", { name: "Debit card", exact: true }),
+  ).toHaveCount(1);
+  await expect(
+    dialog.getByRole("option", {
+      name: "Credit card · single payment",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  await dialog
+    .getByRole("button", { name: "Close Smart Add", exact: true })
+    .click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByLabel("Appearance", { exact: true }).selectOption("system");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByLabel("Language", { exact: true }).selectOption("ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(
+    page.getByRole("heading", { name: "الإعدادات والبيانات", exact: true }),
+  ).toBeVisible();
+  expect(writes).toEqual([]);
+});

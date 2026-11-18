@@ -68,5 +68,5 @@ test("zero-card owners see no card warnings or irrelevant Smart Add payment meth
   ).toHaveCount(0);
   await expect(
     page.getByRole("dialog").getByLabel("طريقة الدفع").locator("option"),
-  ).toHaveCount(1);
+  ).toHaveCount(4);
 });

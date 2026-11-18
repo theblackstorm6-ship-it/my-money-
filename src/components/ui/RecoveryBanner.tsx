@@ -1,3 +1,4 @@
+import { t as tr } from "../../lib/i18n";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import {
@@ -36,10 +37,7 @@ export function RecoveryBanner({
       )}
       {pending && (
         <aside className="notice">
-          <p>
-            توجد عملية قيد الإرسال أو لم تتأكد نتيجتها. انتظر اكتمال الحفظ؛ إذا
-            توقف الاتصال يمكنك فحص نتيجتها بأمان حتى بعد إعادة الفتح.
-          </p>
+          <p>{tr("m028")}</p>
           <button
             disabled={busy || !navigator.onLine}
             onClick={async () => {
@@ -51,21 +49,17 @@ export function RecoveryBanner({
                 if (error) throw Error();
                 finishMutation(userId, pending.key);
                 setMessage(
-                  data.status === "confirmed"
-                    ? "تأكد الحفظ على الخادم. تم تحديث البيانات."
-                    : "لم تُحفظ العملية؛ أُلغي مفتاحها لمنع وصول طلب متأخر. يمكنك إنشاء عملية جديدة.",
+                  data.status === "confirmed" ? tr("m029") : tr("m030"),
                 );
                 await onResolved();
               } catch {
-                setMessage(
-                  "تعذر الفحص. أبقِ العملية معلقة وأعد المحاولة عند الاتصال.",
-                );
+                setMessage(tr("m031"));
               } finally {
                 setBusy(false);
               }
             }}
           >
-            فحص العملية السابقة
+            {tr("m032")}
           </button>
         </aside>
       )}

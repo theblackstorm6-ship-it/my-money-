@@ -1,3 +1,4 @@
+import { t as tr } from "../lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase/client";
 import type { Account, Transaction } from "../types";
@@ -44,9 +45,7 @@ export function useFinance(userId: string | undefined) {
     } catch {
       if (request === generation.current) {
         setSnapshot(null);
-        setError(
-          "تعذر تحميل البيانات. تحقق من الاتصال وصلاحية الوصول ثم أعد المحاولة.",
-        );
+        setError(tr("m576"));
       }
     } finally {
       if (request === generation.current) setLoading(false);

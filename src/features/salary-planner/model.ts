@@ -1,3 +1,4 @@
+import { t as tr } from "../../lib/i18n";
 import type { Transaction } from "../../types";
 import { money } from "../../lib/financial/money";
 export const displayMoney = (
@@ -22,6 +23,8 @@ export type BudgetItem = {
   effective_income_minor: string;
   essential: boolean;
   emoji: string;
+  payment_channel?: "cash" | "debit" | "bank" | "split";
+  cash_share_minor?: string | number;
   method: "cash" | "visa" | "credit";
   card_id: string | null;
   periods: number;
@@ -77,6 +80,7 @@ export type DueRow = {
   amount_minor?: string;
 };
 export type PaidRow = {
+  payment_channel?: "cash" | "debit" | "bank";
   id: string;
   title: string;
   amount_minor: string | number;
@@ -89,6 +93,29 @@ export type PaidRow = {
   transaction_id: string | null;
 };
 export type SalarySnapshot = {
+  allocation?: {
+    cash_planned_minor: string;
+    cash_paid_minor: string;
+    cash_required_minor: string;
+    debit_planned_minor: string;
+    debit_paid_minor: string;
+    debit_required_minor: string;
+    bank_planned_minor: string;
+    bank_paid_minor: string;
+    bank_required_minor: string;
+    total_planned_minor: string;
+    projected_income_minor: string;
+    projected_remaining_minor: string;
+    lines: {
+      series_id: string;
+      title: string;
+      channel: string;
+      cash_minor: string;
+      debit_minor: string;
+      bank_minor: string;
+      remaining_minor: string;
+    }[];
+  };
   legacy_contracts?: LegacyContract[];
   reversed_journal_ids?: string[];
   linked_journal_ids?: string[];
@@ -165,6 +192,7 @@ export type SalarySnapshot = {
   }[];
   legacy_schedules?: {
     id: string;
+    payment_channel?: "cash" | "debit" | "bank";
     obligation_id?: string;
     kind?: string;
     title: string;
@@ -179,6 +207,8 @@ export type WishlistItem = {
   title: string;
   emoji: string;
   amount_minor: number;
+  payment_channel?: "cash" | "debit" | "bank" | "split";
+  cash_share_minor?: string | number;
   method: "cash" | "visa" | "credit";
   card_id: string | null;
   periods: number;
@@ -207,12 +237,23 @@ export type SmartIntent = {
   event?: CreditEvent;
   wish?: WishlistItem;
   payment?: PaidRow;
-  schedule?: { id: string; title: string; remaining_minor: string };
+  schedule?: {
+    id: string;
+    title: string;
+    remaining_minor: string;
+    payment_channel?: "cash" | "debit" | "bank";
+  };
   accountId?: string;
 };
-export const methodName = (method: string) =>
+export const methodName = (method: string, channel?: string) =>
   method === "cash"
-    ? "نقدي / بنكي"
+    ? channel === "debit"
+      ? tr("debit")
+      : channel === "bank"
+        ? tr("bank")
+        : channel === "split"
+          ? tr("split")
+          : tr("cash")
     : method === "visa"
-      ? "Visa · دفعة واحدة"
-      : "Credit · تقسيط";
+      ? tr("creditSingle")
+      : tr("creditInstallments");

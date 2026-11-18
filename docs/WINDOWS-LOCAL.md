@@ -53,6 +53,10 @@ After successful 006, follow [USER-TESTING-FIXES.md](USER-TESTING-FIXES.md) to r
 
 After successful 007, follow [UNIVERSAL-LIFECYCLE.md](UNIVERSAL-LIFECYCLE.md) to apply the complete guarded `supabase/checks/008-complete-transaction.sql` once and verify its eight checks. The latest client expects 008. Existing authentication and all confirmed journals remain intact.
 
+## 2c. Bilingual UI and payment allocation: migration 009
+
+For the latest client, follow [BILINGUAL-ALLOCATION.md](BILINGUAL-ALLOCATION.md) to apply the complete guarded 009 after 008. Cleanup is separate and not automatic.
+
 ## 3. Check your public environment settings
 
 `.env.local` must be a real file with that exact name, not `.env.local.txt`. In Windows Explorer enable **View → Show → File name extensions** (Windows 10: **View → File name extensions**).

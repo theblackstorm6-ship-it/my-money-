@@ -1,3 +1,6 @@
+import { Allocation } from "../salary-planner/Allocation";
+import { Icon } from "../../components/ui/Icon";
+import { t as tr, formatDate, formatNumber } from "../../lib/i18n";
 import type { SalarySnapshot, SmartIntent } from "../salary-planner/model";
 import { displayMoney as M } from "../salary-planner/model";
 export function SalaryForecast({
@@ -17,10 +20,10 @@ export function SalaryForecast({
     (i) => i.kind === "income" && i.income_type === "salary",
   );
   const stats = [
-    ["الدخل المتوقع", data.estimated_income_minor, "↙", "income"],
-    ["الالتزامات النقدية الأساسية", data.essential_minor, "▦", "essential"],
-    ["دفعات البطاقات لهذا الشهر", data.card_commitment_minor, "▰", "credit"],
-    ["مشتريات اختيارية معتمدة", data.optional_minor, "✦", "optional"],
+    [tr("m120"), data.estimated_income_minor, "", "income"],
+    [tr("m121"), data.essential_minor, "", "essential"],
+    [tr("m122"), data.card_commitment_minor, "", "credit"],
+    [tr("m123"), data.optional_minor, "", "optional"],
   ].filter(
     ([, , , color]) =>
       color !== "credit" ||
@@ -31,25 +34,38 @@ export function SalaryForecast({
     <>
       <section className="salary-hero">
         <div className="hero-top">
-          <span>خطّط قبل ما تقبض</span>
-          <span className="hero-pill">خطة مستقلة لكل شهر</span>
+          <span>{tr("m124")}</span>
+          <span className="hero-pill">{tr("m125")}</span>
         </div>
-        <p>هيتبقّى كام من الراتب؟</p>
+        <p>{tr("m126")}</p>
         <h1 className={BigInt(data.remaining_minor) < 0n ? "negative" : ""}>
           {M(data.remaining_minor)}
         </h1>
         <div className="hero-safe">
-          <span>متاح بعد هامش الأمان</span>
+          <span>{tr("m127")}</span>
           <strong>{M(data.safe_minor)}</strong>
         </div>
         <button className="hero-link" onClick={() => onAdd({ type: "buffer" })}>
-          هامش الأمان {M(data.buffer_minor)} <span>تعديل ←</span>
+          {tr("m128")} {M(data.buffer_minor)} <span>{tr("m129")}</span>
         </button>
       </section>
+      <Allocation data={data} onAdd={onAdd} />
       <div className="salary-stats">
         {stats.map(([title, amount, icon, color]) => (
           <article key={title} className={"salary-stat " + color}>
-            <span className="stat-icon">{icon}</span>
+            <span className="stat-icon">
+              <Icon
+                name={
+                  color === "credit"
+                    ? "card"
+                    : color === "income"
+                      ? "income"
+                      : color === "optional"
+                        ? "wishlist"
+                        : "budget"
+                }
+              />
+            </span>
             <span>{title}</span>
             <strong>{M(amount)}</strong>
           </article>
@@ -57,13 +73,13 @@ export function SalaryForecast({
       </div>
       {BigInt(data.unconfigured_card_minor) > 0n && (
         <p className="notice">
-          المتاح الآمن يحتاج مراجعة سجلات سابقة في الإعدادات، ولا يُعد صفراً أو
-          تقديراً مؤكداً. <button onClick={onSettings}>مراجعة السجلات</button>
+          {tr("m130")}
+          <button onClick={onSettings}>{tr("m131")}</button>
         </p>
       )}
       <section className="panel income-note">
         <div className="section-head">
-          <h2>الراتب والدخل</h2>
+          <h2>{tr("m132")}</h2>
           <button
             className="quiet"
             onClick={() =>
@@ -74,32 +90,31 @@ export function SalaryForecast({
               )
             }
           >
-            ضبط الراتب
+            {tr("m133")}
           </button>
         </div>
         <p className="muted">
-          التقدير الأصلي {M(data.estimated_income_minor)} · التأكيد يستبدل
-          التقدير بالمبلغ الفعلي، ولا يضيفه مرة ثانية.
+          {tr("m134")} {M(data.estimated_income_minor)} {tr("m135")}
         </p>
         <div className="due-line">
-          <span>المعتمد بعد تأكيد الاستلام</span>
+          <span>{tr("m136")}</span>
           <strong>{M(data.effective_income_minor)}</strong>
         </div>
         <button className="primary" onClick={onIncome}>
-          الدخل والراتب
+          {tr("m137")}
         </button>
       </section>
       {(data.profiles.length > 0 || data.credit_dues.length > 0) && (
         <section className="panel">
           <div className="section-head">
-            <h2>دفعات الشهر</h2>
+            <h2>{tr("m138")}</h2>
             <button className="quiet" onClick={onBudget}>
-              عرض الميزانية ←
+              {tr("m139")}
             </button>
           </div>
           <p className="muted">
-            غير المسدد من البطاقات: {M(data.card_outstanding_minor)}. السداد
-            الجزئي لا يغيّر إجمالي التزام الشهر أو يضاعف المصروف.
+            {tr("m140")} {M(data.card_outstanding_minor)}
+            {tr("m141")}
           </p>
           {data.credit_dues.slice(0, 4).map((d, i) => (
             <div className="due-line" key={d.id ?? i}>
@@ -107,42 +122,39 @@ export function SalaryForecast({
               <div>
                 <strong>{d.title}</strong>
                 <small>
-                  {d.due_date} ·{" "}
-                  {d.source === "planned" ? "متوقع، لم يُؤكد الشراء" : "مسجل"}
+                  {formatDate(d.due_date)} ·{" "}
+                  {d.source === "planned" ? tr("m142") : tr("m143")}
                 </small>
               </div>
               <b>{M(d.gross_minor)}</b>
             </div>
           ))}
-          {!data.credit_dues.length && (
-            <p className="muted">لا توجد دفعات بطاقات في هذا الشهر.</p>
-          )}
+          {!data.credit_dues.length && <p className="muted">{tr("m144")}</p>}
         </section>
       )}
       <section className="panel overdue-panel">
         <div className="section-head">
-          <h2>متأخرات منفصلة</h2>
+          <h2>{tr("m145")}</h2>
           <span className="badge warm">{M(data.overdue_minor)}</span>
         </div>
-        <p className="muted small">
-          تظل مرتبطة بشهرها الأصلي. لا تُرحّل تلقائياً ولا تُخصم مرة أخرى من الراتب
-          المختار.
-        </p>
+        <p className="muted small">{tr("m146")}</p>
         {data.overdue.length ? (
           <details>
-            <summary>{data.overdue.length} بند يحتاج متابعة</summary>
+            <summary>
+              {formatNumber(data.overdue.length)} {tr("m147")}
+            </summary>
             {data.overdue.map((d, i) => (
               <div className="due-line" key={i}>
                 <div>
                   <strong>{d.title}</strong>
-                  <small>{d.due_date}</small>
+                  <small>{formatDate(d.due_date)}</small>
                 </div>
                 <b>{M(d.remaining_minor)}</b>
               </div>
             ))}
           </details>
         ) : (
-          <p className="positive">لا توجد متأخرات مسجلة ✓</p>
+          <p className="positive">{tr("m148")}</p>
         )}
       </section>
     </>

@@ -1,6 +1,6 @@
 # My Money — current implemented requirements
 
-Application 3.2.0. Current scope is the user's **Full App Redesign & Implementation** request. It supersedes the former expense-tracker navigation and manual month rollover. Earlier accounting/integration structures remain available; unprovided policies below are implementation choices, not additional approved requirements.
+Application 3.3.0. Current scope is the user's **Full App Redesign & Implementation** request. It supersedes the former expense-tracker navigation and manual month rollover. Earlier accounting/integration structures remain available; unprovided policies below are implementation choices, not additional approved requirements.
 
 ## Product and persistence
 
@@ -69,3 +69,11 @@ All financial rows expose Edit, Delete and Cancel/Stop actions. Drafts can be re
 Association contributions are ordinary recurring obligations; payouts are independent income. Historical associations are normalized through a compatibility adapter without changing journals or creating a new association system. Actual installment cancellation requires a real refund/cancellation and reconciles liability; stopping a forecast cannot erase a loan. Wishlist changes synchronize approved plans while preserving paid history. Schema8 backups retain lifecycle metadata and accept prior supported backups. See [implementation and manual test instructions](UNIVERSAL-LIFECYCLE.md).
 
 The 008 report adapter replaces old plan-based projections with managed salary snapshots, while retaining ledger actuals/net worth and pagination. Cashflow projects unpaid amounts only, includes prior overdue costs once, and honors stops/overrides across all report months. Salary Safe to Spend is explicitly distinguished from current cash and accounting expense recognition. Unknown card schedules have unavailable projected balances.
+
+## Bilingual UI, payment allocation and controlled cleanup (009)
+
+Arabic remains the default; English uses LTR, localized Cairo dates, numbers and exact EGP currency. A complete typed message catalog covers Smart Add, settings, old ledger tools, confirmations, validation, recovery and empty states. Settings remember language, System/Light/Dark, a default Cash/Debit/Bank/Split channel and navigation. A coherent SVG icon system, accessible touch targets and neutral black dark surfaces modernize the existing product.
+
+Cash/Debit/Bank channels extend the existing immediate-expense method. The historical visa code remains credit: no legacy data is guessed or reclassified. Confirmed receipts retain their channel; plan edits move unpaid amounts only. Split payments use one atomic owner-locked operation with idempotency. Withdrawals are Bank→Cash transfers without another expense or automatic obligation settlement. Home allocation is server-derived, distinguishes planned/paid/outstanding, reserves credit repayments once, and labels projected salary separately from actual balances.
+
+December cleanup is an optional administrator workflow, never part of migration 009. Preview uses target month and directional relationship closure, conservatively retains December dependencies, earlier recurrence definitions, relevant complete card/contract histories, undated wishes and idempotency/settings. It provides exact proposed records and a snapshot fingerprint. Applying requires reviewed fingerprint, independently verified backup and explicit confirmation, then preserved-row/Auth/ledger checks. Hosted access is unavailable, so no actual preview counts or deletion are claimed. Full card/contract dependency retention and ambiguous undated wishes require owner review rather than heuristic deletion.

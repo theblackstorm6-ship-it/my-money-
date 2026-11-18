@@ -1,4 +1,4 @@
-# My Money 3.2.0 — validation evidence
+# My Money 3.3.0 — validation evidence
 
 Scope: the user's Salary Forecast & Credit Card Planner redesign, implemented on the existing `feature/salary-first-credit-forecast` branch / PR #1. Existing Supabase/Auth/owner/ledger/PWA/deployment configuration remains. `main` is not merged or deployed by this work.
 
@@ -6,11 +6,11 @@ Scope: the user's Salary Forecast & Credit Card Planner redesign, implemented on
 
 | Check | Result | Scope |
 | --- | --- | --- |
-| Vitest | 36 passed | Exact minor units/Arabic digits, Cairo boundaries, backup integrity/CSV safety, salary/credit helpers, recurring identity and cutoff behavior |
-| PostgreSQL upgrade + financial suite | 197 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–008, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
-| Readiness | 43 passed | 16 salary checks, 14 application checks, 5 version-007 management checks and 8 version-008 lifecycle checks: RLS/grants, helper isolation, balanced journals and bounded allocations |
+| Vitest | 38 passed | Exact minor units/Arabic digits, Cairo boundaries, backup integrity/CSV safety, salary/credit helpers, recurring identity and cutoff behavior |
+| PostgreSQL upgrade + financial suite | 221 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–009, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
+| Readiness | 49 passed | 16 salary checks, 14 application checks, 5 version-007 management checks, 8 version-008 lifecycle checks and 6 version-009 allocation checks: RLS/grants, helper isolation, balanced journals and bounded allocations |
 | Original integration suite | Passed | Foundation/provisioning, concurrent idempotency, owner repeat safety, second-owner denial and reconciliation |
-| Mobile browser contracts / PWA | 7 passed | Next-month landing, navigation/themes/sign-in boundary, relevant Smart Add fields, preserved old browser drafts, production offline shell/API cache exclusion |
+| Mobile browser contracts / PWA | 8 passed | Next-month landing, navigation/themes/sign-in boundary, relevant Smart Add fields, preserved old browser drafts, production offline shell/API cache exclusion |
 | Browser + real local API/database | 1 passed | Compiled app → real PostgREST 13 / PostgreSQL 17 / RLS; only login response uses a synthetic signed test identity |
 | TypeScript | Passed | Strict type checking |
 | Secret scan | No leaks found | Gitleaks scanned staged source; no `.env*`, private backups or real Notion review records are tracked |
@@ -68,3 +68,13 @@ The real PostgreSQL/PostgREST mobile browser test also fully pays a new contribu
 Manual next step: apply `supabase/checks/008-complete-transaction.sql` once after successful 007, then run the eight lifecycle readiness checks. Use [UNIVERSAL-LIFECYCLE.md](docs/UNIVERSAL-LIFECYCLE.md) for the Windows trial. No hosting, environment, Auth or PWA configuration changes were made.
 
 The legacy reports API now derives its expected totals and monthly salary Safe to Spend from the same managed salary snapshots. Its cashflow projects only unpaid amounts from current ledger cash, includes prior overdue costs once, honors cancellations/stops, and keeps posted card payments on their due dates. Actual accounting income/expenses and net worth remain ledger-based. Unknown card schedules produce an unavailable projected balance, never a fictional zero. SQL tests compare report/dashboard totals and the exact cashflow delta after stopping a partially paid item.
+
+## Bilingual allocation and cleanup verification (009)
+
+643 Arabic/English message pairs cover current and legacy screens, Smart Add, validation, recovery, confirmations and empty states. Unit checks require both translations for every key and verify localized exact minor-unit currency, Cairo dates, month names and numbers. Browser tests switch Arabic→English→Arabic, assert RTL/LTR, verify the neutral black dark background, follow system appearance, reload saved preferences and verify the default Debit method without financial writes. User-entered financial titles are retained, not translated.
+
+Cash/Debit/Bank planning uses the established immediate-expense ledger path; legacy visa remains credit. New database checks cover the 28,000−8,000−6,000=14,000 salary allocation example, partial/full confirmations, idempotent withdrawals as transfers, atomic split payment failure, method changes affecting only unpaid portions, forward edits retaining channels, ordinary debit never creating card debt, credit repayments reserved once in their due month, legacy installment payment methods, compensating channel corrections, allocation reconciliation and unauthorized reads. The real local browser flow pays a Cash/Debit split and verifies a bank-to-cash withdrawal leaves the displayed salary projection unchanged. A first-card refresh timing issue found in this run was fixed and the full workflow rerun successfully.
+
+The exact guarded 009 package was applied in disposable PostgreSQL, checked against its unchanged migration source, and refused repeat application. Cleanup defaults refused execution without backup verification and confirmation. The December closure fixture preserved a December-targeted payment entered earlier, its pre-December recurrence and future forecast, removed isolated November records and an unused old card, retained Auth/owner and every preserved row, then restored the removed financial data from schema9 backup. These are synthetic fixture results, not evidence of a hosted cleanup or of recoverability of the owner's private backup.
+
+Actual hosted cleanup status: **not inspected, not previewed against real records, not executed**. No hosted credentials are available. Run `supabase/checks/december-cleanup-preview.sql` manually after 009; inspect exact preserved/deleted rows, verify a fresh full database backup through a separate test restore, and explicitly confirm the reviewed fingerprint before considering the guarded apply file. See [DECEMBER-CLEANUP.md](docs/DECEMBER-CLEANUP.md). Migrations 001–008, authentication, existing environment/hosting and PWA configuration are unchanged. No Notion data was imported or deployment performed.
