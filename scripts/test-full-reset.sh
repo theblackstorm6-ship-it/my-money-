@@ -36,7 +36,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 update reset_test.before_data set payload=public.export_finance() where user_id=auth.uid();
 SQL
 if sql < supabase/maintenance/reset-authorized-user-finances.sql > "$log" 2>&1; then echo 'FAIL: cross-owner dependency was ignored' >&2; exit 1; fi
-rg -q 'foreign key constraint' "$log"
+grep -q 'foreign key constraint' "$log"
 assert_unchanged
 sql <<'SQL'
 delete from public.salary_rules where title='Cross-owner fixture';
