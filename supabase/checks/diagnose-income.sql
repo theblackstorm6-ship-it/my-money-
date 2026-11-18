@@ -13,7 +13,7 @@ with selected_month as (
   set_config('request.jwt.claims',jsonb_build_object('sub',u.user_id,'role','authenticated')::text,true) claim_json
  from selected_month m cross join public.authorized_users u
 ), snapshot as materialized (
- select month,public.salary_snapshot(month) as s from owner_context where claim_sub<>'' and claim_json<>'' 
+ select month,public.salary_snapshot(month) as s from owner_context where claim_sub<>'' and claim_json<>''
 ), rows as (
  select 1 sort,'income_component' section,month,i->>'title' title,
   case when i->>'legacy_plan_id' is not null then 'legacy/imported plan' else 'manual salary/income rule' end source,
