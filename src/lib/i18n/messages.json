@@ -2511,18 +2511,6 @@
     "ar": "أكمل هذا الحقل بشكل صحيح.",
     "en": "Complete this field with a valid value."
   },
-  "cleanup": {
-    "ar": "مراجعة تنظيف البيانات",
-    "en": "Review data cleanup"
-  },
-  "cleanupPending": {
-    "ar": "لم يتم حذف بيانات. راجع دليل الحفاظ على ديسمبر ٢٠٢٦ والنسخة الاحتياطية قبل تأكيد أي تنظيف.",
-    "en": "No data has been deleted. Review the December 2026 preservation procedure and backup before confirming cleanup."
-  },
-  "cleanupDownload": {
-    "ar": "تنزيل تعليمات ومعاينة التنظيف",
-    "en": "Download cleanup instructions and preview"
-  },
   "creditSingle": {
     "ar": "بطاقة ائتمان — دفعة واحدة",
     "en": "Credit card — single payment"

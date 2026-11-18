@@ -303,17 +303,6 @@ export function Workspace({
                 </select>
               </label>
               <p>EGP · Africa/Cairo</p>
-              <section className="notice">
-                <h2>{tr("cleanup")}</h2>
-                <p>{tr("cleanupPending")}</p>
-                <a
-                  href="https://github.com/theblackstorm6-ship-it/my-money-/blob/feature/salary-first-credit-forecast/docs/DECEMBER-CLEANUP.md"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {tr("cleanupDownload")}
-                </a>
-              </section>
               <button onClick={() => setTab("income")}>{tr("m137")}</button>
               <label className="check-label">
                 <input
