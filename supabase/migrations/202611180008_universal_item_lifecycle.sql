@@ -281,6 +281,30 @@ end$$;
 revoke all on function public.salary_snapshot(date,jsonb) from public,anon;
 grant execute on function public.salary_snapshot(date,jsonb) to authenticated;
 
+-- Legacy report balances/actuals remain ledger-derived; forecasts use the same lifecycle.
+alter function public.finance_report(date,integer,integer) rename to finance_report_v7;
+revoke all on function public.finance_report_v7(date,integer,integer) from public,anon,authenticated;
+create function public.finance_report(p_month date,p_horizon integer default 6,p_offset integer default 0) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare report jsonb;s jsonb;selected jsonb;forecast jsonb:='[]';m date;current_month date:=date_trunc('month',now() at time zone 'Africa/Cairo')::date;cash numeric;incoming numeric;outgoing numeric;expense numeric;i integer;
+begin
+ -- Prior wrapper validates owner, reporting period, horizon and pagination.
+ report:=public.finance_report_v7(p_month,p_horizon,p_offset);selected:=public.salary_snapshot(p_month);cash:=(report->>'cash_minor')::numeric;
+ for i in 0..p_horizon-1 loop
+  m:=(current_month+make_interval(months=>i))::date;s:=public.salary_snapshot(m);
+  select coalesce(sum((x->>'remaining_minor')::numeric) filter(where x->>'kind'='income'),0),coalesce(sum((x->>'remaining_minor')::numeric) filter(where x->>'kind'<>'income' and x->>'method'='cash'),0) into incoming,outgoing from jsonb_array_elements(s->'items') x;
+  select incoming+coalesce(sum((x->>'remaining_minor')::numeric) filter(where x->>'direction'='receive'),0),outgoing+coalesce(sum((x->>'remaining_minor')::numeric) filter(where x->>'direction'='pay'),0) into incoming,outgoing from jsonb_array_elements(s->'legacy_schedules') x;
+  select outgoing+coalesce(sum((x->>'remaining_minor')::numeric),0) into outgoing from jsonb_array_elements(s->'credit_dues') x;
+  -- Prior unpaid costs are cash still owed, included once in the first month.
+  if i=0 then select outgoing+coalesce(sum((x->>'remaining_minor')::numeric),0) into outgoing from jsonb_array_elements(s->'overdue') x where (x->>'due_date')::date<current_month;end if;
+  cash:=cash+incoming-outgoing;
+  forecast:=forecast||jsonb_build_array(jsonb_build_object('month',m,'incoming_minor',incoming::text,'outgoing_minor',outgoing::text,'closing_cash_minor',case when (s->>'unconfigured_card_minor')::numeric>0 then null else cash::text end));
+ end loop;
+ expense:=(selected->>'essential_minor')::numeric+(selected->>'optional_minor')::numeric+(selected->>'card_commitment_minor')::numeric;
+ return report||jsonb_build_object('planner_version',8,'safe_to_spend_minor',selected->'safe_minor','expected_income_minor',selected->>'effective_income_minor','expected_expense_minor',expense::text,'expected_surplus_minor',selected->>'remaining_minor','forecast',forecast);
+end$$;
+revoke all on function public.finance_report(date,integer,integer) from public,anon;
+grant execute on function public.finance_report(date,integer,integer) to authenticated;
+
 alter function public.export_finance() rename to export_finance_v7;
 revoke all on function public.export_finance_v7() from public,anon,authenticated;
 create function public.export_finance() returns jsonb language plpgsql stable security definer set search_path='' as $$begin return jsonb_set(public.export_finance_v7(),'{schema_version}','8');end$$;

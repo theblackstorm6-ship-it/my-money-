@@ -7,7 +7,7 @@ Scope: the user's Salary Forecast & Credit Card Planner redesign, implemented on
 | Check | Result | Scope |
 | --- | --- | --- |
 | Vitest | 36 passed | Exact minor units/Arabic digits, Cairo boundaries, backup integrity/CSV safety, salary/credit helpers, recurring identity and cutoff behavior |
-| PostgreSQL upgrade + financial suite | 195 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–008, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
+| PostgreSQL upgrade + financial suite | 197 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–008, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
 | Readiness | 43 passed | 16 salary checks, 14 application checks, 5 version-007 management checks and 8 version-008 lifecycle checks: RLS/grants, helper isolation, balanced journals and bounded allocations |
 | Original integration suite | Passed | Foundation/provisioning, concurrent idempotency, owner repeat safety, second-owner denial and reconciliation |
 | Mobile browser contracts / PWA | 7 passed | Next-month landing, navigation/themes/sign-in boundary, relevant Smart Add fields, preserved old browser drafts, production offline shell/API cache exclusion |
@@ -66,3 +66,5 @@ New regressions cover one-month/forward edits after partial payments, earlier-mo
 The real PostgreSQL/PostgREST mobile browser test also fully pays a new contribution, stops it, checks the following month, restores/edits/cancels only one month, checks a later month stays stopped and verifies the original payment remains. Login uses a synthetic local Auth identity; this is not hosted Supabase or Windows/iPhone verification.
 
 Manual next step: apply `supabase/checks/008-complete-transaction.sql` once after successful 007, then run the eight lifecycle readiness checks. Use [UNIVERSAL-LIFECYCLE.md](docs/UNIVERSAL-LIFECYCLE.md) for the Windows trial. No hosting, environment, Auth or PWA configuration changes were made.
+
+The legacy reports API now derives its expected totals and monthly salary Safe to Spend from the same managed salary snapshots. Its cashflow projects only unpaid amounts from current ledger cash, includes prior overdue costs once, honors cancellations/stops, and keeps posted card payments on their due dates. Actual accounting income/expenses and net worth remain ledger-based. Unknown card schedules produce an unavailable projected balance, never a fictional zero. SQL tests compare report/dashboard totals and the exact cashflow delta after stopping a partially paid item.

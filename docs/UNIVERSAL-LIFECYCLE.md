@@ -40,3 +40,5 @@ Previously created associations are adapted into ordinary contribution obligatio
 6. Approve a wish, partially pay it, edit it and cancel/delete it. Only the unpaid forecast amount should disappear.
 7. Where appropriate for test data, record a card installment, repay part, and record an actual cancellation/refund for one due or all future unpaid dues. Paid history and real liability must reconcile.
 8. Export a backup and use its local verification function. App backups are schema 8; versions 5–7 remain supported without overwriting conflicts. Auth is managed by Supabase and is not part of the app JSON export.
+
+Reports use the same managed planner for expected totals and salary Safe to Spend. Cashflow starts from actual ledger cash and projects unpaid receipts/commitments on their due months, with older unpaid costs included once in the first month. It does not subtract confirmed payments again. Unconfigured card debt makes the projected cash balance unavailable until reviewed. Actual accounting expenses differ from salary commitments because card repayments are transfers.

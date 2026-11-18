@@ -15,7 +15,7 @@ type Report = {
   reserved_minor: string;
   unreserved_requirements_minor: string;
   due_principal_minor: string;
-  safe_to_spend_minor: string;
+  safe_to_spend_minor: string | null;
   actual_income_minor: string;
   actual_expense_minor: string;
   actual_surplus_minor: string;
@@ -35,7 +35,7 @@ type Report = {
     month: string;
     incoming_minor: string;
     outgoing_minor: string;
-    closing_cash_minor: string;
+    closing_cash_minor: string | null;
   }[];
 };
 export function Reports({
@@ -94,15 +94,18 @@ export function Reports({
       </section>
     );
   const fields: [string, keyof Report][] = [
-    ["المتاح الآمن للصرف", "safe_to_spend_minor"],
+    ["المتاح من راتب الشهر بأمان", "safe_to_spend_minor"],
     ["صافي الثروة", "net_worth_minor"],
     ["ديون وأقساط مستحقة", "debt_minor"],
     ["بطاقات ائتمان", "card_liability_minor"],
     ["مستحقات لي", "receivable_minor"],
     ["مظاريف محجوزة", "reserved_minor"],
-    ["صافي مركز الجمعيات", "association_net_minor"],
+    ["مركز المساهمات القديمة", "association_net_minor"],
   ];
-  const val = (key: keyof Report) => money(BigInt(String(report[key])));
+  const val = (key: keyof Report) =>
+    report[key] == null
+      ? "غير متاح قبل مراجعة البطاقات"
+      : money(BigInt(String(report[key])));
   return (
     <section className="panel">
       <h2>{compact ? "نظرة مالية" : "التقارير والتوقعات"}</h2>
@@ -121,14 +124,14 @@ export function Reports({
       <details>
         <summary>كيف يُحسب المتاح للصرف؟</summary>
         <p>
-          النقد الحالي − مستحق البطاقات كاملاً − المظاريف المحجوزة − المتطلبات
-          غير الممولة ذات أولوية ١ أو ٢ حتى نهاية الشهر الحالي − أقساط وأصول
-          ديون وجمعيات مستحقة حتى نهاية الشهر. لا نخصم كامل أصل الدين المستقبلي
-          مرة أخرى، ولا نحتسب دخلاً متوقعاً كنقد مؤكد.
+          المتاح من راتب الشهر = الدخل الفعلي والمتوقع غير المحصّل − الالتزامات
+          النقدية − دفعات البطاقات − هامش الأمان. يستخدم نفس خطة الشهر في
+          الرئيسية؛ الإلغاء والإيقاف يزيلان الجزء غير المؤكد فقط. أرصدة النقد
+          وصافي الثروة والفعلي المحاسبي تبقى مشتقة من دفتر الأستاذ.
         </p>
         <p>
-          متطلبات غير ممولة: {val("unreserved_requirements_minor")} · أصل مستحق:{" "}
-          {val("due_principal_minor")}
+          دفعات البطاقات التزامات في خطة الراتب، وليست مصروفاً محاسبياً جديداً عند
+          السداد. لذلك قد يختلف الالتزام المتوقع عن المصروف المحاسبي الفعلي.
         </p>
       </details>
       {!compact && (
@@ -151,7 +154,7 @@ export function Reports({
           </button>
           <div className="table-scroll">
             <table>
-              <caption>المتوقع مقابل الفعلي · {month}</caption>
+              <caption>خطة الراتب مقابل الفعلي المحاسبي · {month}</caption>
               <thead>
                 <tr>
                   <th>البند</th>
@@ -180,9 +183,10 @@ export function Reports({
           </div>
           <h3>توقع التدفق النقدي · ستة أشهر</h3>
           <p className="muted small">
-            يشمل الباقي من البنود والجداول، والمتكرر المتوقع غير المنشأ بعد.
-            يُفترض سداد كل رصيد البطاقات في أول شهر. لا يمثل ضماناً أو أرصدة
-            مؤكدة.
+            يبدأ من النقد الفعلي ويضيف الدخل غير المحصل ويخصم الالتزامات غير
+            المدفوعة وفق نفس خطة الأشهر، مع الاستحقاقات المتأخرة في أول شهر فقط.
+            دفعات البطاقات موزعة على تواريخها؛ الإيقاف لا يغير ما دُفع بالفعل. لا
+            يمثل ضماناً أو أرصدة مؤكدة.
           </p>
           <div className="table-scroll">
             <table>
@@ -200,7 +204,11 @@ export function Reports({
                     <td>{f.month.slice(0, 7)}</td>
                     <td>{money(BigInt(f.incoming_minor))}</td>
                     <td>{money(BigInt(f.outgoing_minor))}</td>
-                    <td>{money(BigInt(f.closing_cash_minor))}</td>
+                    <td>
+                      {f.closing_cash_minor === null
+                        ? "غير متاح قبل مراجعة البطاقات"
+                        : money(BigInt(f.closing_cash_minor))}
+                    </td>
                   </tr>
                 ))}
               </tbody>

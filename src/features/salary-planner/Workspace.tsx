@@ -400,7 +400,7 @@ export function Workspace({
                 )}
                 onRefresh={refresh}
               />
-              <Reports />
+              <Reports refreshToken={version} />
             </details>
           </>
         ) : salary.loading && !salary.data ? (

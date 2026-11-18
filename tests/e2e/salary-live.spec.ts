@@ -443,14 +443,12 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await save();
   await page.getByRole("button", { name: "الميزانية", exact: true }).click();
   await page.getByRole("button", { name: /^المطلوب دفعه/ }).click();
-  const contribution = page
-    .locator(".budget-tile")
-    .filter({
-      has: page.getByRole("heading", {
-        name: "مساهمة شهرية عادية",
-        exact: true,
-      }),
-    });
+  const contribution = page.locator(".budget-tile").filter({
+    has: page.getByRole("heading", {
+      name: "مساهمة شهرية عادية",
+      exact: true,
+    }),
+  });
   await contribution
     .getByRole("button", { name: "تسجيل الدفع", exact: true })
     .click();
@@ -492,6 +490,27 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await expect(
     page.locator(".paid-line").filter({ hasText: "مساهمة شهرية عادية" }),
   ).toContainText("٨٠٫٠٠");
+  await page.getByRole("button", { name: "الرئيسية", exact: true }).click();
+  await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
+  await page
+    .getByText("الحسابات والسجل المحاسبي السابق", { exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "التقارير والتوقعات", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("المتاح من راتب الشهر بأمان", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("شهر التقرير").fill(month);
+  await expect(
+    page
+      .getByRole("table")
+      .filter({
+        has: page
+          .locator("caption")
+          .filter({ hasText: "خطة الراتب مقابل الفعلي المحاسبي" }),
+      }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "الرئيسية", exact: true }).click();
   expect(errors).toEqual([]);
   expect(
