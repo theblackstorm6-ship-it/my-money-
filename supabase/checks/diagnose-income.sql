@@ -1,17 +1,19 @@
 -- Existing project's SQL Editor as postgres. Read-only; works after 006 or 007.
 -- Change ONLY the selected month below to the month showing the unexpected total.
 -- Does not return passwords, tokens, Auth user IDs or change financial records.
-BEGIN TRANSACTION READ ONLY;
+-- Owner context is local to the final SELECT's implicit transaction.
+-- Keep the data SELECT last so Supabase displays its rows rather than a COMMIT status.
 DO $$begin
  if (select count(*) from public.authorized_users)<>1 then raise exception 'Expected exactly one existing authorized owner';end if;
- perform set_config('request.jwt.claim.sub',(select user_id::text from public.authorized_users),true);
- perform set_config('request.jwt.claims',(select jsonb_build_object('sub',user_id,'role','authenticated')::text from public.authorized_users),true);
 end$$;
-SET LOCAL ROLE authenticated;
 with selected_month as (
  select DATE '2026-12-01' as month
-), snapshot as (
- select month,public.salary_snapshot(month) as s from selected_month
+), owner_context as materialized (
+ select m.month,set_config('request.jwt.claim.sub',u.user_id::text,true) claim_sub,
+  set_config('request.jwt.claims',jsonb_build_object('sub',u.user_id,'role','authenticated')::text,true) claim_json
+ from selected_month m cross join public.authorized_users u
+), snapshot as materialized (
+ select month,public.salary_snapshot(month) as s from owner_context where claim_sub<>'' and claim_json<>'' 
 ), rows as (
  select 1 sort,'income_component' section,month,i->>'title' title,
   case when i->>'legacy_plan_id' is not null then 'legacy/imported plan' else 'manual salary/income rule' end source,
@@ -37,4 +39,3 @@ with selected_month as (
 )
 select section,month,title,source,income_type,expected_egp,confirmed_egp,effective_egp,record_reference,details
 from rows order by sort,title,record_reference;
-COMMIT;

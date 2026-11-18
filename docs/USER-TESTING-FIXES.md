@@ -18,7 +18,7 @@ The hosted financial rows are not accessible to this implementation session. No 
 
 A verified UI issue was that Home labelled `effective_income_minor` (income after actual receipt confirmation) as expected income. Home now shows the original expected total and the after-confirmation total separately.
 
-To identify the actual stored source of your difference, use **`supabase/checks/diagnose-income.sql`** in the existing Supabase SQL Editor as postgres. It works with either 006 or 007. Change the single `DATE '2026-12-01'` line if the app's selected month is different, then run the entire file. It uses a read-only transaction, scopes the existing owner locally, and returns:
+To identify the actual stored source of your difference, use **`supabase/checks/diagnose-income.sql`** in the existing Supabase SQL Editor as postgres. It works with either 006 or 007. Change the single `DATE '2026-12-01'` line if the app's selected month is different, then run the entire file. It reads records with a statement-local owner context (automatically cleared at statement completion) and returns:
 
 - Every active monthly income source and its expected/confirmed/effective EGP values.
 - Each source's reference, recurrence, original base, legacy/import origin and month.
