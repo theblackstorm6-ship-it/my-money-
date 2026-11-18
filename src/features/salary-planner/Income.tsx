@@ -1,3 +1,4 @@
+import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatDate, formatNumber } from "../../lib/i18n";
 import type { SalarySnapshot, SmartIntent, PaidRow } from "./model";
@@ -78,6 +79,13 @@ export function Income({
                 <strong>
                   {c.title} · {M(c.expected_minor)}
                 </strong>
+                {c.series_id && (
+                  <ItemNotes
+                    entity="salary_rule"
+                    id={c.series_id}
+                    month={c.month.slice(0, 7)}
+                  />
+                )}
                 <p>
                   {sourceName(c.source)} · {c.month.slice(0, 7)} ·{" "}
                   {c.recurring ? tr("m196") : tr("m276")}
@@ -103,6 +111,7 @@ export function Income({
             <div className="grow">
               <h3>{item.title}</h3>
               <strong>{M(item.amount_minor)}</strong>
+              <ItemNotes entity="salary_rule" id={item.series_id} />
               <p>
                 {formatDate(item.due_date)} ·{" "}
                 {item.recurring ? tr("m281") : tr("m197")}
@@ -153,6 +162,12 @@ export function Income({
               <div className="due-line" key={h.id ?? i}>
                 <div>
                   <strong>{h.title}</strong>
+                  <ItemNotes
+                    entity="salary_rule"
+                    id={h.series_id}
+                    month={(h.month ?? h.effective_from).slice(0, 7)}
+                    editable={false}
+                  />
                   <small>
                     {h.effective_from?.slice(0, 7)}
                     {h.effective_to

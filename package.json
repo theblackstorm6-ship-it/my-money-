@@ -1,6 +1,6 @@
 {
   "name": "my-money",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -16,7 +16,8 @@
     "check:deployment": "node scripts/check-deployment.mjs",
     "test:phases": "bash scripts/test-phases.sh 5",
     "test:salary": "bash scripts/test-phases.sh 5 salary",
-    "test:salary:live": "bash scripts/test-salary-live.sh"
+    "test:salary:live": "bash scripts/test-salary-live.sh",
+    "test:notes": "bash scripts/test-notes.sh"
   },
   "keywords": [],
   "author": "",

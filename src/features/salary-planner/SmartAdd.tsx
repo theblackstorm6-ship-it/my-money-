@@ -1,3 +1,9 @@
+import {
+  NotesField,
+  NotesEditor,
+  useNotes,
+} from "../../components/ui/ItemNotes";
+import type { NoteTarget } from "../../lib/financial/notes";
 import { Icon } from "../../components/ui/Icon";
 import { defaultPaymentChannel } from "../../lib/financial/preferences";
 import { t as tr, formatDate } from "../../lib/i18n";
@@ -33,6 +39,7 @@ export function SmartAdd({
   onDone: () => Promise<void>;
   onClose: () => void;
 }) {
+  const notesContext = useNotes();
   const operations = [
     ["withdrawal", tr("withdrawal")],
     ["salary", tr("m322")],
@@ -334,6 +341,7 @@ export function SmartAdd({
       }
       if (type === "legacy_settle") {
         await command.run("legacy_pay", {
+          notes: form.notes,
           payment_channel: channel,
           schedule_id: intent.schedule!.id,
           account_id: f.get("account_id"),
@@ -376,6 +384,47 @@ export function SmartAdd({
                       : type === "legacy_settle"
                         ? tr("m350")
                         : tr("m026");
+  if (intent.type === "notes_edit" && intent.noteTarget)
+    return (
+      <NotesEditor
+        target={intent.noteTarget}
+        onDone={onDone}
+        onClose={onClose}
+      />
+    );
+  const noteTarget: NoteTarget | undefined =
+    item && type === "item_edit"
+      ? { entity: "salary_rule", id: item.series_id }
+      : wish
+        ? { entity: "wishlist", id: wish.id }
+        : evt
+          ? { entity: "credit_event", id: evt.id }
+          : profile
+            ? { entity: "account", id: profile.card_id }
+            : intent.transaction
+              ? { entity: "transaction", id: intent.transaction.id }
+              : contract
+                ? { entity: "obligation", id: contract.id }
+                : intent.payment
+                  ? {
+                      entity:
+                        intent.payment.source === "credit"
+                          ? "credit_event"
+                          : intent.payment.source === "legacy"
+                            ? "transaction"
+                            : "payment",
+                      id:
+                        intent.payment.source === "legacy"
+                          ? intent.payment.transaction_id!
+                          : intent.payment.id,
+                    }
+                  : existingIncome
+                    ? { entity: "salary_rule", id: existingIncome }
+                    : type === "buffer" && notesContext.userId
+                      ? { entity: "buffer", id: notesContext.userId }
+                      : intent.accountId && type === "credit_configure"
+                        ? { entity: "account", id: intent.accountId }
+                        : undefined;
   return (
     <dialog
       ref={dialog}
@@ -1199,6 +1248,10 @@ export function SmartAdd({
                 {tr("m417")}
               </label>
             )}
+            <NotesField
+              key={noteTarget?.entity + ":" + noteTarget?.id}
+              target={noteTarget}
+            />
             {error && (
               <p role="alert" className="error">
                 {error}

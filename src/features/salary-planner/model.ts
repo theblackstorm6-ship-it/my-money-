@@ -1,3 +1,4 @@
+import type { FinancialNote, NoteTarget } from "../../lib/financial/notes";
 import { t as tr } from "../../lib/i18n";
 import type { Transaction } from "../../types";
 import { money } from "../../lib/financial/money";
@@ -93,6 +94,8 @@ export type PaidRow = {
   transaction_id: string | null;
 };
 export type SalarySnapshot = {
+  notes_version?: number;
+  notes?: FinancialNote[];
   allocation?: {
     cash_planned_minor: string;
     cash_paid_minor: string;
@@ -227,6 +230,7 @@ export type LegacyContract = {
   payout_period?: number;
 };
 export type SmartIntent = {
+  noteTarget?: NoteTarget;
   contract?: LegacyContract;
   transaction?: Transaction;
   type: string;

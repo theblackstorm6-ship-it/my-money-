@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 export async function salaryFixture(
   page: Page,
-  { failLogin = false, withCard = false } = {},
+  { failLogin = false, withCard = false, notesEnabled = false } = {},
 ) {
   const writes: { action: string; data: unknown }[] = [];
   await page.route("https://fixture.supabase.co/**", async (route) => {
@@ -41,6 +41,21 @@ export async function salaryFixture(
       const p = route.request().postDataJSON();
       return reply({
         ux_version: 9,
+        ...(notesEnabled
+          ? {
+              notes_version: 10,
+              notes: [
+                {
+                  entity: "salary_rule",
+                  target_id: "notes-series",
+                  effective_from: "0001-01-01",
+                  scope: "forward",
+                  notes:
+                    "ملاحظات اختبار\nEnglish notes\n<img src=x onerror=alert(1)>\nFourth line",
+                },
+              ],
+            }
+          : {}),
         cards_hidden: false,
         archived_card_ids: [],
         income_breakdown: {
@@ -66,7 +81,32 @@ export async function salaryFixture(
         buffer_minor: "50000",
         unconfigured_card_minor: "0",
         overdue_minor: "0",
-        items: [],
+        items: notesEnabled
+          ? [
+              {
+                id: "notes-item",
+                series_id: "notes-series",
+                title: "Notes obligation",
+                kind: "obligation",
+                income_type: "additional",
+                amount_minor: "200000",
+                paid_minor: "0",
+                settled_minor: "0",
+                remaining_minor: "200000",
+                effective_income_minor: "0",
+                essential: true,
+                emoji: "budget",
+                payment_channel: "cash",
+                method: "cash",
+                card_id: null,
+                periods: 1,
+                due_day: 1,
+                due_date: p.p_month,
+                recurring: true,
+                closed: false,
+              },
+            ]
+          : [],
         credit_dues: [],
         profiles: withCard
           ? [

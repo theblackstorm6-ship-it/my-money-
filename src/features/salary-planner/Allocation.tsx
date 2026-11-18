@@ -1,3 +1,4 @@
+import { ItemNotes } from "../../components/ui/ItemNotes";
 import { t as tr } from "../../lib/i18n";
 import { Icon } from "../../components/ui/Icon";
 import {
@@ -73,7 +74,17 @@ export function Allocation({
               .filter((l) => BigInt(l[`${channel}_minor`]) > 0n)
               .map((l) => (
                 <div className="due-line" key={l.series_id}>
-                  <span>{l.title}</span>
+                  <div className="grow">
+                    <span>{l.title}</span>
+                    <ItemNotes
+                      entity={
+                        data.items.some((i) => i.series_id === l.series_id)
+                          ? "salary_rule"
+                          : "schedule"
+                      }
+                      id={l.series_id}
+                    />
+                  </div>
                   <b>{M(l[`${channel}_minor`])}</b>
                 </div>
               ))}

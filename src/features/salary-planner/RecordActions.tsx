@@ -1,3 +1,4 @@
+import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr } from "../../lib/i18n";
 import { useState } from "react";
@@ -132,6 +133,19 @@ export function PaymentList({
             <div className="grow">
               <strong>{p.title}</strong>
               <p>{M(p.amount_minor)}</p>
+              <ItemNotes
+                entity={
+                  p.card_event_id || p.source === "credit"
+                    ? "credit_event"
+                    : p.source === "legacy"
+                      ? "transaction"
+                      : "payment"
+                }
+                id={
+                  p.card_event_id ??
+                  (p.source === "legacy" ? p.transaction_id! : p.id)
+                }
+              />
               {!p.card_event_id && p.payment_channel && (
                 <small>{methodName("cash", p.payment_channel)}</small>
               )}

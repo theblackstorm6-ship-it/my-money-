@@ -1,3 +1,4 @@
+import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatNumber, formatDate } from "../../lib/i18n";
 import { useCommand } from "../../hooks/useRows";
@@ -65,6 +66,7 @@ export function Budget({
                     <h2>{item.title}</h2>
                     <strong>{M(item.amount_minor)}</strong>
                   </div>
+                  <ItemNotes entity="salary_rule" id={item.series_id} />
                   <p>
                     {formatDate(item.due_date)} ·{" "}
                     {methodName(item.method, item.payment_channel)} ·{" "}
@@ -124,6 +126,10 @@ export function Budget({
                 </div>
                 <div className="grow">
                   <h2>{s.title}</h2>
+                  {s.obligation_id && (
+                    <ItemNotes entity="obligation" id={s.obligation_id} />
+                  )}
+                  <ItemNotes entity="schedule" id={s.id} />
                   <p>
                     {formatDate(s.due_date)} {tr("m206")}
                   </p>
@@ -183,6 +189,11 @@ export function Budget({
                 </div>
                 <div className="grow">
                   <h2>{d.title}</h2>
+                  <ItemNotes
+                    entity={d.series_id ? "salary_rule" : "credit_event"}
+                    id={d.series_id ?? d.event_id!}
+                    month={d.plan_month?.slice(0, 7)}
+                  />
                   <p>
                     {formatDate(d.due_date)} {tr("m212")}{" "}
                     {d.source === "planned" ? tr("m213") : ""}

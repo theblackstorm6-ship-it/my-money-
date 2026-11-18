@@ -1,3 +1,4 @@
+import { NotesField, useNotes } from "../../components/ui/ItemNotes";
 import { t as tr } from "../../lib/i18n";
 import { useRef, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
@@ -18,6 +19,7 @@ export function TransactionForm({
   opening?: boolean;
   cashOnly?: boolean;
 }) {
+  const { ready: notesReady } = useNotes();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [kind, setKind] = useState("expense");
@@ -31,6 +33,7 @@ export function TransactionForm({
       const amount = parseMoney(String(f.get("amount")));
       if (!opening && amount === 0) throw new Error(tr("m544"));
       const payload = {
+        ...(notesReady ? { p_notes: String(f.get("notes") ?? "") } : {}),
         p_kind: opening ? "opening" : kind,
         p_amount: amount,
         p_source:
@@ -52,10 +55,13 @@ export function TransactionForm({
         pending.current = { key: crypto.randomUUID(), signature };
       setBusy(true);
       const uid = await beginMutation(pending.current.key, "post_transaction");
-      const { error } = await supabase.rpc("post_transaction", {
-        p_key: pending.current.key,
-        ...payload,
-      });
+      const { error } = await supabase.rpc(
+        notesReady ? "post_transaction_with_notes" : "post_transaction",
+        {
+          p_key: pending.current.key,
+          ...payload,
+        },
+      );
       if (error) throw new Error(tr("m546"));
       finishMutation(uid, pending.current.key);
       pending.current = null;
@@ -117,6 +123,7 @@ export function TransactionForm({
             </select>
           </label>
         )}
+        <NotesField />
         {!opening && kind !== "income" && select("source", tr("m558"))}
         {!opening && kind !== "expense" && select("destination", tr("m391"))}
         <label>

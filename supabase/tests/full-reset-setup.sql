@@ -49,6 +49,7 @@ begin
  select approved_series_id into sid from public.salary_wishlist where id=wish;
  perform public.salary_command(gen_random_uuid(),'pay_split',jsonb_build_object('series_id',sid,'month','2026-12-01','parts',jsonb_build_array(jsonb_build_object('payment_channel','cash','amount_minor',4000,'account_id',cash),jsonb_build_object('payment_channel','debit','amount_minor',6000,'account_id',bank))));
  perform public.data_command(gen_random_uuid(),'stage_import','{"source_url":"https://example.test/synthetic-import","currency":"EGP","rows":[{"source_id":"synthetic","month":"2026-12-01","due_date":"2026-12-01","kind":"requirement","mode":"direct","priority":1,"title":"Reviewed legacy import","amount_minor":1000,"recurring":false,"reviewed":true}]}');
+ perform public.salary_command(gen_random_uuid(),'notes_set',jsonb_build_object('entity','account','target_id',cash,'notes','Synthetic reset note fixture'));
  insert into reset_test.before_data values(uid,public.export_finance());
 end$$;
 select reset_test.seed_finances('11111111-1111-4111-8111-111111111111');

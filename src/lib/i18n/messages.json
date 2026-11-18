@@ -2578,5 +2578,49 @@
   "textSizeHint": {
     "ar": "كبير هو الحجم الافتراضي. يُحفظ اختيارك على هذا الجهاز ويُطبّق على التطبيق كله.",
     "en": "Large is the default. Your choice is saved on this device and applies throughout the app."
+  },
+  "notesOptional": {
+    "ar": "ملاحظات (اختياري)",
+    "en": "Notes (optional)"
+  },
+  "notesExpand": {
+    "ar": "عرض المزيد",
+    "en": "Expand"
+  },
+  "notesCollapse": {
+    "ar": "عرض أقل",
+    "en": "Collapse"
+  },
+  "notesEdit": {
+    "ar": "تعديل الملاحظات",
+    "en": "Edit notes"
+  },
+  "notesAdd": {
+    "ar": "إضافة ملاحظات",
+    "en": "Add notes"
+  },
+  "notesClose": {
+    "ar": "إغلاق",
+    "en": "Close"
+  },
+  "notesSave": {
+    "ar": "حفظ الملاحظات",
+    "en": "Save notes"
+  },
+  "notesScope": {
+    "ar": "تطبيق الملاحظات على",
+    "en": "Apply notes to"
+  },
+  "notesMonth": {
+    "ar": "هذا الشهر فقط",
+    "en": "This month only"
+  },
+  "notesForward": {
+    "ar": "هذا الشهر وما بعده",
+    "en": "This month and future months"
+  },
+  "notesMigration": {
+    "ar": "حفظ الملاحظات يتطلب تطبيق ترحيل قاعدة البيانات 010. يمكنك استخدام باقي التطبيق كالمعتاد.",
+    "en": "Saving notes requires database migration 010. Other app features remain available."
   }
 }

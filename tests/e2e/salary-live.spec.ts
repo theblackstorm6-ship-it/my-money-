@@ -91,6 +91,9 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await dialog().getByLabel("العنوان", { exact: true }).fill("إيجار اختبار");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("2000");
   await dialog().getByLabel("يتكرر كل شهر").check();
+  await dialog()
+    .getByLabel("ملاحظات (اختياري)", { exact: true })
+    .fill("ملاحظة أصلية\nOriginal note\nThird line\nFourth line");
   await save();
   await add("credit_configure");
   await dialog()
@@ -113,6 +116,56 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   const rent = page
     .locator(".budget-tile")
     .filter({ has: page.getByRole("heading", { name: "إيجار اختبار" }) });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await expect(rent.locator(".note-text")).toContainText("Original note");
+  await rent.getByRole("button", { name: "عرض المزيد", exact: true }).click();
+  await expect(rent.locator(".note-text")).toHaveClass(/expanded/);
+  await rent.getByRole("button", { name: "عرض أقل", exact: true }).click();
+  await rent
+    .getByRole("button", { name: "تعديل الملاحظات", exact: true })
+    .click();
+  await dialog()
+    .getByLabel("ملاحظات (اختياري)", { exact: true })
+    .fill("هذا الشهر فقط\nThis month only");
+  await dialog().getByLabel("تطبيق الملاحظات على").selectOption("month");
+  await dialog()
+    .getByRole("button", { name: "حفظ الملاحظات", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  await expect(rent.locator(".note-text")).toContainText("This month only");
+  await page.reload();
+  await expect(rent.locator(".note-text")).toContainText("This month only");
+  await page.getByLabel("شهر الخطة").fill(nextMonth(month));
+  await expect(rent.locator(".note-text")).toContainText("Original note");
+  await rent
+    .getByRole("button", { name: "تعديل الملاحظات", exact: true })
+    .click();
+  await dialog()
+    .getByLabel("ملاحظات (اختياري)", { exact: true })
+    .fill("Future note");
+  await dialog().getByLabel("تطبيق الملاحظات على").selectOption("forward");
+  await dialog()
+    .getByRole("button", { name: "حفظ الملاحظات", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  await page.getByLabel("شهر الخطة").fill(nextMonth(nextMonth(month)));
+  await expect(rent.locator(".note-text")).toHaveText("Future note");
+  await page.getByLabel("شهر الخطة").fill(month);
+  await expect(rent.locator(".note-text")).toContainText("This month only");
+  await rent
+    .getByRole("button", { name: "تعديل الملاحظات", exact: true })
+    .click();
+  await dialog().getByLabel("ملاحظات (اختياري)", { exact: true }).fill("");
+  await dialog()
+    .getByRole("button", { name: "حفظ الملاحظات", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  await expect(rent.locator(".note-text")).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   await rent.getByRole("button", { name: "تسجيل الدفع", exact: true }).click();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("500");
   await dialog()
@@ -212,7 +265,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await download.saveAs(path);
   const backup = JSON.parse(await readFile(path, "utf8"));
   const restored = await verifyBackup(backup);
-  expect(restored.schema_version).toBe(9);
+  expect(restored.schema_version).toBe(10);
   expect(restored.tables.credit_profiles).toHaveLength(1);
   expect(restored.tables.salary_rules.length).toBeGreaterThan(1);
   await page.getByText("استعادة نسخة مع مراجعة", { exact: true }).click();

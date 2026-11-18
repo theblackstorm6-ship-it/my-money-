@@ -1,3 +1,4 @@
+import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr } from "../../lib/i18n";
 import { useEffect, useState } from "react";
@@ -105,6 +106,7 @@ export function Wishlist({
                 <h2>{w.title}</h2>
                 <strong>{M(w.amount_minor)}</strong>
               </div>
+              <ItemNotes entity="wishlist" id={w.id} />
               <p>
                 {methodName(w.method, w.payment_channel)}
                 {w.method === "credit" ? " · " + w.periods + tr("m428") : ""}
@@ -189,6 +191,7 @@ export function Wishlist({
             <article className="wishlist-tile" key={w.id}>
               <div className="grow">
                 <h3>{w.title}</h3>
+                <ItemNotes entity="wishlist" id={w.id} />
                 <span className="badge">{tr("m439")}</span>
                 <div className="row-actions">
                   <button onClick={() => onAdd({ type: "wish_edit", wish: w })}>

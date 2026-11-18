@@ -1,3 +1,4 @@
+import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, locale } from "../../lib/i18n";
 import type { Account, Transaction } from "../../types";
@@ -58,6 +59,7 @@ export function TransactionHistory({
                 {t.description || names[t.kind]}
                 {reversedIds.includes(t.id) ? tr("m571") : ""}
               </strong>
+              <ItemNotes entity="transaction" id={t.id} />
               <p className="muted small">
                 {names[t.kind]}
                 {t.source_id

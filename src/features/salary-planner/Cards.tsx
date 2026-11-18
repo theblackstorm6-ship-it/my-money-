@@ -1,3 +1,4 @@
+import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatDate } from "../../lib/i18n";
 import { ManagementActions } from "./RecordActions";
@@ -133,31 +134,33 @@ export function Cards({
         <>
           <div className="card-selector">
             {data.profiles.map((p, i) => (
-              <button
-                className={
-                  "bank-card card-tone-" +
-                  (i % 3) +
-                  (card?.card_id === p.card_id ? " selected" : "")
-                }
-                key={p.card_id}
-                onClick={() => {
-                  setSelected(p.card_id);
-                  setOffset(0);
-                }}
-              >
-                <span className="card-bank">
-                  {p.bank || tr("m232")} <Icon name="card" />
-                </span>
-                <strong>{p.name}</strong>
-                <small>{tr("m233")}</small>
-                <b>{M(p.available_minor)}</b>
-                <span className="card-footer">
-                  {tr("m234")} {M(p.limit_minor)}{" "}
-                  <span>
-                    {tr("m235")} {p.statement_day} {tr("m236")} {p.due_day}
+              <div key={p.card_id} className="card-with-notes">
+                <button
+                  className={
+                    "bank-card card-tone-" +
+                    (i % 3) +
+                    (card?.card_id === p.card_id ? " selected" : "")
+                  }
+                  onClick={() => {
+                    setSelected(p.card_id);
+                    setOffset(0);
+                  }}
+                >
+                  <span className="card-bank">
+                    {p.bank || tr("m232")} <Icon name="card" />
                   </span>
-                </span>
-              </button>
+                  <strong>{p.name}</strong>
+                  <small>{tr("m233")}</small>
+                  <b>{M(p.available_minor)}</b>
+                  <span className="card-footer">
+                    {tr("m234")} {M(p.limit_minor)}{" "}
+                    <span>
+                      {tr("m235")} {p.statement_day} {tr("m236")} {p.due_day}
+                    </span>
+                  </span>
+                </button>
+                <ItemNotes entity="account" id={p.card_id} />
+              </div>
             ))}
           </div>
           {card && (
@@ -247,6 +250,15 @@ export function Cards({
                     <div className="due-line" key={d.id ?? i}>
                       <div>
                         <strong>{d.title}</strong>
+                        <ItemNotes
+                          entity={
+                            d.source === "planned"
+                              ? "salary_rule"
+                              : "credit_event"
+                          }
+                          id={d.series_id ?? d.event_id ?? d.id!}
+                          month={d.plan_month?.slice(0, 7)}
+                        />
                         <small>
                           {formatDate(d.due_date)} ·{" "}
                           {d.source === "planned" ? tr("m251") : tr("m143")}
@@ -288,6 +300,7 @@ export function Cards({
                     >
                       <div>
                         <strong>{e.title}</strong>
+                        <ItemNotes entity="credit_event" id={e.id} />
                         <p>
                           {names[e.kind]} · {formatDate(e.event_date)} ·{" "}
                           {M(e.amount_minor)}

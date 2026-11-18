@@ -1,3 +1,4 @@
+import { ItemNotes, NotesField } from "../../components/ui/ItemNotes";
 import { t as tr, formatDate } from "../../lib/i18n";
 import { useState } from "react";
 import { useRows, useCommand } from "../../hooks/useRows";
@@ -132,6 +133,7 @@ export function Obligations({
               >
                 {item.title} · {kindNames[item.kind]}
               </button>
+              <ItemNotes entity="obligation" id={item.id} />
               <p>
                 {item.kind === "association" ? tr("m046") : tr("m047")}:{" "}
                 {money(
@@ -148,6 +150,7 @@ export function Obligations({
                   .sort((a, b) => a.due_date.localeCompare(b.due_date))
                   .map((schedule) => (
                     <div className="panel" key={schedule.id}>
+                      <ItemNotes entity="schedule" id={schedule.id} />
                       <p>
                         {schedule.direction === "pay" ? tr("m048") : tr("m049")}{" "}
                         · {formatDate(schedule.due_date)} {tr("m050")}{" "}
@@ -185,6 +188,7 @@ export function Obligations({
                           <button disabled={command.busy || !navigator.onLine}>
                             {tr("m054")}
                           </button>
+                          <NotesField />
                         </form>
                       )}
                     </div>
@@ -261,6 +265,7 @@ export function Obligations({
           >
             {tr("m065")}
           </button>
+          <NotesField />
         </form>
       </details>
       {cards.map((card) => (
@@ -285,6 +290,7 @@ export function Obligations({
             <button disabled={command.busy || !navigator.onLine}>
               {tr("m071")}
             </button>
+            <NotesField />
           </form>
           <details>
             <summary>{tr("m072")}</summary>
@@ -305,18 +311,22 @@ export function Obligations({
               <button disabled={command.busy || !navigator.onLine}>
                 {tr("m076")}
               </button>
+              <NotesField />
             </form>
           </details>
           {c.rows
             .filter((st) => st.account_id === card.id)
             .sort((a, b) => b.end_date.localeCompare(a.end_date))
             .map((st) => (
-              <p key={st.id}>
-                {tr("m077")} {formatDate(st.end_date)} {tr("m078")}{" "}
-                {money(BigInt(st.closing_minor))} {tr("m079")}{" "}
-                {money(BigInt(st.remaining_minor))} {tr("m080")}{" "}
-                {formatDate(st.due_date)}
-              </p>
+              <div key={st.id}>
+                <ItemNotes entity="statement" id={st.id} />
+                <p>
+                  {tr("m077")} {formatDate(st.end_date)} {tr("m078")}{" "}
+                  {money(BigInt(st.closing_minor))} {tr("m079")}{" "}
+                  {money(BigInt(st.remaining_minor))} {tr("m080")}{" "}
+                  {formatDate(st.due_date)}
+                </p>
+              </div>
             ))}
         </section>
       ))}

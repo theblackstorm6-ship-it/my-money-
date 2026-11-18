@@ -1,3 +1,4 @@
+import { ItemNotes, useNotes } from "../../components/ui/ItemNotes";
 import { Allocation } from "../salary-planner/Allocation";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatDate, formatNumber } from "../../lib/i18n";
@@ -16,6 +17,7 @@ export function SalaryForecast({
   onIncome: () => void;
   onSettings: () => void;
 }) {
+  const { userId } = useNotes();
   const baseSalary = data.items.find(
     (i) => i.kind === "income" && i.income_type === "salary",
   );
@@ -50,6 +52,7 @@ export function SalaryForecast({
         </button>
       </section>
       <Allocation data={data} onAdd={onAdd} />
+      {userId && <ItemNotes entity="buffer" id={userId} />}
       <div className="salary-stats">
         {stats.map(([title, amount, icon, color]) => (
           <article key={title} className={"salary-stat " + color}>
@@ -121,6 +124,17 @@ export function SalaryForecast({
               <span className="due-dot" />
               <div>
                 <strong>{d.title}</strong>
+                <ItemNotes
+                  entity={
+                    d.series_id
+                      ? "salary_rule"
+                      : d.event_id
+                        ? "credit_event"
+                        : "schedule"
+                  }
+                  id={d.series_id ?? d.event_id ?? d.id!}
+                  month={d.plan_month?.slice(0, 7)}
+                />
                 <small>
                   {formatDate(d.due_date)} ·{" "}
                   {d.source === "planned" ? tr("m142") : tr("m143")}
@@ -147,6 +161,17 @@ export function SalaryForecast({
               <div className="due-line" key={i}>
                 <div>
                   <strong>{d.title}</strong>
+                  <ItemNotes
+                    entity={
+                      d.series_id
+                        ? "salary_rule"
+                        : d.event_id
+                          ? "credit_event"
+                          : "schedule"
+                    }
+                    id={d.series_id ?? d.event_id ?? d.id!}
+                    month={d.plan_month?.slice(0, 7)}
+                  />
                   <small>{formatDate(d.due_date)}</small>
                 </div>
                 <b>{M(d.remaining_minor)}</b>

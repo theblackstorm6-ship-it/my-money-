@@ -1,3 +1,4 @@
+import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr } from "../../lib/i18n";
 import type { Account } from "../../types";
@@ -17,6 +18,7 @@ export function AccountList({
             <Icon name={a.kind === "credit_card" ? "card" : a.kind} />
           </span>
           <h2>{a.name}</h2>
+          <ItemNotes entity="account" id={a.id} />
           <span className="muted">
             {a.kind === "cash"
               ? tr("m033")

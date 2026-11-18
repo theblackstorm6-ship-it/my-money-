@@ -47,7 +47,7 @@ DECLARE
   tables_to_clear text[] := ARRAY[
    'salary_payments','credit_applications','credit_dues','credit_events',
    'journal_reversals','obligation_payments','plan_events','salary_overrides',
-   'salary_wishlist','salary_rules','payment_schedules','obligations','plan_items',
+   'financial_notes','salary_wishlist','salary_rules','payment_schedules','obligations','plan_items',
    'card_statements','credit_profiles','ledger_entries','transactions','accounts',
    'import_batches','salary_preferences','operation_requests'
   ];
@@ -71,6 +71,7 @@ BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended(owner_id::text,0));
 
   -- Refuse an unfamiliar schema instead of missing data or touching integrations.
+  IF to_regclass('public.financial_notes') IS NULL THEN tables_to_clear := array_remove(tables_to_clear,'financial_notes'); END IF;
   FOREACH reset_table IN ARRAY tables_to_clear LOOP
     IF to_regclass(format('public.%I',reset_table)) IS NULL OR NOT EXISTS(
       SELECT 1 FROM information_schema.columns c

@@ -427,3 +427,53 @@ fieldset {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Notes use the same readable size and preserve entered line breaks in both directions. */
+.item-notes {
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 0.35rem;
+}
+.item-notes .note-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0.25rem 0;
+  text-align: start;
+}
+.item-notes .note-text.expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.item-notes .note-action {
+  font-size: 0.875rem;
+  min-height: 44px;
+  padding: 4px 8px;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+}
+textarea[name="notes"] {
+  width: 100%;
+  min-height: 100px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  padding: 12px;
+  font: inherit;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.card-with-notes {
+  min-width: 0;
+}
+.card-with-notes > .bank-card {
+  width: 100%;
+}
