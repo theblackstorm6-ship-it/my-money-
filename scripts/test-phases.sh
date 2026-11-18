@@ -94,6 +94,25 @@ JS
  sql < supabase/tests/salary-legacy.sql
  sql < supabase/checks/diagnose-income.sql
  sql < supabase/checks/record-management-readiness.sql
+ # Existing association compatibility fixture, before migration 008 conversion.
+ sql <<'SQL'
+set role authenticated;
+select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
+select public.obligation_command(gen_random_uuid(),'create','{"title":"Legacy association lifecycle","kind":"association","amount_minor":6000,"periods":3,"payout_period":3,"start_date":"2026-11-01"}');
+select public.obligation_command(gen_random_uuid(),'settle',jsonb_build_object('schedule_id',(select ps.id from public.payment_schedules ps join public.obligations o on o.id=ps.obligation_id where o.title='Legacy association lifecycle' and ps.direction='pay' order by ps.due_date limit 1),'amount_minor',1000,'account_id',(select id from public.accounts where name='Upgrade sentinel')));
+SQL
+ node --input-type=module <<'JS'
+import {readFileSync} from 'node:fs';
+if(!readFileSync('supabase/checks/008-complete-transaction.sql','utf8').includes(readFileSync('supabase/migrations/202611180008_universal_item_lifecycle.sql','utf8')))throw Error('008 package/source drift');
+JS
+ sql < supabase/checks/008-complete-transaction.sql
+ if sql < supabase/checks/008-complete-transaction.sql > "$guard_log" 2>&1;then echo 'FAIL: repeated migration008 accepted' >&2;exit 1;fi
+ echo 'PASS: guarded008 refuses a second application'
+ sql < supabase/tests/salary-legacy.sql
+ sql < supabase/tests/universal-lifecycle.sql
+ lifecycle=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/universal-lifecycle-readiness.sql)
+ printf "%s\n" "$lifecycle"
+ if [[ "$lifecycle" == *"|f"* ]];then exit 1;fi
  checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/salary-readiness.sql)
  printf "%s\n" "$checks"
  if [[ "$checks" == *"|f"* ]];then exit 1;fi

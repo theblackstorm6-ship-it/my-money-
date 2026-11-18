@@ -49,6 +49,10 @@ Do not run anything under `supabase/tests/` in your hosted database. Those are d
 
 After successful 006, follow [USER-TESTING-FIXES.md](USER-TESTING-FIXES.md) to run the complete guarded `supabase/checks/007-complete-transaction.sql` once and verify its five readiness checks. This enables safe management actions, optional cards and the dedicated income page. Do not rerun 006 or reset Auth/data.
 
+## 2b. Universal management update: migration 008
+
+After successful 007, follow [UNIVERSAL-LIFECYCLE.md](UNIVERSAL-LIFECYCLE.md) to apply the complete guarded `supabase/checks/008-complete-transaction.sql` once and verify its eight checks. The latest client expects 008. Existing authentication and all confirmed journals remain intact.
+
 ## 3. Check your public environment settings
 
 `.env.local` must be a real file with that exact name, not `.env.local.txt`. In Windows Explorer enable **View → Show → File name extensions** (Windows 10: **View → File name extensions**).

@@ -1,3 +1,4 @@
+import { ManagementActions } from "./RecordActions";
 import { useCommand } from "../../hooks/useRows";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
@@ -38,6 +39,37 @@ export function Cards({
     [error, setError] = useState("");
   const card =
     data.profiles.find((c) => c.card_id === selected) ?? data.profiles[0];
+  async function editEvent(e: CreditEvent, undo = false) {
+    if (e.kind === "correction") {
+      const r = await supabase!
+        .from("credit_events")
+        .select("*")
+        .eq("id", e.reference_id!)
+        .single();
+      if (r.error) setError("تعذر تحميل الأصل");
+      else
+        onAdd({
+          type: "credit_correct",
+          event: r.data,
+          correctionAmount: undo ? e.original_minor : undefined,
+          deleting: undo,
+        });
+    } else
+      onAdd({
+        type: ["purchase", "installment", "opening"].includes(e.kind)
+          ? "credit_correct"
+          : e.kind === "repayment"
+            ? "credit_repay"
+            : e.kind === "refund"
+              ? "credit_refund"
+              : "credit_advance",
+        event: e,
+      });
+  }
+  const cancelEvent = (e: CreditEvent, deleting = false) => {
+    if (e.kind === "correction") void editEvent(e, true);
+    else onAdd({ type: "credit_cancel", event: e, deleting });
+  };
   useEffect(() => {
     let live = true;
     if (!card) return;
@@ -152,22 +184,33 @@ export function Cards({
                 </button>
               </div>
               <section className="panel">
-                <button
-                  className="quiet danger"
-                  disabled={command.busy}
-                  onClick={() => {
+                <ManagementActions
+                  busy={command.busy}
+                  onEdit={() =>
+                    onAdd({ type: "credit_configure", profile: card })
+                  }
+                  onDelete={() => {
                     if (
                       window.confirm(
-                        "إغلاق / حذف البطاقة من العرض النشط؟ يجب تصفية الرصيد والأقساط وإلغاء الخطط المرتبطة أولاً. يظل سجلها محفوظاً.",
+                        "حذف البطاقة من العرض النشط؟ يجب تصفية رصيدها أولاً؛ يظل التاريخ المالي محفوظاً.",
                       )
                     )
                       void command.run("card_archive", {
                         card_id: card.card_id,
                       });
                   }}
-                >
-                  إغلاق / حذف البطاقة
-                </button>
+                  onCancel={() => {
+                    if (
+                      window.confirm(
+                        "إغلاق / إيقاف البطاقة؟ الرصيد والمدفوعات القائمة لا تُلغى؛ يجب تصفيتها أولاً.",
+                      )
+                    )
+                      void command.run("card_archive", {
+                        card_id: card.card_id,
+                      });
+                  }}
+                  cancelLabel="إغلاق / حذف البطاقة"
+                />
                 <p className="small muted">
                   السجل المحاسبي محفوظ. لا يمكن إغلاق بطاقة برصيد أو أقساط غير
                   مسددة؛ صفِّ الرصيد الدائن أو المدين، ثم غيّر الخطط والرغبات
@@ -221,6 +264,24 @@ export function Cards({
                           {d.source === "planned" ? "توقع غير منفذ" : "مسجل"}
                         </small>
                       </div>
+                      {d.source === "posted" && d.id && (
+                        <button
+                          className="quiet danger"
+                          disabled={command.busy}
+                          onClick={() => {
+                            if (
+                              window.confirm(
+                                "إلغاء الجزء غير المدفوع من هذه الدفعة فقط كتخفيض/استرداد فعلي للشراء؟ لا تُستخدم لإخفاء دين ما زال مستحقاً.",
+                              )
+                            )
+                              void command.run("credit_due_cancel", {
+                                due_id: d.id,
+                              });
+                          }}
+                        >
+                          إلغاء هذه الدفعة فقط
+                        </button>
+                      )}
                       <div>
                         <b>{M(d.gross_minor)}</b>
                         <small>غير مسدد {M(d.remaining_minor)}</small>
@@ -259,66 +320,28 @@ export function Cards({
                               </button>
                             </>
                           )}
-                          {["purchase", "installment", "opening"].includes(
-                            e.kind,
-                          ) && (
-                            <button
-                              onClick={() =>
-                                onAdd({ type: "credit_correct", event: e })
-                              }
-                            >
-                              تصحيح الأقساط / القيمة
-                            </button>
-                          )}
-                          {["cash_advance", "repayment", "refund"].includes(
-                            e.kind,
-                          ) && (
-                            <button
-                              onClick={() =>
-                                onAdd({
-                                  type:
-                                    e.kind === "repayment"
-                                      ? "credit_repay"
-                                      : e.kind === "refund"
-                                        ? "credit_refund"
-                                        : "credit_advance",
-                                  event: e,
-                                })
-                              }
-                            >
-                              تعديل
-                            </button>
-                          )}
-                          {e.kind === "correction" && (
-                            <button
-                              onClick={async () => {
-                                const r = await supabase!
-                                  .from("credit_events")
-                                  .select("*")
-                                  .eq("id", e.reference_id!)
-                                  .single();
-                                if (r.error)
-                                  setError("تعذر تحميل العملية الأصلية");
-                                else
-                                  onAdd({
-                                    type: "credit_correct",
-                                    event: r.data,
-                                  });
-                              }}
-                            >
-                              تعديل العملية الأصلية
-                            </button>
-                          )}
-                          {e.kind !== "correction" && (
-                            <button
-                              className="quiet danger"
-                              onClick={() =>
-                                onAdd({ type: "credit_cancel", event: e })
-                              }
-                            >
-                              إلغاء إدخال خاطئ
-                            </button>
-                          )}
+                          <ManagementActions
+                            busy={command.busy}
+                            onEdit={() => void editEvent(e)}
+                            onDelete={() => cancelEvent(e, true)}
+                            onCancel={() => cancelEvent(e)}
+                            onStop={
+                              ["purchase", "installment"].includes(e.kind)
+                                ? () => {
+                                    if (
+                                      window.confirm(
+                                        "هل أُلغي الشراء أو باقي التقسيط فعلاً؟ هذا تصحيح يخفض المديونية غير المدفوعة من الشهر المختار، وليس مجرد التوقف عن سداد دين. تبقى المدفوعات والاستحقاقات الأقدم محفوظة.",
+                                      )
+                                    )
+                                      void command.run("credit_plan_stop", {
+                                        event_id: e.id,
+                                        month: data.month,
+                                      });
+                                  }
+                                : undefined
+                            }
+                            stopLabel="إلغاء المتبقي من الخطة"
+                          />
                         </div>
                       )}
                     </article>

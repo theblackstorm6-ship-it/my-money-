@@ -101,7 +101,7 @@ export function Income({
                 {item.due_date} · {item.recurring ? "دخل متكرر" : "مرة واحدة"}
                 {item.legacy_plan_id ? " · بند سابق / مستورد" : ""}
               </p>
-              {BigInt(item.remaining_minor) > 0n ? (
+              {BigInt(item.remaining_minor) > 0n && !item.cancelled ? (
                 <button
                   className="primary small-button"
                   onClick={() => onAdd({ type: "pay", item })}
@@ -109,7 +109,11 @@ export function Income({
                   تأكيد الاستلام
                 </button>
               ) : (
-                <span className="badge">تم تأكيد الاستلام</span>
+                <span className="badge">
+                  {item.cancelled
+                    ? "متوقف — التأكيدات محفوظة"
+                    : "تم تأكيد الاستلام"}
+                </span>
               )}
               <RecordActions
                 item={item}

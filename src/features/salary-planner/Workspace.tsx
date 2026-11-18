@@ -16,6 +16,7 @@ import { AccountList } from "../accounts/AccountList";
 import { TransactionHistory } from "../transactions/TransactionHistory";
 import { Obligations } from "../debts/Obligations";
 import { Reports } from "../reports/Reports";
+import { ManagementActions } from "./RecordActions";
 import { Income } from "./Income";
 import { Budget } from "./Budget";
 import { Cards } from "./Cards";
@@ -154,10 +155,10 @@ export function Workspace({
           .map((v, i) => (
             <ErrorMessage key={i}>{v}</ErrorMessage>
           ))}
-        {salary.data && salary.data.ux_version !== 7 && (
+        {salary.data && salary.data.ux_version !== 8 && (
           <p role="alert" className="notice">
-            شاشات الإدارة الجديدة تتطلب migration 007. لا تعِد تشغيل migration
-            006.
+            شاشات الإدارة الجديدة تتطلب migration 008 بعد 007. لا تعِد تشغيل
+            migration 006.
           </p>
         )}
         {salary.error && (
@@ -351,34 +352,44 @@ export function Workspace({
                 {salary.data?.legacy_contracts?.map((c) => (
                   <div className="due-line" key={c.id}>
                     <strong>{c.title}</strong>
-                    <div className="row-actions">
-                      <button
-                        onClick={() =>
-                          setIntent({
-                            type: "legacy_contract_edit",
-                            contract: c,
-                          })
-                        }
-                      >
-                        تعديل العقد
-                      </button>
-                      <button
-                        className="quiet danger"
-                        disabled={command.busy}
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              "إلغاء العقد وعكس قيد أصله؟ لا يُسمح مع مدفوعات مؤكدة أو ربط بطاقة نشط.",
-                            )
+                    <ManagementActions
+                      busy={command.busy}
+                      onEdit={() =>
+                        setIntent({ type: "legacy_contract_edit", contract: c })
+                      }
+                      onDelete={() => {
+                        if (
+                          window.confirm(
+                            "حذف عقد أنشئ بالخطأ؟ لا تُمحى مدفوعات مؤكدة؛ استخدم إيقاف المتبقي إذا أُلغي فعلاً.",
                           )
-                            void command.run("legacy_contract_cancel", {
-                              id: c.id,
-                            });
-                        }}
-                      >
-                        إلغاء العقد
-                      </button>
-                    </div>
+                        )
+                          void command.run("legacy_contract_cancel", {
+                            id: c.id,
+                          });
+                      }}
+                      onCancel={() => {
+                        if (
+                          window.confirm(
+                            "إلغاء العقد غير المؤكد بقيد عكسي مع حفظ التاريخ؟",
+                          )
+                        )
+                          void command.run("legacy_contract_cancel", {
+                            id: c.id,
+                          });
+                      }}
+                      onStop={() => {
+                        if (
+                          window.confirm(
+                            "إيقاف المتبقي من الشهر المختار؟ للقسط الفعلي يجب أن يكون المتبقي أُلغي أو رُدّ فعلاً؛ سيُسجل تصحيح للمديونية مع حفظ المدفوعات. الدين الآخر القائم يجب تسويته أولاً.",
+                          )
+                        )
+                          void command.run("legacy_contract_stop", {
+                            id: c.id,
+                            month: month + "-01",
+                          });
+                      }}
+                      stopLabel="إيقاف المتبقي"
+                    />
                   </div>
                 ))}
               </section>

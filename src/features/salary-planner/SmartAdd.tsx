@@ -18,6 +18,7 @@ const operations = [
   ["salary", "💰 راتب أساسي متكرر"],
   ["income", "✨ مكافأة / حافز / دخل إضافي"],
   ["obligation", "📌 التزام أساسي"],
+  ["contribution", "🤝 مساهمة دورية — التزام عادي"],
   ["optional", "🛍️ شراء اختياري مخطط"],
   ["credit_purchase", "💳 شراء عادي بالبطاقة"],
   ["credit_installment", "🧾 شراء بالتقسيط"],
@@ -51,7 +52,9 @@ export function SmartAdd({
       intent.item?.method ?? intent.wish?.method ?? "cash",
     ),
     [emoji, setEmoji] = useState(
-      intent.item?.emoji ?? intent.wish?.emoji ?? "📌",
+      intent.item?.emoji ??
+        intent.wish?.emoji ??
+        (intent.type === "contribution" ? "🤝" : "📌"),
     ),
     [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -86,6 +89,7 @@ export function SmartAdd({
       "salary",
       "income",
       "obligation",
+      "contribution",
       "optional",
       "item_edit",
     ].includes(type),
@@ -107,23 +111,27 @@ export function SmartAdd({
     type !== "credit_configure" &&
     type !== "account";
   const amountDefault =
-    type === "journal_edit"
-      ? intent.transaction?.amount_minor
-      : type === "legacy_contract_edit"
-        ? contract?.amount_minor
-        : type === "payment_edit"
-          ? intent.payment?.amount_minor
-          : type === "credit_advance" && evt
-            ? evt.amount_minor - evt.fee_minor
-            : type === "buffer"
-              ? data.buffer_minor
-              : isPay
-                ? item?.remaining_minor
-                : profile
-                  ? profile.limit_minor
-                  : (evt?.amount_minor ??
-                    wish?.amount_minor ??
-                    item?.amount_minor);
+    type === "item_edit" && item?.cancelled
+      ? (item.planned_minor ?? item.original_amount_minor ?? item.amount_minor)
+      : intent.correctionAmount !== undefined
+        ? intent.correctionAmount
+        : type === "journal_edit"
+          ? intent.transaction?.amount_minor
+          : type === "legacy_contract_edit"
+            ? contract?.amount_minor
+            : type === "payment_edit"
+              ? intent.payment?.amount_minor
+              : type === "credit_advance" && evt
+                ? evt.amount_minor - evt.fee_minor
+                : type === "buffer"
+                  ? data.buffer_minor
+                  : isPay
+                    ? item?.remaining_minor
+                    : profile
+                      ? profile.limit_minor
+                      : (evt?.amount_minor ??
+                        wish?.amount_minor ??
+                        item?.amount_minor);
   const selectCash = (
     label = "الحساب النقدي / البنكي",
     name = "account_id",
@@ -177,7 +185,8 @@ export function SmartAdd({
     setError("");
     try {
       if (
-        (type === "credit_cancel" ||
+        (intent.deleting ||
+          type === "credit_cancel" ||
           ["payment_edit", "journal_edit", "legacy_contract_edit"].includes(
             type,
           ) ||
@@ -212,7 +221,10 @@ export function SmartAdd({
               : (item?.income_type ?? "additional");
         form.essential =
           kind !== "optional" && f.get("essential") !== "optional";
-        form.recurring = type === "salary" || f.get("recurring") === "on";
+        form.recurring =
+          type === "salary" ||
+          type === "contribution" ||
+          f.get("recurring") === "on";
         form.emoji = emoji;
         form.method = kind === "income" ? "cash" : method;
         form.card_id = method === "cash" || kind === "income" ? null : cardId;
@@ -399,6 +411,18 @@ export function SmartAdd({
       ) : (
         <form key={type} onSubmit={submit}>
           <fieldset disabled={busy} className="smart-fields">
+            {type === "contribution" && (
+              <p>
+                المساهمة التزام متكرر عادي. أضف أي قبض متوقع كبند دخل مستقل؛
+                الإيقاف لا يحذف قبضاً أو دفعة مؤكدة.
+              </p>
+            )}
+            {item?.cancelled && (
+              <p className="notice">
+                هذا البند متوقف. التعديل لا يعيد تفعيله؛ استخدم «إعادة هذا الشهر
+                فقط» أو التراجع عن الإيقاف.
+              </p>
+            )}
             {(isRule ||
               isWish ||
               [
@@ -665,7 +689,7 @@ export function SmartAdd({
                     required
                   />
                 </label>
-                {type !== "salary" && (
+                {!["salary", "contribution"].includes(type) && (
                   <label className="check-label">
                     <input
                       name="recurring"

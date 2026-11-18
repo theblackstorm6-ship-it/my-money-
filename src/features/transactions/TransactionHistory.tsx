@@ -75,6 +75,12 @@ export function TransactionHistory({
                       className="quiet danger"
                       onClick={() => onCancel?.(t)}
                     >
+                      حذف بقيد عكسي
+                    </button>
+                    <button
+                      className="quiet danger"
+                      onClick={() => onCancel?.(t)}
+                    >
                       إلغاء القيد المستقل
                     </button>
                   </div>

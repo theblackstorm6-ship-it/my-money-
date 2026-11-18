@@ -212,7 +212,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await download.saveAs(path);
   const backup = JSON.parse(await readFile(path, "utf8"));
   const restored = await verifyBackup(backup);
-  expect(restored.schema_version).toBe(7);
+  expect(restored.schema_version).toBe(8);
   expect(restored.tables.credit_profiles).toHaveLength(1);
   expect(restored.tables.salary_rules.length).toBeGreaterThan(1);
   await page.getByText("استعادة نسخة مع مراجعة", { exact: true }).click();
@@ -277,16 +277,16 @@ test("salary-first product with real persisted monthly payments, credit, scenari
     has: page.getByRole("heading", { name: "دخل إضافي 4000", exact: true }),
   });
   await extra
-    .getByRole("button", { name: "حذف لهذا الشهر", exact: true })
+    .getByRole("button", { name: "إلغاء هذا الشهر", exact: true })
     .click();
-  await expect(extra).toHaveCount(0);
+  await expect(extra).toContainText("متوقف");
   await expect(page.locator(".income-breakdown")).toContainText("٢٨٬٠٠٠٫٠٠");
   await page.getByRole("button", { name: "الشهر التالي", exact: true }).click();
   await expect(extra).toBeVisible();
   await extra
-    .getByRole("button", { name: "إلغاء من هذا الشهر", exact: true })
+    .getByRole("button", { name: "إيقاف من هذا الشهر", exact: true })
     .click();
-  await expect(extra).toHaveCount(0);
+  await expect(extra).toContainText("متوقف");
   await salaryTile
     .getByRole("button", { name: "تأكيد الاستلام", exact: true })
     .click();
@@ -298,9 +298,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   const receipt = page
     .locator(".paid-line")
     .filter({ hasText: "الراتب الأساسي" });
-  await receipt
-    .getByRole("button", { name: "تعديل التأكيد", exact: true })
-    .click();
+  await receipt.getByRole("button", { name: "تعديل", exact: true }).click();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("27500");
   await save();
   await expect(page.locator(".income-breakdown")).toContainText("٢٧٬٥٠٠٫٠٠");
@@ -381,9 +379,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await page
     .getByText("الحسابات والسجل المحاسبي السابق", { exact: true })
     .click();
-  await page
-    .getByText("إضافة دين / مستحق / تقسيط / جمعية", { exact: true })
-    .click();
+  await page.getByText("إضافة دين / مستحق / تقسيط", { exact: true }).click();
   const legacyForm = page.getByRole("form", {
     name: "إضافة التزام",
     exact: true,
@@ -394,9 +390,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await legacyForm
     .getByRole("combobox", { name: "نوع الالتزام", exact: true })
     .selectOption("installment");
-  await legacyForm
-    .getByLabel("إجمالي الأصل / إجمالي مساهمات الجمعية")
-    .fill("60");
+  await legacyForm.getByLabel("إجمالي أصل الدين أو القسط").fill("60");
   await legacyForm.getByLabel("عدد الدفعات الشهرية").fill("2");
   await legacyForm.getByLabel("رصيد سابق موجود").click();
   await legacyForm
@@ -405,9 +399,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   const oldContract = page
     .locator(".due-line")
     .filter({ has: page.getByText("قسط قديم للتصحيح", { exact: true }) });
-  await oldContract
-    .getByRole("button", { name: "تعديل العقد", exact: true })
-    .click();
+  await oldContract.getByRole("button", { name: "تعديل", exact: true }).click();
   await dialog().getByLabel("العنوان", { exact: true }).fill("قسط مصحح");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("80");
   await save();
@@ -415,7 +407,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
     .locator(".due-line")
     .filter({ has: page.getByText("قسط مصحح", { exact: true }) });
   await correctedContract
-    .getByRole("button", { name: "إلغاء العقد", exact: true })
+    .getByRole("button", { name: "إلغاء", exact: true })
     .click();
   await expect(correctedContract).toHaveCount(0);
   await page
@@ -441,6 +433,65 @@ test("salary-first product with real persisted monthly payments, credit, scenari
     .getByRole("button", { name: "إلغاء القيد المستقل", exact: true })
     .click();
   await expect(independentCorrected).toContainText("معكوس");
+  await page.getByRole("button", { name: "الرئيسية", exact: true }).click();
+  // A fully paid association contribution remains manageable; stop only future plans.
+  await add("contribution");
+  await dialog()
+    .getByLabel("العنوان", { exact: true })
+    .fill("مساهمة شهرية عادية");
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("80");
+  await save();
+  await page.getByRole("button", { name: "الميزانية", exact: true }).click();
+  await page.getByRole("button", { name: /^المطلوب دفعه/ }).click();
+  const contribution = page
+    .locator(".budget-tile")
+    .filter({
+      has: page.getByRole("heading", {
+        name: "مساهمة شهرية عادية",
+        exact: true,
+      }),
+    });
+  await contribution
+    .getByRole("button", { name: "تسجيل الدفع", exact: true })
+    .click();
+  await dialog()
+    .getByRole("button", { name: "تأكيد الدفع / الاستلام", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  await expect(contribution).toContainText("تم الدفع");
+  await contribution
+    .getByRole("button", { name: "إيقاف من هذا الشهر", exact: true })
+    .click();
+  await expect(contribution).toContainText("المؤكد محفوظ");
+  await page.getByLabel("شهر الخطة").fill(nextMonth(month));
+  await expect(contribution).toContainText("متوقف");
+  await expect(
+    contribution.getByRole("button", { name: "تسجيل الدفع", exact: true }),
+  ).toHaveCount(0);
+  await contribution
+    .getByRole("button", { name: "إعادة هذا الشهر فقط", exact: true })
+    .click();
+  await expect(
+    contribution.getByRole("button", { name: "تسجيل الدفع", exact: true }),
+  ).toBeVisible();
+  await contribution
+    .getByRole("button", { name: "تعديل", exact: true })
+    .click();
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("90");
+  await dialog().getByLabel("تطبيق التعديل").selectOption("month");
+  await save();
+  await expect(contribution).toContainText("٩٠٫٠٠");
+  await contribution
+    .getByRole("button", { name: "إلغاء هذا الشهر", exact: true })
+    .click();
+  await expect(contribution).toContainText("متوقف");
+  await page.getByLabel("شهر الخطة").fill(nextMonth(nextMonth(month)));
+  await expect(contribution).toContainText("متوقف");
+  await page.getByLabel("شهر الخطة").fill(month);
+  await page.getByRole("button", { name: "تم الدفع", exact: true }).click();
+  await expect(
+    page.locator(".paid-line").filter({ hasText: "مساهمة شهرية عادية" }),
+  ).toContainText("٨٠٫٠٠");
   await page.getByRole("button", { name: "الرئيسية", exact: true }).click();
   expect(errors).toEqual([]);
   expect(

@@ -1,4 +1,6 @@
-import { RecordActions, PaymentList } from "./RecordActions";
+import { useCommand } from "../../hooks/useRows";
+import { ErrorMessage } from "../../components/ui/State";
+import { ManagementActions, RecordActions, PaymentList } from "./RecordActions";
 import { useState } from "react";
 import type { SalarySnapshot, SmartIntent, PaidRow } from "./model";
 import { displayMoney as M, methodName } from "./model";
@@ -18,12 +20,15 @@ export function Budget({
   onDone: () => Promise<void>;
   month: string;
 }) {
+  const command = useCommand("salary_command", onDone);
   const [view, setView] = useState("required");
+  const allItems = data.items.filter((i) => i.kind !== "income");
   const pending = data.items.filter(
     (i) => i.kind !== "income" && BigInt(i.remaining_minor) > 0n && !i.closed,
   );
   return (
     <>
+      {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
       <div className="section-intro">
         <div>
           <h1>ميزانية الشهر</h1>
@@ -44,8 +49,8 @@ export function Budget({
       </div>
       {view === "required" ? (
         <>
-          {pending.length ? (
-            pending.map((item) => (
+          {allItems.length ? (
+            allItems.map((item) => (
               <article className="budget-tile" key={item.series_id}>
                 <div className="item-emoji">{item.emoji}</div>
                 <div className="grow">
@@ -77,14 +82,22 @@ export function Budget({
                     )}
                   </div>
                   <div className="row-actions">
-                    <button
-                      className="primary small-button"
-                      onClick={() => onAdd({ type: "pay", item })}
-                    >
-                      {item.kind === "income"
-                        ? "تأكيد الاستلام"
-                        : "تسجيل الدفع"}
-                    </button>
+                    {BigInt(item.remaining_minor) > 0n && !item.cancelled ? (
+                      <button
+                        className="primary small-button"
+                        onClick={() => onAdd({ type: "pay", item })}
+                      >
+                        {item.kind === "income"
+                          ? "تأكيد الاستلام"
+                          : "تسجيل الدفع"}
+                      </button>
+                    ) : (
+                      <span className="badge">
+                        {item.cancelled
+                          ? "متوقف / ملغى — المؤكد محفوظ"
+                          : "تم الدفع"}
+                      </span>
+                    )}
                     <RecordActions
                       item={item}
                       month={month}
@@ -109,6 +122,48 @@ export function Budget({
                   <h2>{s.title}</h2>
                   <p>{s.due_date} · جدول قائم</p>
                   <strong>{M(s.remaining_minor)}</strong>
+                  <ManagementActions
+                    busy={command.busy}
+                    onEdit={() => {
+                      const contract = data.legacy_contracts?.find(
+                        (c) => c.id === s.obligation_id,
+                      );
+                      if (contract)
+                        onAdd({ type: "legacy_contract_edit", contract });
+                    }}
+                    onDelete={() => {
+                      if (
+                        window.confirm(
+                          "حذف الجزء غير المدفوع كإلغاء/رد فعلي لأصل القسط؟ لا يُمحى دين مستحق بمجرد حذف جدوله.",
+                        )
+                      )
+                        void command.run("legacy_due_cancel", {
+                          schedule_id: s.id,
+                        });
+                    }}
+                    onCancel={() => {
+                      if (
+                        window.confirm(
+                          "إلغاء هذه الدفعة فقط كتخفيض فعلي للقسط؟ تبقى الدفعات الأخرى والمدفوعات السابقة محفوظة.",
+                        )
+                      )
+                        void command.run("legacy_due_cancel", {
+                          schedule_id: s.id,
+                        });
+                    }}
+                    onStop={() => {
+                      if (
+                        window.confirm(
+                          "إلغاء بقية القسط من الشهر المختار كتخفيض فعلي للمديونية؟ المدفوعات السابقة محفوظة.",
+                        )
+                      )
+                        void command.run("legacy_contract_stop", {
+                          id: s.obligation_id,
+                          month: month + "-01",
+                        });
+                    }}
+                    stopLabel="إيقاف المتبقي"
+                  />
                   <button
                     onClick={() =>
                       onAdd({ type: "legacy_settle", schedule: s })

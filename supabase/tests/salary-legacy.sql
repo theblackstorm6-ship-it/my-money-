@@ -17,6 +17,8 @@ do $$declare failed boolean:=false;begin
 end$$;
 select public.salary_command(gen_random_uuid(),'reverse_payment',jsonb_build_object('id',:'payment'));
 rollback to savepoint legacy_payment_check;
+select balance_minor as expected_cash from public.account_balances where name='Upgrade sentinel' \gset
+select jsonb_array_length(public.salary_occurrences('2027-01-01')) as expected_occurrences \gset
 -- Build a version5-compatible snapshot from purely legacy records (no new journals).
 select jsonb_set(public.export_finance(),'{schema_version}','5') #- '{tables,salary_rules}' #- '{tables,salary_overrides}' #- '{tables,salary_preferences}' #- '{tables,credit_profiles}' #- '{tables,credit_events}' #- '{tables,credit_dues}' #- '{tables,credit_applications}' #- '{tables,salary_payments}' #- '{tables,journal_reversals}' #- '{tables,salary_wishlist}' as backup \gset
 select encode(sha256(convert_to(:'backup','UTF8')),'hex') as digest \gset
@@ -27,6 +29,6 @@ truncate public.accounts,public.transactions,public.ledger_entries,public.plan_i
 set constraints all deferred;
 set local role authenticated;
 select public.data_command(gen_random_uuid(),'restore',jsonb_build_object('payload_text',:'backup','sha256',:'digest'));
-select pg_temp.assert_true((select balance_minor='54321' from public.account_balances where name='Upgrade sentinel') and (select count(*)=3 from jsonb_array_elements(public.salary_occurrences('2027-01-01'))),'version5 fresh restore preserves ledger and synchronizes legacy plans');
+select pg_temp.assert_true((select balance_minor=:'expected_cash' from public.account_balances where name='Upgrade sentinel') and (select count(*)=:'expected_occurrences'::int from jsonb_array_elements(public.salary_occurrences('2027-01-01'))),'version5 fresh restore preserves ledger and synchronizes legacy plans');
 set constraints all immediate;
 rollback;

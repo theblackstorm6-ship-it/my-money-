@@ -51,7 +51,8 @@ export function Wishlist({
     setResult(null);
     setError("");
   };
-  const active = list.rows.filter((w) => !w.deleted_at);
+  const active = list.rows.filter((w) => !w.deleted_at && !w.cancelled_at);
+  const cancelled = list.rows.filter((w) => !w.deleted_at && w.cancelled_at);
   async function simulate(e: React.FormEvent) {
     e.preventDefault();
     try {
@@ -107,26 +108,7 @@ export function Wishlist({
                   <button
                     className="quiet"
                     disabled={command.busy}
-                    onClick={async () => {
-                      if (
-                        window.confirm(
-                          "إلغاء اعتماد الخطة غير المدفوعة لتعديل الرغبة؟ لن تتغير قيود مؤكدة.",
-                        )
-                      ) {
-                        const ok = await command.run("wish_unapprove", {
-                          id: w.id,
-                        });
-                        if (ok)
-                          onAdd({
-                            type: "wish_edit",
-                            wish: {
-                              ...w,
-                              approved_series_id: null,
-                              approved_month: null,
-                            },
-                          });
-                      }
-                    }}
+                    onClick={() => onAdd({ type: "wish_edit", wish: w })}
                   >
                     تعديل الرغبة
                   </button>
@@ -174,6 +156,20 @@ export function Wishlist({
                 className="quiet danger"
                 disabled={command.busy}
                 onClick={() => {
+                  if (
+                    window.confirm(
+                      "إلغاء الرغبة وبقية خطتها غير المؤكدة؟ المدفوعات السابقة تبقى محفوظة.",
+                    )
+                  )
+                    void command.run("wish_cancel", { id: w.id });
+                }}
+              >
+                إلغاء الرغبة
+              </button>
+              <button
+                className="quiet danger"
+                disabled={command.busy}
+                onClick={() => {
                   if (window.confirm("حذف الرغبة وإلغاء بندها إن لم يُدفع؟"))
                     void command.run("wish_delete", { id: w.id });
                 }}
@@ -183,6 +179,47 @@ export function Wishlist({
             </div>
           </article>
         ))
+      )}
+      {cancelled.length > 0 && (
+        <section className="panel">
+          <h2>رغبات ملغاة</h2>
+          {cancelled.map((w) => (
+            <article className="wishlist-tile" key={w.id}>
+              <div className="grow">
+                <h3>{w.title}</h3>
+                <span className="badge">ملغاة — التاريخ المؤكد محفوظ</span>
+                <div className="row-actions">
+                  <button onClick={() => onAdd({ type: "wish_edit", wish: w })}>
+                    تعديل
+                  </button>
+                  <button
+                    className="quiet danger"
+                    disabled={command.busy}
+                    onClick={() => {
+                      if (window.confirm("حذف الرغبة الملغاة من القائمة؟"))
+                        void command.run("wish_delete", { id: w.id });
+                    }}
+                  >
+                    حذف
+                  </button>
+                  <button
+                    disabled={command.busy}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "إعادة الرغبة وخطتها غير المدفوعة إن وجدت؟",
+                        )
+                      )
+                        void command.run("wish_restore", { id: w.id });
+                    }}
+                  >
+                    استعادة
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
       )}
       {scenario && (
         <section className="panel scenario-panel">

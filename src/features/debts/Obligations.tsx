@@ -107,11 +107,10 @@ export function Obligations({
   }
   return (
     <section className="panel">
-      <h2>الديون والأقساط والجمعيات والبطاقات</h2>
+      <h2>سجل الديون والأقساط السابق</h2>
       <p className="muted small">
-        أصل الدين وسداده ليسا مصروفاً أو دخلاً. شراء التقسيط يسجل مصروفاً مرة واحدة
-        عند الإنشاء؛ السداد يخفض الالتزام. مساهمات الجمعية وقبضها حركات أصل
-        مالي، وليست دخلاً أو مصروفاً.
+        المساهمات الدورية تُدار كالتزامات عادية من الميزانية، والقبض كبند دخل
+        مستقل. يُحفظ هنا تاريخ الديون والأقساط السابقة دون نظام جمعيات منفصل.
       </p>
       {[error, command.error, o.error, s.error, c.error]
         .filter(Boolean)
@@ -120,11 +119,12 @@ export function Obligations({
         ))}
       {o.loading ? (
         <p role="status">جارٍ تحميل الالتزامات…</p>
-      ) : !o.rows.filter((x) => !x.cancelled_at).length ? (
+      ) : !o.rows.filter((x) => !x.cancelled_at && x.kind !== "association")
+          .length ? (
         <Empty>لا توجد التزامات مسجلة.</Empty>
       ) : (
         o.rows
-          .filter((x) => !x.cancelled_at)
+          .filter((x) => !x.cancelled_at && x.kind !== "association")
           .map((item) => (
             <article key={item.id} className="plan-row">
               <button
@@ -183,7 +183,7 @@ export function Obligations({
           ))
       )}
       <details>
-        <summary>إضافة دين / مستحق / تقسيط / جمعية</summary>
+        <summary>إضافة دين / مستحق / تقسيط</summary>
         <form
           aria-label="إضافة التزام"
           onSubmit={(e) => void submit(e, "create")}
@@ -202,11 +202,10 @@ export function Obligations({
               <option value="debt">دين عليّ</option>
               <option value="receivable">مستحق لي</option>
               <option value="installment">شراء بالتقسيط</option>
-              <option value="association">جمعية</option>
             </select>
           </label>
           <label>
-            إجمالي الأصل / إجمالي مساهمات الجمعية
+            إجمالي أصل الدين أو القسط
             <input name="amount" inputMode="decimal" required />
           </label>
           <label>
@@ -229,16 +228,7 @@ export function Obligations({
               required
             />
           </label>
-          <label>
-            ترتيب قبض الجمعية فقط
-            <input
-              name="payout_period"
-              type="number"
-              min="1"
-              max="360"
-              required={createKind === "association"}
-            />
-          </label>
+
           {accountSelect(
             "account_id",
             "الحساب النقدي للقرض الجديد",

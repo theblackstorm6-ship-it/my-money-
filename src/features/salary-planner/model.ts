@@ -11,6 +11,10 @@ export type BudgetItem = {
   kind: "income" | "obligation" | "optional";
   income_type: string;
   legacy_plan_id?: string | null;
+  cancelled?: boolean;
+  stopped_from?: string | null;
+  original_amount_minor?: string;
+  planned_minor?: string;
   amount_minor: string;
   paid_minor: string;
   settled_minor: string;
@@ -161,6 +165,8 @@ export type SalarySnapshot = {
   }[];
   legacy_schedules?: {
     id: string;
+    obligation_id?: string;
+    kind?: string;
     title: string;
     due_date: string;
     amount_minor: number;
@@ -179,6 +185,7 @@ export type WishlistItem = {
   approved_series_id: string | null;
   approved_month: string | null;
   deleted_at?: string | null;
+  cancelled_at?: string | null;
 };
 export type LegacyContract = {
   id: string;
@@ -193,6 +200,8 @@ export type SmartIntent = {
   contract?: LegacyContract;
   transaction?: Transaction;
   type: string;
+  correctionAmount?: number;
+  deleting?: boolean;
   item?: BudgetItem;
   profile?: CreditProfile;
   event?: CreditEvent;

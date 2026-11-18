@@ -1,6 +1,6 @@
 # My Money — current implemented requirements
 
-Application 3.1.0. Current scope is the user's **Full App Redesign & Implementation** request. It supersedes the former expense-tracker navigation and manual month rollover. Earlier accounting/integration structures remain available; unprovided policies below are implementation choices, not additional approved requirements.
+Application 3.2.0. Current scope is the user's **Full App Redesign & Implementation** request. It supersedes the former expense-tracker navigation and manual month rollover. Earlier accounting/integration structures remain available; unprovided policies below are implementation choices, not additional approved requirements.
 
 ## Product and persistence
 
@@ -61,3 +61,9 @@ Version 6 JSON backup includes all old/new domain rows with checksum, preview, e
 ## User-testing amendment — 18 November 2026
 
 Migration 007 adds server-backed card visibility, nullable account/archive and wish/contract cancellation metadata, dedicated income reconciliation/history, safe month deletion/forward cancellation and correction actions. Confirmed journals remain as reversals/replacements; no actual hosted rows are silently removed. Expected income is labelled separately from income after actual receipt confirmation. Legacy collections remain identifiable separately from salary. Cards are optional, hidden navigation preserves central Add and can be restored, and closure is gated on settled balances/dues/plans. Backups use version 7 with restore compatibility for 5/6/7. See USER-TESTING-FIXES.md for the income diagnostic and exact local verification. The real source of the reported extra 4,000 EGP requires owner-scoped diagnostic results; it has not been guessed.
+
+## Universal lifecycle update (008)
+
+All financial rows expose Edit, Delete and Cancel/Stop actions. Drafts can be removed; confirmed money requires append-only reversal/correction. Recurring income and expense plans support month-only/forward edits, one-month cancellation, stopping from a selected month, restoring one occurrence and undoing a stop. Paid rows remain manageable. Forecasts include retained actuals and exclude cancelled unpaid portions.
+
+Association contributions are ordinary recurring obligations; payouts are independent income. Historical associations are normalized through a compatibility adapter without changing journals or creating a new association system. Actual installment cancellation requires a real refund/cancellation and reconciles liability; stopping a forecast cannot erase a loan. Wishlist changes synchronize approved plans while preserving paid history. Schema8 backups retain lifecycle metadata and accept prior supported backups. See [implementation and manual test instructions](UNIVERSAL-LIFECYCLE.md).

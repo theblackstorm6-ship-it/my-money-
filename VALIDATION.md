@@ -1,4 +1,4 @@
-# My Money 3.1.0 — validation evidence
+# My Money 3.2.0 — validation evidence
 
 Scope: the user's Salary Forecast & Credit Card Planner redesign, implemented on the existing `feature/salary-first-credit-forecast` branch / PR #1. Existing Supabase/Auth/owner/ledger/PWA/deployment configuration remains. `main` is not merged or deployed by this work.
 
@@ -7,8 +7,8 @@ Scope: the user's Salary Forecast & Credit Card Planner redesign, implemented on
 | Check | Result | Scope |
 | --- | --- | --- |
 | Vitest | 36 passed | Exact minor units/Arabic digits, Cairo boundaries, backup integrity/CSV safety, salary/credit helpers, recurring identity and cutoff behavior |
-| PostgreSQL upgrade + financial suite | 160 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–007, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
-| Readiness | 35 passed | 16 salary checks, 14 application checks and 5 management checks: RLS/grants, helper isolation, balanced journals and bounded allocations |
+| PostgreSQL upgrade + financial suite | 195 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–008, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
+| Readiness | 43 passed | 16 salary checks, 14 application checks, 5 version-007 management checks and 8 version-008 lifecycle checks: RLS/grants, helper isolation, balanced journals and bounded allocations |
 | Original integration suite | Passed | Foundation/provisioning, concurrent idempotency, owner repeat safety, second-owner denial and reconciliation |
 | Mobile browser contracts / PWA | 7 passed | Next-month landing, navigation/themes/sign-in boundary, relevant Smart Add fields, preserved old browser drafts, production offline shell/API cache exclusion |
 | Browser + real local API/database | 1 passed | Compiled app → real PostgREST 13 / PostgreSQL 17 / RLS; only login response uses a synthetic signed test identity |
@@ -56,3 +56,13 @@ New scenarios reconcile a 28,000 salary alone, a separately stored 4,000 income 
 The expanded browser workflow exercises the dedicated income breakdown (28,000 plus an explicit 4,000 source), deleting that source for one month, forward cancellation, actual receipt correction, hiding/restoring navigation with central Add retained, closing a zero-debt card, refusing closure with debt, deleting/editing wishes, correcting/cancelling a legacy installment and an independent cash expense. These use actual local PostgreSQL/PostgREST/RLS and synthetic Auth login.
 
 **The actual hosted source of the user's extra 4,000 EGP is unverified.** A confirmed frontend issue (using the after-confirmation figure under an expected-income label) was corrected. No stored source is presumed duplicate or deleted automatically. `supabase/checks/diagnose-income.sql` is a read-only owner-scoped diagnostic for the affected selected month. Apply 007 manually after completed 006, then use the Windows checklist in `docs/USER-TESTING-FIXES.md`. No hosted mutation or production deployment was performed.
+
+## Universal lifecycle verification (008)
+
+The disposable PostgreSQL suite applies the **same complete guarded file supplied to the owner**, checks that its embedded migration source has not drifted, refuses repeat application, and verifies Auth/owner and journal hashes before committing. It replays the old version5 restore/API fixture after the upgrade and round-trips schema8 into a fresh transaction-local target. Hosted Supabase was not accessed or migrated.
+
+New regressions cover one-month/forward edits after partial payments, earlier-month preservation, single-occurrence cancellation, idempotent series stops, corrections while stopped, one-month restoration without series restart, accidental-draft deletion, recurring-income actual receipts, virtual card forecast removal, selected posted-due cancellation, actual installment refunds/remaining-plan cancellation, approved/paid wishes, independent association payouts, historical payment deduplication, distant restored card-plan closure guards, zero-debt card closure after stopping plans, failed correction rollback, balanced journals and owner denial. The old association fixture is seeded **before** 008; new association creation is intentionally rejected in favor of ordinary recurring obligations and independent income.
+
+The real PostgreSQL/PostgREST mobile browser test also fully pays a new contribution, stops it, checks the following month, restores/edits/cancels only one month, checks a later month stays stopped and verifies the original payment remains. Login uses a synthetic local Auth identity; this is not hosted Supabase or Windows/iPhone verification.
+
+Manual next step: apply `supabase/checks/008-complete-transaction.sql` once after successful 007, then run the eight lifecycle readiness checks. Use [UNIVERSAL-LIFECYCLE.md](docs/UNIVERSAL-LIFECYCLE.md) for the Windows trial. No hosting, environment, Auth or PWA configuration changes were made.
