@@ -1,3 +1,4 @@
+import { useTextSize, setTextSize, TEXT_SIZES } from "../../lib/textSize";
 import {
   t as tr,
   useLanguage,
@@ -49,6 +50,7 @@ export function Workspace({
   online: boolean;
 }) {
   const language = useLanguage();
+  const textSize = useTextSize();
   const [defaultChannel, setDefaultChannel] = useState(defaultPaymentChannel);
   const [tab, setTab] = useState(() => {
       try {
@@ -247,6 +249,29 @@ export function Workspace({
                   <option value="light">{tr("m473")}</option>
                   <option value="dark">{tr("m474")}</option>
                 </select>
+              </label>
+              <label>
+                {tr("textSize")}
+                <select
+                  aria-label={tr("textSize")}
+                  value={textSize}
+                  onChange={(e) =>
+                    setTextSize(e.target.value as typeof textSize)
+                  }
+                >
+                  {TEXT_SIZES.map((size) => (
+                    <option key={size} value={size}>
+                      {tr(
+                        size === "normal"
+                          ? "textNormal"
+                          : size === "large"
+                            ? "textLarge"
+                            : "textExtraLarge",
+                      )}
+                    </option>
+                  ))}
+                </select>
+                <small>{tr("textSizeHint")}</small>
               </label>
               <label>
                 {tr("language")}

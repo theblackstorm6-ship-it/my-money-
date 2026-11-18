@@ -2570,5 +2570,25 @@
   "tagline": {
     "ar": "مخطط الراتب والمدفوعات",
     "en": "SALARY & PAYMENT PLANNER"
+  },
+  "textSize": {
+    "ar": "حجم النص",
+    "en": "Text size"
+  },
+  "textNormal": {
+    "ar": "عادي",
+    "en": "Normal"
+  },
+  "textLarge": {
+    "ar": "كبير",
+    "en": "Large"
+  },
+  "textExtraLarge": {
+    "ar": "كبير جدًا",
+    "en": "Extra Large"
+  },
+  "textSizeHint": {
+    "ar": "كبير هو الحجم الافتراضي. يُحفظ اختيارك على هذا الجهاز ويُطبّق على التطبيق كله.",
+    "en": "Large is the default. Your choice is saved on this device and applies throughout the app."
   }
 }

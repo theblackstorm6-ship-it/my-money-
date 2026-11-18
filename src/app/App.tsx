@@ -1,3 +1,4 @@
+import { useTextSize } from "../lib/textSize";
 import { t as tr, useLanguage } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -6,6 +7,7 @@ import { Workspace } from "../features/salary-planner/Workspace";
 import { ErrorMessage } from "../components/ui/State";
 export function App() {
   useLanguage();
+  useTextSize();
   const [session, setSession] = useState<Session | null>(null),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false),

@@ -1,0 +1,429 @@
+/* One scalable type system for the existing UI. No financial or Auth changes. */
+:root {
+  --reading-size: 17px;
+  --text: #18181b;
+  --muted: #555561;
+  --positive: #147048;
+  --negative: #b4233a;
+  font-size: var(--reading-size);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+:root[data-text-size="normal"] {
+  --reading-size: 16px;
+}
+:root[data-text-size="large"] {
+  --reading-size: 17px;
+}
+:root[data-text-size="extra-large"] {
+  --reading-size: 19px;
+}
+:root[data-theme="dark"] {
+  --text: #fafafa;
+  --muted: #b4b4be;
+  --positive: #7dd3af;
+  --negative: #ff9da9;
+}
+body,
+.salary-app {
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+:root[lang="ar"] body {
+  line-height: 1.85;
+}
+button,
+input,
+select,
+textarea {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+button,
+a,
+input,
+select,
+textarea,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  min-height: 48px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  min-height: 48px;
+  min-width: 0;
+  width: 100%;
+}
+label,
+.smart-fields > label,
+.smart-fields details label,
+.smart-fields .check-label {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.45;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 1.75rem;
+}
+h2,
+.workspace-heading h2,
+.salary-app .workspace-heading h2 {
+  font-size: 1.375rem;
+}
+h3 {
+  font-size: 1.1875rem;
+}
+p {
+  line-height: inherit;
+  overflow-wrap: anywhere;
+}
+small,
+.small,
+.footnote,
+.eyebrow,
+.brand small,
+.workspace-heading .eyebrow,
+.month-name,
+footer,
+.smart-dialog p.small {
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.brand small {
+  letter-spacing: 0.04em;
+}
+.brand {
+  min-width: 0;
+}
+.brand > span:last-child {
+  min-width: 0;
+}
+.brand small {
+  overflow-wrap: anywhere;
+}
+.salary-hero h1 {
+  font-size: clamp(2.25rem, 9vw, 3.5rem);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.salary-hero .hero-top,
+.salary-hero > p,
+.hero-pill,
+.salary-hero .hero-safe,
+.salary-hero .hero-safe strong,
+.salary-hero .hero-link {
+  color: #fff;
+}
+.hero-top,
+.hero-safe,
+.hero-link,
+.section-head,
+.section-intro,
+.workspace-heading {
+  flex-wrap: wrap;
+}
+.hero-top {
+  gap: 12px;
+}
+.hero-pill {
+  white-space: normal;
+  font-size: 0.875rem;
+}
+.hero-safe {
+  gap: 12px;
+  font-size: 1rem;
+}
+.hero-safe strong {
+  font-size: 1.375rem;
+}
+.hero-link {
+  font-size: 0.9375rem;
+}
+.salary-stat > span:nth-child(2),
+.salary-stat small {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.salary-stat > strong,
+.metric-grid strong,
+.balance {
+  font-size: 1.5rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.budget-tile strong,
+.wishlist-tile strong,
+.paid-line strong,
+.due-line b,
+.allocation-total strong {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.salary-nav {
+  align-items: stretch;
+  padding-inline: 6px;
+  gap: 3px;
+}
+.salary-nav > button {
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  padding: 9px 3px;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.salary-nav .central-add {
+  flex: 0 0 53px;
+  margin-inline: 2px;
+  align-self: center;
+}
+.salary-nav > button:not(.central-add) {
+  min-height: 72px;
+}
+.salary-app {
+  padding-bottom: calc(135px + env(safe-area-inset-bottom));
+}
+.segmented button,
+.row-actions .quiet,
+.quiet,
+.badge,
+.chips .badge {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.badge,
+.chips .badge,
+.row-actions,
+.segmented {
+  white-space: normal;
+  flex-wrap: wrap;
+}
+.badge.warm {
+  color: #76521f;
+}
+.badge.credit {
+  color: #4a4670;
+}
+[data-theme="dark"] .badge.warm {
+  color: #fcd392;
+}
+[data-theme="dark"] .badge.credit {
+  color: #b4cdff;
+}
+.positive {
+  color: var(--positive);
+}
+.negative {
+  color: var(--negative);
+}
+.grow,
+.panel,
+.section-head > *,
+.due-line > *,
+.paid-line > *,
+.event-line > *,
+.income-source,
+.allocation-card,
+.allocation-total > *,
+.transaction > * {
+  min-width: 0;
+}
+.due-line,
+.paid-line,
+.event-line,
+.transaction,
+.allocation-total {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.due-line strong,
+.due-line b,
+.paid-line strong,
+.allocation-total strong,
+.transaction b,
+dd {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.income-breakdown dl .due-line,
+.allocation-total {
+  align-items: flex-start;
+}
+.income-breakdown dd {
+  margin-inline-start: 0;
+}
+.smart-dialog {
+  padding-inline: clamp(16px, 4vw, 24px);
+  overflow-x: clip;
+}
+.smart-fields,
+.smart-dialog form,
+.form-grid,
+fieldset {
+  min-width: 0;
+}
+.smart-dialog h2 {
+  font-size: 1.375rem;
+}
+.smart-dialog .form-context p {
+  font-size: 0.9375rem !important;
+}
+.smart-fields input,
+.smart-fields select {
+  font-size: 1rem;
+}
+.month-switch {
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+.month-switch button {
+  min-height: 44px;
+  min-width: 36px;
+}
+.month-switch label {
+  min-width: 0;
+  flex: 1 1 120px;
+}
+.month-switch input {
+  width: 100%;
+  max-width: 11rem;
+  font-size: 1rem;
+}
+.month-name {
+  flex-basis: 100%;
+}
+.allocation-card summary {
+  min-width: 0;
+  gap: 10px;
+  line-height: 1.65;
+}
+.allocation-card summary > span {
+  font-size: 0.9375rem;
+  min-height: 0;
+}
+.allocation-card summary > strong {
+  font-size: 1.375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.allocation-card dl,
+.allocation-card dl > div,
+.allocation-card .due-line {
+  font-size: 0.9375rem;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.card-visual,
+.credit-card {
+  overflow-wrap: anywhere;
+}
+.card-visual .card-bank,
+.card-visual .card-amount,
+.card-visual small {
+  line-height: 1.7;
+}
+.table-scroll {
+  max-width: 100%;
+  min-width: 0;
+}
+.table-scroll table {
+  font-size: 0.9375rem;
+}
+.table-scroll th,
+.table-scroll td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .workspace-heading {
+    align-items: flex-start;
+  }
+  .workspace-heading > div:first-child {
+    flex: 1 1 100%;
+  }
+  .workspace-heading .month-switch {
+    flex-basis: 100%;
+  }
+  .allocation-grid {
+    grid-template-columns: 1fr;
+  }
+  .allocation-card,
+  .allocation-card[open] {
+    padding: 16px;
+    grid-column: auto;
+  }
+  .allocation-card summary {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: center;
+    min-height: 0;
+  }
+  .allocation-card summary > strong {
+    grid-column: 2;
+  }
+  .salary-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .section-head {
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .smart-dialog .section-head > div {
+    flex: 1 1 0;
+  }
+  .smart-dialog .section-head > button {
+    flex: 0 0 48px;
+  }
+  .income-breakdown dl .due-line > dt {
+    flex: 1 1 100%;
+  }
+  .income-breakdown dl .due-line > dd {
+    flex: 1 1 100%;
+  }
+  .hero-safe > * {
+    max-width: 100%;
+  }
+}
+@media (max-width: 370px) {
+  .salary-stats {
+    grid-template-columns: 1fr;
+  }
+  .salary-nav .central-add {
+    flex-basis: 46px;
+    width: 46px;
+    min-height: 48px;
+    height: 48px;
+    border-width: 3px;
+  }
+  .salary-nav > button {
+    padding-inline: 1px;
+  }
+}
+
+:root[lang="ar"] .salary-app {
+  line-height: 1.85;
+}
+@media (max-width: 650px) {
+  :root[data-text-size="extra-large"] .salary-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
