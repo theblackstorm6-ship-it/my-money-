@@ -61,18 +61,33 @@ export function useCommand(rpc: string, onDone: () => Promise<void>) {
           finishMutation(uid, pending.current.key);
           pending.current = null;
         }
-        const text = error.message.includes("Insufficient")
-          ? "المتاح لا يكفي لهذه العملية."
-          : error.message.includes("Paid history") ||
-              error.message.includes("paid or prior")
-            ? "التعديل لا يمكن أن يغير مدفوعات أو استحقاقات سابقة. اختر شهراً مستقبلياً."
-            : error.message.includes("dependent refunds")
-              ? "اعكس الاستردادات المرتبطة أولاً، ثم ألغِ الشراء."
-              : error.message.includes("exceeds")
-                ? "المبلغ أكبر من المتبقي المسموح."
-                : error.message.includes("base salary")
-                  ? "يوجد راتب أساسي بالفعل. عدّله بدلاً من إنشاء راتب مكرر."
-                  : "لم تُحفظ العملية. راجع المبلغ والمواعيد والبيانات ثم أعد المحاولة.";
+        const text = error.message.includes("linked payment")
+          ? "هذا القيد مرتبط ببند أو دفعة. صححه من الدخل والراتب أو الميزانية أو البطاقات للحفاظ على التوازن."
+          : error.message.includes("original contract") ||
+              error.message.includes("original payment")
+            ? "فك ربط القسط بالبطاقة أولاً، ثم عدّل العقد أو دفعته الأصلية."
+            : error.message.includes("Settle card")
+              ? "صفِّ رصيد البطاقة وأقساطها أولاً. لا يمكن إغلاقها وهي تحمل التزامات."
+              : error.message.includes("future card plans")
+                ? "ألغِ أو غيّر الخطط والرغبات المرتبطة بالبطاقة قبل إغلاقها."
+                : error.message.includes("Reverse the payment") ||
+                    error.message.includes("Reverse confirmed") ||
+                    error.message.includes("Paid history")
+                  ? "هذا البند له تأكيد مسجل. عدّل التأكيد أو اعكسه من سجل المدفوعات، أو اختر شهراً مستقبلياً."
+                  : error.message.includes("Correct card purchase")
+                    ? "لتصحيح هذا الشراء افتح العملية في البطاقات. يمكنك عكس الربط من سجل المدفوعات."
+                    : error.message.includes("Insufficient")
+                      ? "المتاح لا يكفي لهذه العملية."
+                      : error.message.includes("Paid history") ||
+                          error.message.includes("paid or prior")
+                        ? "التعديل لا يمكن أن يغير مدفوعات أو استحقاقات سابقة. اختر شهراً مستقبلياً."
+                        : error.message.includes("dependent refunds")
+                          ? "اعكس الاستردادات المرتبطة أولاً، ثم ألغِ الشراء."
+                          : error.message.includes("exceeds")
+                            ? "المبلغ أكبر من المتبقي المسموح."
+                            : error.message.includes("base salary")
+                              ? "يوجد راتب أساسي بالفعل. عدّله بدلاً من إنشاء راتب مكرر."
+                              : "لم تُحفظ العملية. راجع المبلغ والمواعيد والبيانات ثم أعد المحاولة.";
         throw new Error(text);
       }
       finishMutation(uid, pending.current.key);

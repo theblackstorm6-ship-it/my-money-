@@ -16,6 +16,7 @@ import { AccountList } from "../accounts/AccountList";
 import { TransactionHistory } from "../transactions/TransactionHistory";
 import { Obligations } from "../debts/Obligations";
 import { Reports } from "../reports/Reports";
+import { Income } from "./Income";
 import { Budget } from "./Budget";
 import { Cards } from "./Cards";
 import { Wishlist } from "./Wishlist";
@@ -40,6 +41,9 @@ export function Workspace({
     [intent, setIntent] = useState<SmartIntent | null>(null),
     [notifications, setNotifications] = useState(false),
     [notice, setNotice] = useState("");
+  const [cardsHiddenDraft, setCardsHiddenDraft] = useState<boolean | null>(
+    null,
+  );
   const finance = useFinance(session.user.id),
     salary = useSalary(month, finance.revision + version);
   const refresh = async () => {
@@ -47,6 +51,10 @@ export function Workspace({
     await finance.reload();
   };
   const command = useCommand("salary_command", refresh);
+  useEffect(() => {
+    setCardsHiddenDraft(null);
+  }, [salary.data?.cards_hidden]);
+  const cardsHidden = cardsHiddenDraft ?? salary.data?.cards_hidden ?? false;
   useEffect(() => {
     const listener = () => {
       if (document.visibilityState === "visible") setVersion((v) => v + 1);
@@ -146,6 +154,12 @@ export function Workspace({
           .map((v, i) => (
             <ErrorMessage key={i}>{v}</ErrorMessage>
           ))}
+        {salary.data && salary.data.ux_version !== 7 && (
+          <p role="alert" className="notice">
+            شاشات الإدارة الجديدة تتطلب migration 007. لا تعِد تشغيل migration
+            006.
+          </p>
+        )}
         {salary.error && (
           <button onClick={() => void salary.reload()}>
             إعادة تحميل الخطة
@@ -198,6 +212,27 @@ export function Workspace({
                 </select>
               </label>
               <p>EGP · Africa/Cairo</p>
+              <button onClick={() => setTab("income")}>الدخل والراتب</button>
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={cardsHidden}
+                  disabled={command.busy || !salary.data}
+                  onChange={(e) => {
+                    const hidden = e.target.checked;
+                    setCardsHiddenDraft(hidden);
+                    void command
+                      .run("cards_visibility", { hidden })
+                      .then((ok) => {
+                        if (!ok) setCardsHiddenDraft(null);
+                      });
+                  }}
+                />
+                إخفاء البطاقات من التنقل الرئيسي
+              </label>
+              <button onClick={() => setTab("cards")}>
+                إدارة البطاقات الاختيارية
+              </button>
               <button onClick={() => setIntent({ type: "account" })}>
                 إضافة حساب نقدي / بنكي
               </button>
@@ -210,6 +245,56 @@ export function Workspace({
               >
                 تسجيل الخروج
               </button>
+            </section>
+            <section className="panel">
+              <h2>مراجعة سجلات البطاقات الموجودة</h2>
+              <p>
+                هذه بيانات فعلية من حساباتك السابقة؛ لا ينشئ التطبيق بطاقات أو
+                أرصدة تجريبية تلقائياً. الإخفاء لا يلغي ديناً حقيقياً أو يغيّر
+                توقعات السداد.
+              </p>
+              {salary.data?.credit_account_review?.length ? (
+                salary.data.credit_account_review.map((c) => (
+                  <div className="due-line" key={c.id}>
+                    <div>
+                      <strong>{c.name}</strong>
+                      <small>
+                        {c.configured ? "مضبوطة يدوياً" : "حساب سابق غير مضبوط"}{" "}
+                        · {c.created_at.slice(0, 10)} · رصيد افتتاحي{" "}
+                        {M(c.opening_minor)}
+                      </small>
+                      <small>الرصيد الفعلي {M(c.balance_minor)}</small>
+                    </div>
+                    {c.archived ? (
+                      <button
+                        disabled={command.busy}
+                        onClick={() =>
+                          void command.run("card_restore", { card_id: c.id })
+                        }
+                      >
+                        استعادة البطاقة
+                      </button>
+                    ) : (
+                      <button
+                        className="quiet danger"
+                        disabled={command.busy}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              "إغلاق هذا الحساب؟ لا يُسمح بذلك مع أي رصيد أو التزام قائم.",
+                            )
+                          )
+                            void command.run("card_archive", { card_id: c.id });
+                        }}
+                      >
+                        إغلاق / حذف
+                      </button>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <p>لا توجد حسابات بطاقات.</p>
+              )}
             </section>
             <DataTools onRefresh={refresh} />
             {legacy && (
@@ -243,8 +328,62 @@ export function Workspace({
               <TransactionHistory
                 accounts={finance.accounts}
                 transactions={finance.transactions}
+                reversedIds={salary.data?.reversed_journal_ids}
+                linkedIds={salary.data?.linked_journal_ids}
+                onEdit={(t) =>
+                  setIntent({ type: "journal_edit", transaction: t })
+                }
+                onCancel={(t) => {
+                  if (
+                    window.confirm(
+                      "عكس هذا القيد المستقل مع الاحتفاظ بتاريخه؟ القيود المرتبطة تُدار من مصدرها.",
+                    )
+                  )
+                    void command.run("journal_cancel", { id: t.id });
+                }}
               />
+              <section className="panel">
+                <h2>تصحيح العقود والأقساط السابقة</h2>
+                <p>
+                  يلزم عكس مدفوعات العقد أو فك ربطه بالبطاقة قبل تعديل أصله؛
+                  تُحفظ جميع القيود السابقة.
+                </p>
+                {salary.data?.legacy_contracts?.map((c) => (
+                  <div className="due-line" key={c.id}>
+                    <strong>{c.title}</strong>
+                    <div className="row-actions">
+                      <button
+                        onClick={() =>
+                          setIntent({
+                            type: "legacy_contract_edit",
+                            contract: c,
+                          })
+                        }
+                      >
+                        تعديل العقد
+                      </button>
+                      <button
+                        className="quiet danger"
+                        disabled={command.busy}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              "إلغاء العقد وعكس قيد أصله؟ لا يُسمح مع مدفوعات مؤكدة أو ربط بطاقة نشط.",
+                            )
+                          )
+                            void command.run("legacy_contract_cancel", {
+                              id: c.id,
+                            });
+                        }}
+                      >
+                        إلغاء العقد
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </section>
               <Obligations
+                key={version}
                 accounts={finance.accounts.filter(
                   (a) => a.kind !== "credit_card",
                 )}
@@ -264,14 +403,27 @@ export function Workspace({
                 data={salary.data}
                 onAdd={setIntent}
                 onBudget={() => setTab("budget")}
+                onIncome={() => setTab("income")}
+                onSettings={() => setTab("settings")}
               />
             )}{" "}
+            {tab === "income" && (
+              <Income
+                data={salary.data}
+                month={month}
+                onAdd={setIntent}
+                onDone={refresh}
+                onReverse={reverse}
+              />
+            )}
             {tab === "budget" && (
               <Budget
                 data={salary.data}
                 onAdd={setIntent}
                 onReverse={reverse}
                 onMonth={setMonth}
+                onDone={refresh}
+                month={month}
               />
             )}{" "}
             {tab === "cards" && (
@@ -280,6 +432,7 @@ export function Workspace({
                 accounts={finance.accounts}
                 onAdd={setIntent}
                 revision={finance.revision + version}
+                onDone={refresh}
               />
             )}{" "}
             {tab === "wishlist" && (
@@ -296,6 +449,7 @@ export function Workspace({
       </main>
       <footer>راتبك القادم، وقرارات أهدأ.</footer>
       <BottomNav
+        cardsHidden={cardsHidden}
         active={tab}
         onChange={setTab}
         onAdd={() => setIntent({ type: "obligation" })}

@@ -44,7 +44,8 @@ export function SmartAdd({
   onClose: () => void;
 }) {
   const [legacyId, setLegacyId] = useState(""),
-    [existingEvent, setExistingEvent] = useState("");
+    [existingEvent, setExistingEvent] = useState(""),
+    [existingIncome, setExistingIncome] = useState("");
   const [type, setType] = useState(intent.type),
     [method, setMethod] = useState(
       intent.item?.method ?? intent.wish?.method ?? "cash",
@@ -54,6 +55,7 @@ export function SmartAdd({
     ),
     [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
+  const contract = intent.contract;
   const profile = intent.profile,
     evt = intent.event,
     item = intent.item,
@@ -105,17 +107,42 @@ export function SmartAdd({
     type !== "credit_configure" &&
     type !== "account";
   const amountDefault =
-    type === "buffer"
-      ? data.buffer_minor
-      : isPay
-        ? item?.remaining_minor
-        : profile
-          ? profile.limit_minor
-          : (evt?.amount_minor ?? wish?.amount_minor ?? item?.amount_minor);
-  const selectCash = (label = "الحساب النقدي / البنكي") => (
+    type === "journal_edit"
+      ? intent.transaction?.amount_minor
+      : type === "legacy_contract_edit"
+        ? contract?.amount_minor
+        : type === "payment_edit"
+          ? intent.payment?.amount_minor
+          : type === "credit_advance" && evt
+            ? evt.amount_minor - evt.fee_minor
+            : type === "buffer"
+              ? data.buffer_minor
+              : isPay
+                ? item?.remaining_minor
+                : profile
+                  ? profile.limit_minor
+                  : (evt?.amount_minor ??
+                    wish?.amount_minor ??
+                    item?.amount_minor);
+  const selectCash = (
+    label = "الحساب النقدي / البنكي",
+    name = "account_id",
+  ) => (
     <label>
       {label}
-      <select name="account_id" required>
+      <select
+        name={name}
+        defaultValue={
+          name === "destination_id"
+            ? (intent.transaction?.destination_id ?? undefined)
+            : (intent.payment?.account_id ??
+              (intent.transaction?.kind === "income"
+                ? intent.transaction.destination_id
+                : intent.transaction?.source_id) ??
+              undefined)
+        }
+        required
+      >
         {cash.map((a) => (
           <option key={a.id} value={a.id}>
             {a.name}
@@ -149,12 +176,31 @@ export function SmartAdd({
     const f = new FormData(e.currentTarget);
     setError("");
     try {
+      if (
+        (type === "credit_cancel" ||
+          ["payment_edit", "journal_edit", "legacy_contract_edit"].includes(
+            type,
+          ) ||
+          (evt && ["credit_repay", "credit_advance"].includes(type)) ||
+          evt?.kind === "refund") &&
+        !window.confirm(
+          "تأكيد التصحيح أو الإلغاء؟ يُحفظ القيد السابق ويُعكس بأمان قبل تسجيل التصحيح.",
+        )
+      )
+        return;
       const form: Record<string, unknown> = Object.fromEntries(f.entries());
       delete form.amount;
       form.month = String(f.get("month") || month) + "-01";
       if (showAmount)
         form.amount_minor = parseMoney(String(f.get("amount") ?? "0"));
       let action = type;
+      if (type === "journal_edit") form.id = intent.transaction!.id;
+      if (type === "legacy_contract_edit") form.id = contract!.id;
+      if (type === "payment_edit") {
+        form.id = intent.payment!.id;
+        form.source = intent.payment!.source;
+        form.transaction_id = intent.payment!.transaction_id;
+      }
       if (isRule) {
         action = type === "item_edit" ? "item_edit" : "item_create";
         form.kind = kind;
@@ -234,29 +280,41 @@ export function SmartAdd({
         });
         return;
       }
+      if (
+        evt &&
+        (["credit_repay", "credit_advance"].includes(type) ||
+          (type === "credit_refund" && evt.kind === "refund"))
+      )
+        action = "credit_event_replace";
       await command.run(action, form);
     } catch (e) {
       setError(e instanceof Error ? e.message : "تحقق من البيانات.");
     }
   }
   const heading =
-    type === "pay"
-      ? incomePay
-        ? "تأكيد استلام الدخل"
-        : "تسجيل دفعة"
-      : type === "item_edit"
-        ? "تعديل الالتزام"
-        : type === "credit_refund"
-          ? "استرداد شراء"
-          : type === "credit_correct"
-            ? "تصحيح القيمة والأقساط المستقبلية"
-            : type === "credit_cancel"
-              ? "إلغاء إدخال خاطئ"
-              : type === "buffer"
-                ? "هامش الأمان"
-                : type === "legacy_settle"
-                  ? "سداد التزام قائم"
-                  : "إضافة ذكية";
+    type === "journal_edit"
+      ? "تصحيح قيد نقدي مستقل"
+      : type === "legacy_contract_edit"
+        ? "تصحيح عقد / قسط قائم"
+        : type === "payment_edit"
+          ? "تعديل مبلغ التأكيد"
+          : type === "pay"
+            ? incomePay
+              ? "تأكيد استلام الدخل"
+              : "تسجيل دفعة"
+            : type === "item_edit"
+              ? "تعديل الالتزام"
+              : type === "credit_refund"
+                ? "استرداد شراء"
+                : type === "credit_correct"
+                  ? "تصحيح القيمة والأقساط المستقبلية"
+                  : type === "credit_cancel"
+                    ? "إلغاء إدخال خاطئ"
+                    : type === "buffer"
+                      ? "هامش الأمان"
+                      : type === "legacy_settle"
+                        ? "سداد التزام قائم"
+                        : "إضافة ذكية";
   return (
     <dialog
       ref={dialog}
@@ -286,6 +344,7 @@ export function SmartAdd({
         </button>
       </div>
       {!profile &&
+        !evt &&
         ![
           "pay",
           "item_edit",
@@ -296,6 +355,9 @@ export function SmartAdd({
           "credit_cancel",
           "wish_edit",
           "transaction",
+          "payment_edit",
+          "journal_edit",
+          "legacy_contract_edit",
         ].includes(type) && (
           <label className="operation-select">
             ماذا تريد أن تضيف؟
@@ -306,11 +368,18 @@ export function SmartAdd({
                 setError("");
               }}
             >
-              {operations.map(([v, t]) => (
-                <option key={v} value={v}>
-                  {t}
-                </option>
-              ))}
+              {operations
+                .filter(
+                  ([v]) =>
+                    data.profiles.length ||
+                    !v.startsWith("credit_") ||
+                    v === "credit_configure",
+                )
+                .map(([v, t]) => (
+                  <option key={v} value={v}>
+                    {t}
+                  </option>
+                ))}
             </select>
           </label>
         )}
@@ -337,6 +406,8 @@ export function SmartAdd({
                 "credit_installment",
                 "credit_advance",
                 "credit_opening",
+                "credit_correct",
+                "legacy_contract_edit",
               ].includes(type)) && (
               <label>
                 العنوان
@@ -345,6 +416,8 @@ export function SmartAdd({
                   required
                   maxLength={120}
                   defaultValue={
+                    contract?.title ??
+                    evt?.title ??
                     item?.title ??
                     wish?.title ??
                     (type === "salary" ? "الراتب الأساسي" : "")
@@ -359,7 +432,9 @@ export function SmartAdd({
                   الربط بدخل مخطط قائم لمنع التكرار
                   <select
                     name="existing_income"
+                    value={existingIncome}
                     onChange={(e) => {
+                      setExistingIncome(e.target.value);
                       const selected = data.items.find(
                         (i) => i.series_id === e.target.value,
                       );
@@ -383,6 +458,15 @@ export function SmartAdd({
                         </option>
                       ))}
                   </select>
+                </label>
+              )}
+            {type === "salary" &&
+              data.items.some((i) => i.kind === "income") &&
+              !existingIncome && (
+                <label className="check-label">
+                  <input type="checkbox" required />
+                  أؤكد أن هذا راتب جديد مستقل عن الدخول المخططة الحالية، ولن
+                  أضيف الراتب نفسه مرتين.
                 </label>
               )}
             {isRule && (
@@ -485,6 +569,53 @@ export function SmartAdd({
                 />
               </label>
             )}
+            {type === "legacy_contract_edit" && (
+              <>
+                <label>
+                  عدد الدفعات
+                  <input
+                    name="periods"
+                    type="number"
+                    min="1"
+                    max="360"
+                    defaultValue={contract?.periods}
+                    required
+                  />
+                </label>
+                <label>
+                  تاريخ أول دفعة
+                  <input
+                    name="start_date"
+                    type="date"
+                    defaultValue={contract?.start_date}
+                    required
+                  />
+                </label>
+                {contract?.kind === "association" && (
+                  <label>
+                    دور القبض
+                    <input
+                      name="payout_period"
+                      type="number"
+                      min="1"
+                      max="360"
+                      defaultValue={contract.payout_period}
+                      required
+                    />
+                  </label>
+                )}
+              </>
+            )}
+            {type === "journal_edit" && (
+              <label>
+                وصف القيد
+                <input
+                  name="description"
+                  defaultValue={intent.transaction?.description}
+                  maxLength={240}
+                />
+              </label>
+            )}
             {type === "income" && (
               <label>
                 نوع الدخل
@@ -568,8 +699,12 @@ export function SmartAdd({
                   onChange={(e) => setMethod(e.target.value as typeof method)}
                 >
                   <option value="cash">نقدي / حساب بنكي</option>
-                  <option value="visa">Visa · بطاقة بدفعة واحدة</option>
-                  <option value="credit">Credit · تقسيط على البطاقة</option>
+                  {data.profiles.length > 0 && (
+                    <option value="visa">Visa · بطاقة بدفعة واحدة</option>
+                  )}
+                  {data.profiles.length > 0 && (
+                    <option value="credit">Credit · تقسيط على البطاقة</option>
+                  )}
                 </select>
               </label>
             )}
@@ -667,12 +802,17 @@ export function SmartAdd({
             {(type === "credit_repay" ||
               type === "credit_advance" ||
               (isPay && (incomePay || item?.method === "cash")) ||
-              type === "legacy_settle") &&
+              type === "legacy_settle" ||
+              type === "payment_edit" ||
+              type === "journal_edit") &&
               selectCash(
                 type === "credit_advance"
                   ? "الحساب المستلم للسحب"
                   : "الحساب النقدي / البنكي",
               )}
+            {type === "journal_edit" &&
+              intent.transaction?.kind === "transfer" &&
+              selectCash("إلى حساب", "destination_id")}
             {type === "credit_advance" && (
               <>
                 <p className="muted small">
@@ -681,11 +821,19 @@ export function SmartAdd({
                 </p>
                 <label>
                   رسوم السحب الفعلية (اختياري)
-                  <input name="fee" inputMode="decimal" />
+                  <input
+                    name="fee"
+                    inputMode="decimal"
+                    defaultValue={evt ? toInput(evt.fee_minor) : undefined}
+                  />
                 </label>
                 <label>
                   الفائدة المعروفة لهذه العملية (اختياري)
-                  <input name="interest" inputMode="decimal" />
+                  <input
+                    name="interest"
+                    inputMode="decimal"
+                    defaultValue={evt ? "0.00" : undefined}
+                  />
                 </label>
               </>
             )}

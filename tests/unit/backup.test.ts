@@ -20,3 +20,16 @@ it("CSV quotes embedded content and prevents spreadsheet formula injection", () 
   expect(csvCell("line,one\nline two")).toBe('"line,one\nline two"');
   expect(csvCell("  +123")).toContain("'");
 });
+
+it("version 7 backups preserve archive metadata and older supported backups stay readable", async () => {
+  for (const version of [5, 6, 7]) {
+    const p = {
+      schema_version: version,
+      user_id: "owner",
+      tables: {
+        accounts: [{ archived_at: version === 7 ? "2026-11-18" : null }],
+      },
+    };
+    expect(await verifyBackup(await makeBackup(p))).toEqual(p);
+  }
+});

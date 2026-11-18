@@ -1,4 +1,4 @@
-# My Money 3.0.0 — validation evidence
+# My Money 3.1.0 — validation evidence
 
 Scope: the user's Salary Forecast & Credit Card Planner redesign, implemented on the existing `feature/salary-first-credit-forecast` branch / PR #1. Existing Supabase/Auth/owner/ledger/PWA/deployment configuration remains. `main` is not merged or deployed by this work.
 
@@ -6,11 +6,11 @@ Scope: the user's Salary Forecast & Credit Card Planner redesign, implemented on
 
 | Check | Result | Scope |
 | --- | --- | --- |
-| Vitest | 35 passed | Exact minor units/Arabic digits, Cairo boundaries, backup integrity/CSV safety, salary/credit helpers, recurring identity and cutoff behavior |
-| PostgreSQL upgrade + financial suite | 127 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–006, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
-| Readiness | 30 passed | 16 salary checks plus 14 application checks: RLS/grants, helper isolation, balanced journals and bounded allocations |
+| Vitest | 36 passed | Exact minor units/Arabic digits, Cairo boundaries, backup integrity/CSV safety, salary/credit helpers, recurring identity and cutoff behavior |
+| PostgreSQL upgrade + financial suite | 160 PASS assertions | `npm run test:salary`: real PostgreSQL 17, migrations 001–007, original phases plus new salary/card/restore regressions; synthetic Auth role/UID shim |
+| Readiness | 35 passed | 16 salary checks, 14 application checks and 5 management checks: RLS/grants, helper isolation, balanced journals and bounded allocations |
 | Original integration suite | Passed | Foundation/provisioning, concurrent idempotency, owner repeat safety, second-owner denial and reconciliation |
-| Mobile browser contracts / PWA | 6 passed | Next-month landing, navigation/themes/sign-in boundary, relevant Smart Add fields, preserved old browser drafts, production offline shell/API cache exclusion |
+| Mobile browser contracts / PWA | 7 passed | Next-month landing, navigation/themes/sign-in boundary, relevant Smart Add fields, preserved old browser drafts, production offline shell/API cache exclusion |
 | Browser + real local API/database | 1 passed | Compiled app → real PostgREST 13 / PostgreSQL 17 / RLS; only login response uses a synthetic signed test identity |
 | TypeScript | Passed | Strict type checking |
 | Secret scan | No leaks found | Gitleaks scanned staged source; no `.env*`, private backups or real Notion review records are tracked |
@@ -46,3 +46,13 @@ Separate fixture-based tests check next-month default, four tabs, month navigati
 ## Migration packaging/recovery regression (18 November 2026)
 
 The provided original 651-line SQL file/ZIP was byte-checked against the full migration source. The reported last line matches line 96 of that wrapper. The disposable database suite reproduces a first-96-lines execution that returns no SQL error but loses uncommitted DDL on disconnect. It then verifies partial-schema refusal, applies the full guarded package with Auth/owner fingerprints and readiness checks before COMMIT, receives `MIGRATION_006_COMMITTED`, and rejects a second application. The suite now reports 127 PASS assertions. The actual hosted attempt remains unverified pending the catalog diagnostic; no hosted recovery/reset was executed.
+
+## User-testing fixes — 18 November 2026
+
+The full local suite now reports **36 unit tests, 160 PostgreSQL PASS assertions, 35 readiness checks, seven mobile/PWA browser contracts and one expanded real local API/browser workflow**. Strict type checking, configured/unconfigured production builds and staged-source secret scanning are checked before push. Source 006 and its guarded package remain unchanged. The new guarded 007 package is applied by the database test harness, compared against its source, checks Auth/owner fingerprints before COMMIT and returns `MIGRATION_007_COMMITTED`.
+
+New scenarios reconcile a 28,000 salary alone, a separately stored 4,000 income source, salary month adjustments, legacy collections and expected versus actual receipt values. Tests cover unconfirmed month deletion, forward cancellation preserving earlier months, atomic confirmed-payment correction/failure rollback, wishlist deletion, zero-card startup, persisted hidden-card preference, card archive/restore, outstanding-debt closure rejection, closure after paid plans and issuer-credit settlement, refund/repayment editing, independent cash-journal correction/cancellation, legacy installment contract replacement/cancellation and the cancelled-contract settlement guard. Schema 7 fresh/repeated restore preserves new metadata; the legacy schema 5 restore/API fixture also reruns against the upgraded schema. Cross-user mutations remain denied.
+
+The expanded browser workflow exercises the dedicated income breakdown (28,000 plus an explicit 4,000 source), deleting that source for one month, forward cancellation, actual receipt correction, hiding/restoring navigation with central Add retained, closing a zero-debt card, refusing closure with debt, deleting/editing wishes, correcting/cancelling a legacy installment and an independent cash expense. These use actual local PostgreSQL/PostgREST/RLS and synthetic Auth login.
+
+**The actual hosted source of the user's extra 4,000 EGP is unverified.** A confirmed frontend issue (using the after-confirmation figure under an expected-income label) was corrected. No stored source is presumed duplicate or deleted automatically. `supabase/checks/diagnose-income.sql` is a read-only owner-scoped diagnostic for the affected selected month. Apply 007 manually after completed 006, then use the Windows checklist in `docs/USER-TESTING-FIXES.md`. No hosted mutation or production deployment was performed.

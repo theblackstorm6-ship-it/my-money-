@@ -4,20 +4,29 @@ export function SalaryForecast({
   data,
   onAdd,
   onBudget,
+  onIncome,
+  onSettings,
 }: {
   data: SalarySnapshot;
   onAdd: (intent: SmartIntent) => void;
   onBudget: () => void;
+  onIncome: () => void;
+  onSettings: () => void;
 }) {
   const baseSalary = data.items.find(
     (i) => i.kind === "income" && i.income_type === "salary",
   );
   const stats = [
-    ["الدخل المتوقع بعد التأكيد", data.effective_income_minor, "↙", "income"],
+    ["الدخل المتوقع", data.estimated_income_minor, "↙", "income"],
     ["الالتزامات النقدية الأساسية", data.essential_minor, "▦", "essential"],
     ["دفعات البطاقات لهذا الشهر", data.card_commitment_minor, "▰", "credit"],
     ["مشتريات اختيارية معتمدة", data.optional_minor, "✦", "optional"],
-  ];
+  ].filter(
+    ([, , , color]) =>
+      color !== "credit" ||
+      data.profiles.length > 0 ||
+      BigInt(data.card_commitment_minor) > 0n,
+  );
   return (
     <>
       <section className="salary-hero">
@@ -47,9 +56,9 @@ export function SalaryForecast({
         ))}
       </div>
       {BigInt(data.unconfigured_card_minor) > 0n && (
-        <p role="alert" className="notice">
-          هناك دين بطاقة بقيمة {M(data.unconfigured_card_minor)} لم تُضبط
-          مواعيده. أكمل إعداد البطاقة قبل الاعتماد على المتاح الآمن.
+        <p className="notice">
+          المتاح الآمن يحتاج مراجعة سجلات سابقة في الإعدادات، ولا يُعد صفراً أو
+          تقديراً مؤكداً. <button onClick={onSettings}>مراجعة السجلات</button>
         </p>
       )}
       <section className="panel income-note">
@@ -72,71 +81,44 @@ export function SalaryForecast({
           التقدير الأصلي {M(data.estimated_income_minor)} · التأكيد يستبدل
           التقدير بالمبلغ الفعلي، ولا يضيفه مرة ثانية.
         </p>
-        {data.items
-          .filter((i) => i.kind === "income")
-          .map((i) => (
-            <button
-              className="income-line"
-              key={i.series_id}
-              onClick={() =>
-                onAdd({
-                  type: BigInt(i.remaining_minor) > 0n ? "pay" : "item_edit",
-                  item: i,
-                })
-              }
-            >
-              <span>
-                {i.emoji} {i.title}
-              </span>
-              <strong>{M(i.amount_minor)}</strong>
-              <span className="badge">
-                {BigInt(i.remaining_minor) > 0n ? "تأكيد الاستلام" : "مؤكد ✓"}
-              </span>
-            </button>
-          ))}
-        {!data.items.some((i) => i.kind === "income") && (
-          <button
-            className="primary"
-            onClick={() =>
-              onAdd(
-                baseSalary
-                  ? { type: "item_edit", item: baseSalary }
-                  : { type: "salary" },
-              )
-            }
-          >
-            أضف راتبك المتوقع
-          </button>
-        )}
-      </section>
-      <section className="panel">
-        <div className="section-head">
-          <h2>دفعات الشهر</h2>
-          <button className="quiet" onClick={onBudget}>
-            عرض الميزانية ←
-          </button>
+        <div className="due-line">
+          <span>المعتمد بعد تأكيد الاستلام</span>
+          <strong>{M(data.effective_income_minor)}</strong>
         </div>
-        <p className="muted">
-          غير المسدد من البطاقات: {M(data.card_outstanding_minor)}. السداد
-          الجزئي لا يغيّر إجمالي التزام الشهر أو يضاعف المصروف.
-        </p>
-        {data.credit_dues.slice(0, 4).map((d, i) => (
-          <div className="due-line" key={d.id ?? i}>
-            <span className="due-dot" />
-            <div>
-              <strong>{d.title}</strong>
-              <small>
-                {d.due_date} ·{" "}
-                {d.source === "planned" ? "متوقع، لم يُؤكد الشراء" : "مسجل"}
-              </small>
-            </div>
-            <b>{M(d.gross_minor)}</b>
-          </div>
-        ))}
-        {!data.credit_dues.length && (
-          <p className="muted">لا توجد دفعات بطاقات في هذا الشهر.</p>
-        )}
+        <button className="primary" onClick={onIncome}>
+          الدخل والراتب
+        </button>
       </section>
+      {(data.profiles.length > 0 || data.credit_dues.length > 0) && (
+        <section className="panel">
+          <div className="section-head">
+            <h2>دفعات الشهر</h2>
+            <button className="quiet" onClick={onBudget}>
+              عرض الميزانية ←
+            </button>
+          </div>
+          <p className="muted">
+            غير المسدد من البطاقات: {M(data.card_outstanding_minor)}. السداد
+            الجزئي لا يغيّر إجمالي التزام الشهر أو يضاعف المصروف.
+          </p>
+          {data.credit_dues.slice(0, 4).map((d, i) => (
+            <div className="due-line" key={d.id ?? i}>
+              <span className="due-dot" />
+              <div>
+                <strong>{d.title}</strong>
+                <small>
+                  {d.due_date} ·{" "}
+                  {d.source === "planned" ? "متوقع، لم يُؤكد الشراء" : "مسجل"}
+                </small>
+              </div>
+              <b>{M(d.gross_minor)}</b>
+            </div>
+          ))}
+          {!data.credit_dues.length && (
+            <p className="muted">لا توجد دفعات بطاقات في هذا الشهر.</p>
+          )}
+        </section>
+      )}
       <section className="panel overdue-panel">
         <div className="section-head">
           <h2>متأخرات منفصلة</h2>

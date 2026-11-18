@@ -1,3 +1,4 @@
+import { useCommand } from "../../hooks/useRows";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import type { Account } from "../../types";
@@ -22,12 +23,15 @@ export function Cards({
   accounts,
   onAdd,
   revision,
+  onDone,
 }: {
   data: SalarySnapshot;
   accounts: Account[];
   onAdd: (i: SmartIntent) => void;
   revision: number;
+  onDone: () => Promise<void>;
 }) {
+  const command = useCommand("salary_command", onDone);
   const [selected, setSelected] = useState(""),
     [events, setEvents] = useState<CreditEvent[]>([]),
     [offset, setOffset] = useState(0),
@@ -72,6 +76,7 @@ export function Cards({
         .filter(
           (a) =>
             a.kind === "credit_card" &&
+            !data.archived_card_ids?.includes(a.id) &&
             !data.profiles.some((p) => p.card_id === a.id),
         )
         .map((a) => (
@@ -87,6 +92,7 @@ export function Cards({
             </button>
           </div>
         ))}
+      {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
       {data.profiles.length ? (
         <>
           <div className="card-selector">
@@ -146,6 +152,27 @@ export function Cards({
                 </button>
               </div>
               <section className="panel">
+                <button
+                  className="quiet danger"
+                  disabled={command.busy}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "إغلاق / حذف البطاقة من العرض النشط؟ يجب تصفية الرصيد والأقساط وإلغاء الخطط المرتبطة أولاً. يظل سجلها محفوظاً.",
+                      )
+                    )
+                      void command.run("card_archive", {
+                        card_id: card.card_id,
+                      });
+                  }}
+                >
+                  إغلاق / حذف البطاقة
+                </button>
+                <p className="small muted">
+                  السجل المحاسبي محفوظ. لا يمكن إغلاق بطاقة برصيد أو أقساط غير
+                  مسددة؛ صفِّ الرصيد الدائن أو المدين، ثم غيّر الخطط والرغبات
+                  المرتبطة.
+                </p>
                 <h2>المديونية الحالية</h2>
                 <p>
                   {BigInt(card.balance_minor) > 0n
@@ -241,6 +268,45 @@ export function Cards({
                               }
                             >
                               تصحيح الأقساط / القيمة
+                            </button>
+                          )}
+                          {["cash_advance", "repayment", "refund"].includes(
+                            e.kind,
+                          ) && (
+                            <button
+                              onClick={() =>
+                                onAdd({
+                                  type:
+                                    e.kind === "repayment"
+                                      ? "credit_repay"
+                                      : e.kind === "refund"
+                                        ? "credit_refund"
+                                        : "credit_advance",
+                                  event: e,
+                                })
+                              }
+                            >
+                              تعديل
+                            </button>
+                          )}
+                          {e.kind === "correction" && (
+                            <button
+                              onClick={async () => {
+                                const r = await supabase!
+                                  .from("credit_events")
+                                  .select("*")
+                                  .eq("id", e.reference_id!)
+                                  .single();
+                                if (r.error)
+                                  setError("تعذر تحميل العملية الأصلية");
+                                else
+                                  onAdd({
+                                    type: "credit_correct",
+                                    event: r.data,
+                                  });
+                              }}
+                            >
+                              تعديل العملية الأصلية
                             </button>
                           )}
                           {e.kind !== "correction" && (

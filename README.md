@@ -2,6 +2,8 @@
 
 The existing private Arabic RTL PWA, redesigned around **“How much of next month's salary will remain?”** React/TypeScript/Vite, Supabase Auth/PostgreSQL/RLS, EGP integer minor units and Africa/Cairo dates remain unchanged. The existing owner, database, environment settings, deployment and PWA infrastructure are retained.
 
+**Latest user-testing fixes:** see [migration 007 and the verification checklist](docs/USER-TESTING-FIXES.md). Income management is now a dedicated page, credit cards are optional, and records have safe edit/cancel/delete actions. Do not rerun migration 006.
+
 **Windows laptop trial:** follow [the local setup guide](docs/WINDOWS-LOCAL.md) for the correct branch, exact migration procedure, PowerShell commands and manual test order. Hosting and iPhone installation are deferred until the local trial passes.
 
 ## Run the updated application
@@ -50,7 +52,7 @@ All confirmed writes are online, backend-atomic, owner-authorized and idempotent
 
 ## Backup and compatibility
 
-JSON export is a consistent owner-scoped schema **6** snapshot with exact payload text and SHA-256 checksum. Restore accepts versions **5 and 6**, requires the same Auth UUID, shows a preview, and atomically appends missing IDs. It never resolves a conflict by overwriting/deleting existing financial records. A stale backup that disagrees with a live edited row is rejected. Version 5 legacy plans are mapped to the new planner on restore. Maximum backend payload: 20 MB.
+JSON export is a consistent owner-scoped schema **7** snapshot with exact payload text and SHA-256 checksum. Restore accepts versions **5, 6 and 7**, requires the same Auth UUID, shows a preview, and atomically appends missing IDs. It never resolves a conflict by overwriting/deleting existing financial records. A stale backup that disagrees with a live edited row is rejected. Version 5 legacy plans are mapped to the new planner on restore. Maximum backend payload: 20 MB.
 
 Application exports do not contain Auth credentials or administrative owner provisioning; keep a PostgreSQL backup for full disaster recovery. CSV contains journal history only and neutralizes spreadsheet formulas. Keep all exports private and outside Git.
 

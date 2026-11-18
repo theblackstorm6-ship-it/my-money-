@@ -33,6 +33,8 @@ export function Wishlist({
     [periods, setPeriods] = useState(3),
     [card, setCard] = useState("");
   const command = useCommand("salary_command", async () => {
+    setScenario(null);
+    setResult(null);
     await list.reload();
     await onDone();
   });
@@ -49,6 +51,7 @@ export function Wishlist({
     setResult(null);
     setError("");
   };
+  const active = list.rows.filter((w) => !w.deleted_at);
   async function simulate(e: React.FormEvent) {
     e.preventDefault();
     try {
@@ -84,10 +87,10 @@ export function Wishlist({
       ))}
       {list.loading ? (
         <p role="status">جارٍ التحميل…</p>
-      ) : !list.rows.length ? (
+      ) : !active.length ? (
         <Empty>ما الذي تخطط لشرائه؟ أضفه وجرّب أثره على الأشهر القادمة.</Empty>
       ) : (
-        list.rows.map((w) => (
+        active.map((w) => (
           <article className="wishlist-tile" key={w.id}>
             <div className="wish-visual">{w.emoji}</div>
             <div className="grow">
@@ -101,6 +104,32 @@ export function Wishlist({
               </p>
               {w.approved_series_id ? (
                 <>
+                  <button
+                    className="quiet"
+                    disabled={command.busy}
+                    onClick={async () => {
+                      if (
+                        window.confirm(
+                          "إلغاء اعتماد الخطة غير المدفوعة لتعديل الرغبة؟ لن تتغير قيود مؤكدة.",
+                        )
+                      ) {
+                        const ok = await command.run("wish_unapprove", {
+                          id: w.id,
+                        });
+                        if (ok)
+                          onAdd({
+                            type: "wish_edit",
+                            wish: {
+                              ...w,
+                              approved_series_id: null,
+                              approved_month: null,
+                            },
+                          });
+                      }
+                    }}
+                  >
+                    تعديل الرغبة
+                  </button>
                   <span className="badge">
                     معتمد في {w.approved_month?.slice(0, 7)}
                   </span>
@@ -141,6 +170,16 @@ export function Wishlist({
                   </button>
                 </div>
               )}
+              <button
+                className="quiet danger"
+                disabled={command.busy}
+                onClick={() => {
+                  if (window.confirm("حذف الرغبة وإلغاء بندها إن لم يُدفع؟"))
+                    void command.run("wish_delete", { id: w.id });
+                }}
+              >
+                حذف الرغبة
+              </button>
             </div>
           </article>
         ))
@@ -189,8 +228,12 @@ export function Wishlist({
                 }}
               >
                 <option value="cash">نقدي</option>
-                <option value="visa">Visa · دفعة واحدة</option>
-                <option value="credit">Credit · تقسيط</option>
+                {data.profiles.length > 0 && (
+                  <option value="visa">Visa · دفعة واحدة</option>
+                )}
+                {data.profiles.length > 0 && (
+                  <option value="credit">Credit · تقسيط</option>
+                )}
               </select>
             </label>
             {method !== "cash" && (

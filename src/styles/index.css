@@ -1286,3 +1286,37 @@ details {
     padding: 22px;
   }
 }
+
+/* Management controls remain reachable at narrow mobile widths. */
+.income-source {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.income-source p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.income-breakdown dl {
+  margin: 0;
+}
+.income-breakdown dd {
+  margin-inline-start: 8px;
+  font-weight: 700;
+}
+.paid-line .row-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 420px) {
+  .paid-line {
+    flex-wrap: wrap;
+  }
+  .paid-line .row-actions {
+    width: 100%;
+  }
+  .income-breakdown .due-line {
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

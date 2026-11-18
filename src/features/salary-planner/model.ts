@@ -1,3 +1,4 @@
+import type { Transaction } from "../../types";
 import { money } from "../../lib/financial/money";
 export const displayMoney = (
   value: string | number | bigint | null | undefined,
@@ -9,6 +10,7 @@ export type BudgetItem = {
   title: string;
   kind: "income" | "obligation" | "optional";
   income_type: string;
+  legacy_plan_id?: string | null;
   amount_minor: string;
   paid_minor: string;
   settled_minor: string;
@@ -75,10 +77,63 @@ export type PaidRow = {
   title: string;
   amount_minor: string | number;
   reversed: boolean;
+  income?: boolean;
+  account_id?: string;
   source: "salary" | "legacy" | "credit";
+  card_event_id?: string | null;
+  series_id?: string;
   transaction_id: string | null;
 };
 export type SalarySnapshot = {
+  legacy_contracts?: LegacyContract[];
+  reversed_journal_ids?: string[];
+  linked_journal_ids?: string[];
+  ux_version?: number;
+  cards_hidden?: boolean;
+  archived_card_ids?: string[];
+  credit_account_review?: {
+    id: string;
+    name: string;
+    balance_minor: string;
+    opening_minor: string;
+    configured: boolean;
+    archived: boolean;
+    created_at: string;
+  }[];
+  income_history?: {
+    id?: string;
+    series_id: string;
+    title: string;
+    effective_from: string;
+    effective_to?: string;
+    amount_minor?: number;
+    archived?: boolean;
+    history_type: string;
+    action?: string;
+    scope?: string;
+    month?: string;
+    patch?: { amount_minor?: number; skip?: boolean };
+  }[];
+  income_breakdown?: {
+    base_minor: string;
+    adjustments_minor: string;
+    bonuses_minor: string;
+    additional_minor: string;
+    collections_minor: string;
+    total_minor: string;
+    effective_total_minor: string;
+    components: {
+      series_id?: string;
+      title: string;
+      type: string;
+      expected_minor: string;
+      confirmed_minor: string;
+      effective_minor: string;
+      month: string;
+      source: string;
+      recurring?: boolean;
+    }[];
+  };
   month: string;
   estimated_income_minor: string;
   effective_income_minor: string;
@@ -123,13 +178,26 @@ export type WishlistItem = {
   periods: number;
   approved_series_id: string | null;
   approved_month: string | null;
+  deleted_at?: string | null;
+};
+export type LegacyContract = {
+  id: string;
+  title: string;
+  kind: string;
+  amount_minor: number;
+  periods: number;
+  start_date: string;
+  payout_period?: number;
 };
 export type SmartIntent = {
+  contract?: LegacyContract;
+  transaction?: Transaction;
   type: string;
   item?: BudgetItem;
   profile?: CreditProfile;
   event?: CreditEvent;
   wish?: WishlistItem;
+  payment?: PaidRow;
   schedule?: { id: string; title: string; remaining_minor: string };
   accountId?: string;
 };

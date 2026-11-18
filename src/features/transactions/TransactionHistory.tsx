@@ -17,9 +17,17 @@ const names: Record<string, string> = {
 export function TransactionHistory({
   accounts,
   transactions,
+  onEdit,
+  onCancel,
+  reversedIds = [],
+  linkedIds = [],
 }: {
   accounts: Account[];
   transactions: Transaction[];
+  reversedIds?: string[];
+  linkedIds?: string[];
+  onEdit?: (t: Transaction) => void;
+  onCancel?: (t: Transaction) => void;
 }) {
   return (
     <section className="panel">
@@ -34,7 +42,10 @@ export function TransactionHistory({
               {t.kind === "income" ? "↙" : t.kind === "expense" ? "↗" : "⇄"}
             </div>
             <div className="grow">
-              <strong>{t.description || names[t.kind]}</strong>
+              <strong>
+                {t.description || names[t.kind]}
+                {reversedIds.includes(t.id) ? " · معكوس" : ""}
+              </strong>
               <p className="muted small">
                 {names[t.kind]}
                 {t.source_id
@@ -52,6 +63,22 @@ export function TransactionHistory({
                   timeZone: "Africa/Cairo",
                 }).format(new Date(t.created_at))}
               </p>
+              {onEdit &&
+                !reversedIds.includes(t.id) &&
+                !linkedIds.includes(t.id) &&
+                ["income", "expense", "transfer"].includes(t.kind) && (
+                  <div className="row-actions">
+                    <button onClick={() => onEdit(t)}>
+                      تعديل القيد المستقل
+                    </button>
+                    <button
+                      className="quiet danger"
+                      onClick={() => onCancel?.(t)}
+                    >
+                      إلغاء القيد المستقل
+                    </button>
+                  </div>
+                )}
             </div>
             <b className={t.kind === "income" ? "positive" : ""}>
               {money(Number(t.amount_minor))}

@@ -84,6 +84,16 @@ SQL
  echo 'PASS: guarded migration refuses a second application'
  sql < supabase/tests/salary.sql
  sql < supabase/tests/salary-legacy.sql
+ node --input-type=module <<'JS'
+import {readFileSync} from 'node:fs';
+if(!readFileSync('supabase/checks/007-complete-transaction.sql','utf8').includes(readFileSync('supabase/migrations/202611180007_record_management_income.sql','utf8')))throw Error('007 package/source drift');
+JS
+ sql < supabase/checks/007-complete-transaction.sql
+ sql < supabase/tests/record-management.sql
+ # Re-run legacy restore/API compatibility against the upgraded schema too.
+ sql < supabase/tests/salary-legacy.sql
+ sql < supabase/checks/diagnose-income.sql
+ sql < supabase/checks/record-management-readiness.sql
  checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/salary-readiness.sql)
  printf "%s\n" "$checks"
  if [[ "$checks" == *"|f"* ]];then exit 1;fi

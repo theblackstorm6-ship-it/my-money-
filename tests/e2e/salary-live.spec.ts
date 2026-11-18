@@ -120,6 +120,10 @@ test("salary-first product with real persisted monthly payments, credit, scenari
     .click();
   await expect(dialog()).not.toBeVisible();
   await expect(rent).toContainText("١٬٥٠٠٫٠٠");
+  await page.getByRole("button", { name: "الرئيسية", exact: true }).click();
+  await page
+    .getByRole("button", { name: "الدخل والراتب", exact: true })
+    .click();
   const salary = page
     .locator(".budget-tile")
     .filter({ has: page.getByRole("heading", { name: "الراتب الأساسي" }) });
@@ -131,6 +135,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
     .getByRole("button", { name: "تأكيد الدفع / الاستلام", exact: true })
     .click();
   await expect(dialog()).not.toBeVisible();
+  await page.getByRole("button", { name: "الميزانية", exact: true }).click();
   await page.getByRole("button", { name: "تم الدفع", exact: true }).click();
   await page
     .locator(".paid-line")
@@ -207,7 +212,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await download.saveAs(path);
   const backup = JSON.parse(await readFile(path, "utf8"));
   const restored = await verifyBackup(backup);
-  expect(restored.schema_version).toBe(6);
+  expect(restored.schema_version).toBe(7);
   expect(restored.tables.credit_profiles).toHaveLength(1);
   expect(restored.tables.salary_rules.length).toBeGreaterThan(1);
   await page.getByText("استعادة نسخة مع مراجعة", { exact: true }).click();
@@ -246,6 +251,197 @@ test("salary-first product with real persisted monthly payments, credit, scenari
     page.getByRole("button", { name: "فحص العملية السابقة", exact: true }),
   ).toHaveCount(0);
   await expect(page.locator(".hero-safe strong")).toContainText("٤٬٨٥٠٫٠٠");
+  await page
+    .getByRole("button", { name: "الدخل والراتب", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "الدخل والراتب", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".income-breakdown")).toContainText("١٠٬٠٠٠٫٠٠");
+  await page.getByRole("button", { name: "الشهر التالي", exact: true }).click();
+  const salaryTile = page.locator(".budget-tile").filter({
+    has: page.getByRole("heading", { name: "الراتب الأساسي", exact: true }),
+  });
+  await salaryTile.getByRole("button", { name: "تعديل", exact: true }).click();
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("28000");
+  await dialog().getByLabel("تطبيق التعديل").selectOption("forward");
+  await save();
+  await add("income");
+  await dialog().getByLabel("نوع الدخل").selectOption("additional");
+  await dialog().getByLabel("العنوان", { exact: true }).fill("دخل إضافي 4000");
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("4000");
+  await dialog().getByLabel("يتكرر كل شهر").check();
+  await save();
+  await expect(page.locator(".income-breakdown")).toContainText("٣٢٬٠٠٠٫٠٠");
+  const extra = page.locator(".budget-tile").filter({
+    has: page.getByRole("heading", { name: "دخل إضافي 4000", exact: true }),
+  });
+  await extra
+    .getByRole("button", { name: "حذف لهذا الشهر", exact: true })
+    .click();
+  await expect(extra).toHaveCount(0);
+  await expect(page.locator(".income-breakdown")).toContainText("٢٨٬٠٠٠٫٠٠");
+  await page.getByRole("button", { name: "الشهر التالي", exact: true }).click();
+  await expect(extra).toBeVisible();
+  await extra
+    .getByRole("button", { name: "إلغاء من هذا الشهر", exact: true })
+    .click();
+  await expect(extra).toHaveCount(0);
+  await salaryTile
+    .getByRole("button", { name: "تأكيد الاستلام", exact: true })
+    .click();
+  await dialog().getByLabel("المبلغ المستلم فعلياً").fill("28000");
+  await dialog()
+    .getByRole("button", { name: "تأكيد الدفع / الاستلام", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  const receipt = page
+    .locator(".paid-line")
+    .filter({ hasText: "الراتب الأساسي" });
+  await receipt
+    .getByRole("button", { name: "تعديل التأكيد", exact: true })
+    .click();
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("27500");
+  await save();
+  await expect(page.locator(".income-breakdown")).toContainText("٢٧٬٥٠٠٫٠٠");
+  await expect(page.locator(".income-breakdown")).toContainText("٢٨٬٠٠٠٫٠٠");
+  await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
+  await page.getByLabel("إخفاء البطاقات من التنقل الرئيسي").check();
+  await expect(
+    page.getByLabel("إخفاء البطاقات من التنقل الرئيسي"),
+  ).toBeEnabled();
+  await expect(
+    page
+      .getByRole("navigation")
+      .getByRole("button", { name: "البطاقات", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("navigation")
+      .getByRole("button", { name: "الدخل", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "إضافة ذكية", exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
+  await expect(
+    page.getByLabel("إخفاء البطاقات من التنقل الرئيسي"),
+  ).toBeChecked();
+  await page.getByLabel("إخفاء البطاقات من التنقل الرئيسي").uncheck();
+  await expect(
+    page.getByLabel("إخفاء البطاقات من التنقل الرئيسي"),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  await page
+    .getByRole("button", { name: "إغلاق / حذف البطاقة", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toContainText("صفِّ رصيد البطاقة");
+  await add("credit_configure");
+  await dialog()
+    .getByLabel("اسم البطاقة", { exact: true })
+    .fill("بطاقة صفرية للحذف");
+  await dialog().getByLabel("الحد الائتماني").fill("1000");
+  await dialog().getByLabel("المتاح حالياً").fill("1000");
+  await save();
+  await page
+    .locator(".bank-card")
+    .filter({ hasText: "بطاقة صفرية للحذف" })
+    .click();
+  await page
+    .getByRole("button", { name: "إغلاق / حذف البطاقة", exact: true })
+    .click();
+  await expect(
+    page.locator(".bank-card").filter({ hasText: "بطاقة صفرية للحذف" }),
+  ).toHaveCount(0);
+  await add("wish_create");
+  await dialog().getByLabel("العنوان", { exact: true }).fill("رغبة للحذف");
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("10");
+  await save();
+  await page.getByRole("button", { name: "الرغبات", exact: true }).click();
+  const unwanted = page
+    .locator(".wishlist-tile")
+    .filter({ hasText: "رغبة للحذف" });
+  await unwanted
+    .getByRole("button", { name: "حذف الرغبة", exact: true })
+    .click();
+  await expect(unwanted).toHaveCount(0);
+  await page
+    .locator(".wishlist-tile")
+    .filter({ hasText: "رغبة اختبار" })
+    .getByRole("button", { name: "تعديل الرغبة", exact: true })
+    .click();
+  await dialog().getByLabel("العنوان", { exact: true }).fill("رغبة معدلة");
+  await save();
+  await expect(
+    page.locator(".wishlist-tile").filter({ hasText: "رغبة معدلة" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "الرئيسية", exact: true }).click();
+  await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
+  await page
+    .getByText("الحسابات والسجل المحاسبي السابق", { exact: true })
+    .click();
+  await page
+    .getByText("إضافة دين / مستحق / تقسيط / جمعية", { exact: true })
+    .click();
+  const legacyForm = page.getByRole("form", {
+    name: "إضافة التزام",
+    exact: true,
+  });
+  await legacyForm
+    .getByLabel("العنوان", { exact: true })
+    .fill("قسط قديم للتصحيح");
+  await legacyForm
+    .getByRole("combobox", { name: "نوع الالتزام", exact: true })
+    .selectOption("installment");
+  await legacyForm
+    .getByLabel("إجمالي الأصل / إجمالي مساهمات الجمعية")
+    .fill("60");
+  await legacyForm.getByLabel("عدد الدفعات الشهرية").fill("2");
+  await legacyForm.getByLabel("رصيد سابق موجود").click();
+  await legacyForm
+    .getByRole("button", { name: "حفظ الالتزام وجدوله", exact: true })
+    .click();
+  const oldContract = page
+    .locator(".due-line")
+    .filter({ has: page.getByText("قسط قديم للتصحيح", { exact: true }) });
+  await oldContract
+    .getByRole("button", { name: "تعديل العقد", exact: true })
+    .click();
+  await dialog().getByLabel("العنوان", { exact: true }).fill("قسط مصحح");
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("80");
+  await save();
+  const correctedContract = page
+    .locator(".due-line")
+    .filter({ has: page.getByText("قسط مصحح", { exact: true }) });
+  await correctedContract
+    .getByRole("button", { name: "إلغاء العقد", exact: true })
+    .click();
+  await expect(correctedContract).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "قيد نقدي / تحويل بين الحسابات", exact: true })
+    .click();
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("5");
+  await dialog().getByLabel("وصف اختياري").fill("مصروف مستقل للتصحيح");
+  await dialog().getByRole("button", { name: "حفظ", exact: true }).click();
+  await expect(dialog()).not.toBeVisible();
+  const independent = page
+    .locator(".transaction")
+    .filter({ hasText: "مصروف مستقل للتصحيح" });
+  await independent
+    .getByRole("button", { name: "تعديل القيد المستقل", exact: true })
+    .click();
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("6");
+  await dialog().getByLabel("وصف القيد").fill("مصروف مستقل مصحح");
+  await save();
+  const independentCorrected = page.locator(".transaction").filter({
+    has: page.locator("strong").filter({ hasText: /^مصروف مستقل مصحح/ }),
+  });
+  await independentCorrected
+    .getByRole("button", { name: "إلغاء القيد المستقل", exact: true })
+    .click();
+  await expect(independentCorrected).toContainText("معكوس");
+  await page.getByRole("button", { name: "الرئيسية", exact: true }).click();
   expect(errors).toEqual([]);
   expect(
     await page.evaluate(

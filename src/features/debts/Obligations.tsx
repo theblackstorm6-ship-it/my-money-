@@ -12,6 +12,7 @@ export type Obligation = {
   balance_minor: string;
   amount_minor: number;
   periods: number;
+  cancelled_at?: string | null;
 };
 export type Schedule = {
   id: string;
@@ -119,69 +120,74 @@ export function Obligations({
         ))}
       {o.loading ? (
         <p role="status">جارٍ تحميل الالتزامات…</p>
-      ) : !o.rows.length ? (
+      ) : !o.rows.filter((x) => !x.cancelled_at).length ? (
         <Empty>لا توجد التزامات مسجلة.</Empty>
       ) : (
-        o.rows.map((item) => (
-          <article key={item.id} className="plan-row">
-            <button
-              onClick={() => setSelected(selected === item.id ? "" : item.id)}
-            >
-              {item.title} · {kindNames[item.kind]}
-            </button>
-            <p>
-              {item.kind === "association"
-                ? "صافي مركز الجمعية"
-                : "الأصل المتبقي"}
-              :{" "}
-              {money(
-                BigInt(
-                  item.kind === "association"
-                    ? item.balance_minor
-                    : item.outstanding_minor,
-                ),
-              )}
-            </p>
-            {selected === item.id &&
-              s.rows
-                .filter((x) => x.obligation_id === item.id)
-                .sort((a, b) => a.due_date.localeCompare(b.due_date))
-                .map((schedule) => (
-                  <div className="panel" key={schedule.id}>
-                    <p>
-                      {schedule.direction === "pay" ? "دفع" : "قبض"} ·{" "}
-                      {schedule.due_date} · متبقٍ{" "}
-                      {money(BigInt(schedule.remaining_minor))}
-                      {schedule.due_date < cairoDate() &&
-                      BigInt(schedule.remaining_minor) > 0n
-                        ? " · متأخر"
-                        : ""}
-                    </p>
-                    {BigInt(schedule.remaining_minor) > 0n && (
-                      <form onSubmit={(e) => void submit(e, "settle")}>
-                        <input
-                          type="hidden"
-                          name="schedule_id"
-                          value={schedule.id}
-                        />
-                        <label>
-                          المبلغ
-                          <input name="amount" inputMode="decimal" required />
-                        </label>
-                        {accountSelect("account_id", "حساب الدفع / القبض")}
-                        <button disabled={command.busy || !navigator.onLine}>
-                          تسجيل سداد / تحصيل
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                ))}
-          </article>
-        ))
+        o.rows
+          .filter((x) => !x.cancelled_at)
+          .map((item) => (
+            <article key={item.id} className="plan-row">
+              <button
+                onClick={() => setSelected(selected === item.id ? "" : item.id)}
+              >
+                {item.title} · {kindNames[item.kind]}
+              </button>
+              <p>
+                {item.kind === "association"
+                  ? "صافي مركز الجمعية"
+                  : "الأصل المتبقي"}
+                :{" "}
+                {money(
+                  BigInt(
+                    item.kind === "association"
+                      ? item.balance_minor
+                      : item.outstanding_minor,
+                  ),
+                )}
+              </p>
+              {selected === item.id &&
+                s.rows
+                  .filter((x) => x.obligation_id === item.id)
+                  .sort((a, b) => a.due_date.localeCompare(b.due_date))
+                  .map((schedule) => (
+                    <div className="panel" key={schedule.id}>
+                      <p>
+                        {schedule.direction === "pay" ? "دفع" : "قبض"} ·{" "}
+                        {schedule.due_date} · متبقٍ{" "}
+                        {money(BigInt(schedule.remaining_minor))}
+                        {schedule.due_date < cairoDate() &&
+                        BigInt(schedule.remaining_minor) > 0n
+                          ? " · متأخر"
+                          : ""}
+                      </p>
+                      {BigInt(schedule.remaining_minor) > 0n && (
+                        <form onSubmit={(e) => void submit(e, "settle")}>
+                          <input
+                            type="hidden"
+                            name="schedule_id"
+                            value={schedule.id}
+                          />
+                          <label>
+                            المبلغ
+                            <input name="amount" inputMode="decimal" required />
+                          </label>
+                          {accountSelect("account_id", "حساب الدفع / القبض")}
+                          <button disabled={command.busy || !navigator.onLine}>
+                            تسجيل سداد / تحصيل
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  ))}
+            </article>
+          ))
       )}
       <details>
         <summary>إضافة دين / مستحق / تقسيط / جمعية</summary>
-        <form onSubmit={(e) => void submit(e, "create")}>
+        <form
+          aria-label="إضافة التزام"
+          onSubmit={(e) => void submit(e, "create")}
+        >
           <label>
             العنوان
             <input name="title" maxLength={80} required />

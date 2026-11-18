@@ -1,4 +1,5 @@
 const paths: Record<string, string> = {
+  income: "M12 3v18M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6",
   home: "M3 10 12 3l9 7M5 9v11h5v-6h4v6h5V9",
   budget: "M5 4h14v17H5zM8 2v4m8-4v4M8 10h8M8 14h3m3 0h2M8 18h3",
   card: "M3 6h18v13H3zM3 10h18M6 15h4",

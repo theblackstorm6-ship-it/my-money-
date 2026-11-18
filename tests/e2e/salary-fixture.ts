@@ -1,5 +1,8 @@
 import type { Page } from "@playwright/test";
-export async function salaryFixture(page: Page, { failLogin = false } = {}) {
+export async function salaryFixture(
+  page: Page,
+  { failLogin = false, withCard = false } = {},
+) {
   const writes: { action: string; data: unknown }[] = [];
   await page.route("https://fixture.supabase.co/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -37,6 +40,20 @@ export async function salaryFixture(page: Page, { failLogin = false } = {}) {
     if (path.endsWith("/salary_snapshot")) {
       const p = route.request().postDataJSON();
       return reply({
+        ux_version: 7,
+        cards_hidden: false,
+        archived_card_ids: [],
+        income_breakdown: {
+          base_minor: "1000000",
+          adjustments_minor: "0",
+          bonuses_minor: "0",
+          additional_minor: "0",
+          collections_minor: "0",
+          total_minor: "1000000",
+          effective_total_minor: "1000000",
+          components: [],
+        },
+        income_history: [],
         month: p.p_month,
         estimated_income_minor: "1000000",
         effective_income_minor: "1000000",
@@ -51,7 +68,27 @@ export async function salaryFixture(page: Page, { failLogin = false } = {}) {
         overdue_minor: "0",
         items: [],
         credit_dues: [],
-        profiles: [],
+        profiles: withCard
+          ? [
+              {
+                card_id: "test-card",
+                name: "بطاقة اختبار",
+                limit_minor: 100000,
+                available_minor: "100000",
+                balance_minor: "0",
+                statement_day: 20,
+                due_day: 10,
+                due_offset: 1,
+                opening_minor: 0,
+                opening_due: p.p_month,
+                unallocated_remaining_minor: "0",
+                unallocated_gross_minor: "0",
+                advance_fee_minor: 0,
+                advance_fee_bps: 0,
+                advance_interest_minor: 0,
+              },
+            ]
+          : [],
         payments: [],
         overdue: [],
         notifications: [],

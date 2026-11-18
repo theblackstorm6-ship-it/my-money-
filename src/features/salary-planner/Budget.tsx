@@ -1,3 +1,4 @@
+import { RecordActions, PaymentList } from "./RecordActions";
 import { useState } from "react";
 import type { SalarySnapshot, SmartIntent, PaidRow } from "./model";
 import { displayMoney as M, methodName } from "./model";
@@ -7,15 +8,19 @@ export function Budget({
   onAdd,
   onReverse,
   onMonth,
+  onDone,
+  month,
 }: {
   data: SalarySnapshot;
   onAdd: (i: SmartIntent) => void;
   onReverse: (p: PaidRow) => void;
   onMonth: (m: string) => void;
+  onDone: () => Promise<void>;
+  month: string;
 }) {
   const [view, setView] = useState("required");
   const pending = data.items.filter(
-    (i) => BigInt(i.remaining_minor) > 0n && !i.closed,
+    (i) => i.kind !== "income" && BigInt(i.remaining_minor) > 0n && !i.closed,
   );
   return (
     <>
@@ -80,12 +85,12 @@ export function Budget({
                         ? "تأكيد الاستلام"
                         : "تسجيل الدفع"}
                     </button>
-                    <button
-                      className="quiet"
-                      onClick={() => onAdd({ type: "item_edit", item })}
-                    >
-                      تعديل
-                    </button>
+                    <RecordActions
+                      item={item}
+                      month={month}
+                      onAdd={onAdd}
+                      onDone={onDone}
+                    />
                   </div>
                 </div>
               </article>
@@ -146,36 +151,11 @@ export function Budget({
       ) : (
         <section className="panel">
           <h2>سجل مدفوعات الشهر</h2>
-          {data.payments.filter((p) => !p.reversed).length ? (
-            data.payments
-              .filter((p) => !p.reversed)
-              .map((p) => (
-                <div className="paid-line" key={p.source + p.id}>
-                  <span className="paid-check">✓</span>
-                  <div className="grow">
-                    <strong>{p.title}</strong>
-                    <p>{M(p.amount_minor)}</p>
-                  </div>
-                  <button className="quiet" onClick={() => onReverse(p)}>
-                    عكس الدفع
-                  </button>
-                </div>
-              ))
-          ) : (
-            <Empty>لم تُؤكد مدفوعات أو دخول لهذا الشهر بعد.</Empty>
-          )}
-          {data.payments.some((p) => p.reversed) && (
-            <details>
-              <summary>مدفوعات معكوسة محفوظة في السجل</summary>
-              {data.payments
-                .filter((p) => p.reversed)
-                .map((p) => (
-                  <p key={p.id}>
-                    {p.title} · {M(p.amount_minor)} · معكوس
-                  </p>
-                ))}
-            </details>
-          )}
+          <PaymentList
+            payments={data.payments.filter((p) => !p.income)}
+            onAdd={onAdd}
+            onReverse={onReverse}
+          />
         </section>
       )}
       <p className="footnote">
