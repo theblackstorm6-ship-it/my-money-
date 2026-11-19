@@ -55,6 +55,7 @@ test("standalone gestures, optional pinch zoom, readable forms and narrow layout
         [390, 844],
         [430, 932],
         [844, 390],
+        [1280, 800],
       ]) {
         await page.setViewportSize({ width, height });
         expect(
@@ -63,6 +64,8 @@ test("standalone gestures, optional pinch zoom, readable forms and narrow layout
           ),
           `${language}/${size}/${width}`,
         ).toBe(true);
+        const app = await page.locator(".salary-app").boundingBox();
+        expect(app!.width).toBeLessThanOrEqual(1040);
         const nav = await page.locator(".salary-nav").boundingBox();
         expect(nav!.x).toBeGreaterThanOrEqual(-1);
         expect(nav!.x + nav!.width).toBeLessThanOrEqual(width + 1);

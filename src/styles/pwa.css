@@ -21,12 +21,12 @@ body {
   min-height: 100svh;
 }
 #root,
-.app,
 .app main {
   min-width: 0;
   max-width: 100%;
 }
 .app {
+  min-width: 0;
   padding-top: max(8px, env(safe-area-inset-top, 0px));
   padding-left: max(18px, env(safe-area-inset-left, 0px));
   padding-right: max(18px, env(safe-area-inset-right, 0px));
