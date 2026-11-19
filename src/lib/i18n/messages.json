@@ -2622,5 +2622,13 @@
   "notesMigration": {
     "ar": "حفظ الملاحظات يتطلب تطبيق ترحيل قاعدة البيانات 010. يمكنك استخدام باقي التطبيق كالمعتاد.",
     "en": "Saving notes requires database migration 010. Other app features remain available."
+  },
+  "allowPinchZoom": {
+    "ar": "السماح بالتكبير بإصبعين",
+    "en": "Allow pinch zoom"
+  },
+  "allowPinchZoomHint": {
+    "ar": "داخل التطبيق المثبّت فقط. تكبير إمكانية الوصول في iOS وأحجام الخط تظل متاحة.",
+    "en": "For the installed app only. iOS accessibility Zoom and text-size settings remain available."
   }
 }

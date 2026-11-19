@@ -36,6 +36,7 @@ export default defineConfig({
         "modules.spec.ts",
         "typography.spec.ts",
         "notes.spec.ts",
+        "pwa-experience.spec.ts",
       ],
       use: { baseURL: "http://127.0.0.1:5174" },
     },

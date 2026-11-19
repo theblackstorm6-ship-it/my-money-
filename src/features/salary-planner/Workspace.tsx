@@ -1,3 +1,4 @@
+import { usePwaExperience, setAllowPinch } from "../../lib/pwaExperience";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { NotesContext } from "../../components/ui/ItemNotes";
 import { useTextSize, setTextSize, TEXT_SIZES } from "../../lib/textSize";
@@ -51,6 +52,7 @@ export function Workspace({
   onTheme: (s: string) => void;
   online: boolean;
 }) {
+  const { standalone, allowPinch } = usePwaExperience();
   const language = useLanguage();
   const textSize = useTextSize();
   const [defaultChannel, setDefaultChannel] = useState(defaultPaymentChannel);
@@ -261,6 +263,20 @@ export function Workspace({
                     <option value="dark">{tr("m474")}</option>
                   </select>
                 </label>
+                {standalone && (
+                  <label className="check-label">
+                    <input
+                      type="checkbox"
+                      checked={allowPinch}
+                      onChange={(e) => setAllowPinch(e.target.checked)}
+                      aria-label={tr("allowPinchZoom")}
+                    />
+                    <span>
+                      {tr("allowPinchZoom")}
+                      <small>{tr("allowPinchZoomHint")}</small>
+                    </span>
+                  </label>
+                )}
                 <label>
                   {tr("textSize")}
                   <select
