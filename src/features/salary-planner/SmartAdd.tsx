@@ -1,3 +1,9 @@
+import { FinancialIconPicker } from "../../components/ui/FinancialIconPicker";
+import { iconId } from "../../lib/financial/icons";
+import { obligationTemplates, templateIcon } from "./templates";
+import { likelyDuplicates } from "../../lib/financial/duplicates";
+import { supabase } from "../../lib/supabase/client";
+import { getLanguage } from "../../lib/i18n";
 import {
   CalendarField,
   monthlyDate,
@@ -46,6 +52,12 @@ export function SmartAdd({
   onClose: () => void;
 }) {
   const notesContext = useNotes();
+  const [duplicateSignature, setDuplicateSignature] = useState("");
+  const [duplicateApproved, setDuplicateApproved] = useState(false);
+  const [template, setTemplate] = useState("");
+  const [validating, setValidating] = useState(false);
+  const validationFlight = useRef(false);
+  const lastAttempt = useRef("");
   const operations = [
     ...(intent.event?.kind === "cash_advance"
       ? [["credit_advance", tr("legacyRecords") + " · " + tr("m329")]]
@@ -85,7 +97,15 @@ export function SmartAdd({
       intent.item?.method ?? intent.wish?.method ?? "cash",
     ),
     [emoji, setEmoji] = useState(
-      intent.item?.emoji ?? intent.wish?.emoji ?? "budget",
+      intent.item?.emoji ??
+        intent.wish?.emoji ??
+        iconId(
+          intent.type === "salary" || intent.type === "income"
+            ? "circle-dollar-sign"
+            : intent.type === "wish_create"
+              ? "shopping-bag"
+              : "receipt",
+        ),
     ),
     [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -125,7 +145,7 @@ export function SmartAdd({
       }
     });
   const [creditBusy, setCreditBusy] = useState(false);
-  const busy = command.busy || legacy.busy || creditBusy;
+  const busy = command.busy || legacy.busy || creditBusy || validating;
   const isRule = [
       "salary",
       "income",
@@ -227,6 +247,9 @@ export function SmartAdd({
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    if (validationFlight.current) return;
+    validationFlight.current = true;
+    setValidating(true);
     setError("");
     try {
       if (
@@ -352,7 +375,7 @@ export function SmartAdd({
           : parseMoney(String(f.get("available")));
         const close = String(f.get("statement_date")),
           due = String(f.get("payment_due_date"));
-        if (due < close) throw new Error("Invalid billing dates");
+        if (due < close) throw new Error(tr("ccDueError"));
         form.statement_day = Number(
           f.get("statement_date_nominal_day") || close.slice(8, 10),
         );
@@ -377,11 +400,8 @@ export function SmartAdd({
       }
       if (type === "legacy_settle") {
         await command.run("legacy_pay", {
-          notes: form.notes,
-          payment_channel: channel,
+          ...form,
           schedule_id: intent.schedule!.id,
-          account_id: f.get("account_id"),
-          amount_minor: form.amount_minor,
         });
         return;
       }
@@ -391,9 +411,89 @@ export function SmartAdd({
           (type === "credit_refund" && evt.kind === "refund"))
       )
         action = "credit_event_replace";
+      let duplicates = false;
+      if (isRule && !item?.cancelled) {
+        const latest = await supabase!.rpc("salary_snapshot", {
+          p_month: String(form.month),
+        });
+        if (latest.error) {
+          setError(tr("duplicateCheckUnavailable"));
+        } // Advisory only; the command still owns validation.
+        const rows = (
+          (latest.data as SalarySnapshot | null)?.items ?? data.items
+        ).filter((i) => i.kind === kind);
+        duplicates =
+          likelyDuplicates(
+            {
+              id: item?.series_id ?? "",
+              title: String(form.title),
+              amount_minor: String(form.amount_minor),
+              month: String(form.month),
+              recurring: !!form.recurring,
+            },
+            rows.map((i) => ({
+              id: i.series_id,
+              title: i.title,
+              amount_minor:
+                i.planned_minor ?? i.original_amount_minor ?? i.amount_minor,
+              month: i.month,
+              recurring: i.recurring,
+              cancelled: i.cancelled,
+            })),
+          ).length > 0;
+      } else if (isWish) {
+        const latest = await supabase!
+          .from("salary_wishlist")
+          .select(
+            "id,title,amount_minor,deleted_at,cancelled_at,approved_month",
+          );
+        if (latest.error) setError(tr("duplicateCheckUnavailable"));
+        duplicates =
+          likelyDuplicates(
+            {
+              id: wish?.id ?? "",
+              title: String(form.title),
+              amount_minor: String(form.amount_minor),
+              month: String(form.month),
+            },
+            (latest.data ?? []).map((w) => ({
+              id: w.id,
+              title: w.title,
+              amount_minor: w.amount_minor,
+              month: w.approved_month ?? String(form.month),
+              cancelled: !!(w.deleted_at || w.cancelled_at),
+            })),
+          ).length > 0;
+      } else if (type === "credit_configure" && !profile && !intent.accountId) {
+        duplicates = data.profiles.some(
+          (p) =>
+            p.name.trim().toLocaleLowerCase() ===
+              String(form.name).trim().toLocaleLowerCase() &&
+            String(p.limit_minor) === String(form.limit_minor),
+        );
+      }
+      const signature = JSON.stringify(form);
+      if (
+        duplicates &&
+        lastAttempt.current !== signature &&
+        !(duplicateSignature === signature && duplicateApproved)
+      ) {
+        setDuplicateSignature(signature);
+        setDuplicateApproved(false);
+        return;
+      }
+      lastAttempt.current = signature;
       await command.run(action, form);
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr("m340"));
+      setError(
+        e instanceof Error &&
+          [tr("m597"), tr("m598"), tr("ccDueError")].includes(e.message)
+          ? e.message
+          : tr("m340"),
+      );
+    } finally {
+      validationFlight.current = false;
+      setValidating(false);
     }
   }
   const heading =
@@ -557,6 +657,7 @@ export function SmartAdd({
           intent={intent}
           type={type}
           data={data}
+          template={template === "installment"}
           accounts={accounts}
           onBusyChange={setCreditBusy}
           onDone={onDone}
@@ -578,6 +679,73 @@ export function SmartAdd({
       ) : (
         <form key={type} onSubmit={submit}>
           <fieldset disabled={busy} className="smart-fields">
+            {["obligation", "contribution", "optional"].includes(type) && (
+              <section className="template-panel">
+                <label>
+                  {tr("obligationTemplates")}
+                  <select
+                    aria-label={tr("obligationTemplates")}
+                    value={template}
+                    onChange={(e) => {
+                      const selected = obligationTemplates.find(
+                        (t) => t.id === e.target.value,
+                      );
+                      setTemplate(e.target.value);
+                      if (!selected) return;
+                      const form = e.currentTarget.form!;
+                      if (
+                        selected.id === "repayment" ||
+                        selected.id === "installment"
+                      ) {
+                        setType(
+                          data.profiles.length
+                            ? selected.id === "repayment"
+                              ? "credit_repay"
+                              : "credit_installment"
+                            : "credit_configure",
+                        );
+                        setChannel("debit");
+                        return;
+                      }
+                      (
+                        form.elements.namedItem("title") as HTMLInputElement
+                      ).value = selected[getLanguage()];
+                      const recurring = form.elements.namedItem(
+                        "recurring",
+                      ) as HTMLInputElement | null;
+                      if (recurring) recurring.checked = selected.recurring;
+                      setMethod("cash");
+                      setChannel(selected.channel);
+                      setEmoji(templateIcon(selected.id));
+                      setDuplicateSignature("");
+                      setDuplicateApproved(false);
+                    }}
+                  >
+                    <option value="">{tr("templateChoose")}</option>
+                    {obligationTemplates.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t[getLanguage()]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="small muted">{tr("templateHelp")}</p>
+                <p className="small muted">{tr("templateCardHelp")}</p>
+              </section>
+            )}
+            {duplicateSignature && (
+              <div className="notice" role="status">
+                <p>{tr("duplicateWarning")}</p>
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    checked={duplicateApproved}
+                    onChange={(e) => setDuplicateApproved(e.target.checked)}
+                  />
+                  {tr("duplicateConfirm")}
+                </label>
+              </div>
+            )}
             {["pay", "payment_edit", "legacy_settle"].includes(type) && (
               <CalendarField
                 label={tr("paymentDate")}
@@ -819,50 +987,7 @@ export function SmartAdd({
               </label>
             )}
             {(isRule || isWish) && (
-              <>
-                <fieldset className="icon-picker">
-                  <legend>{tr("icon")}</legend>
-                  {(
-                    [
-                      "income",
-                      "home",
-                      "budget",
-                      "bank",
-                      "cash",
-                      "card",
-                      "wishlist",
-                      "transfer",
-                    ] as const
-                  ).map((v) => (
-                    <button
-                      type="button"
-                      key={v}
-                      aria-label={
-                        tr("m377") +
-                        tr(
-                          v === "income"
-                            ? "m027"
-                            : v === "home"
-                              ? "m021"
-                              : v === "budget"
-                                ? "m022"
-                                : v === "card"
-                                  ? "m023"
-                                  : v === "wishlist"
-                                    ? "m024"
-                                    : v === "transfer"
-                                      ? "m557"
-                                      : v,
-                        )
-                      }
-                      aria-pressed={emoji === v}
-                      onClick={() => setEmoji(v)}
-                    >
-                      <Icon name={v} />
-                    </button>
-                  ))}
-                </fieldset>
-              </>
+              <FinancialIconPicker value={emoji} onChange={setEmoji} />
             )}
             {isRule && (
               <>

@@ -1,5 +1,6 @@
+import { likelyDuplicates } from "../../lib/financial/duplicates";
 import { CalendarField } from "../../components/ui/CalendarField";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { t as tr, formatDate } from "../../lib/i18n";
 import { supabase } from "../../lib/supabase/client";
 import { useCommand } from "../../hooks/useRows";
@@ -63,6 +64,7 @@ export function CreditWorkflowForm({
   onDone,
   onClose,
   onBusyChange,
+  template = false,
 }: {
   intent: SmartIntent;
   type: string;
@@ -71,7 +73,13 @@ export function CreditWorkflowForm({
   onDone: () => Promise<void>;
   onClose: () => void;
   onBusyChange?: (busy: boolean) => void;
+  template?: boolean;
 }) {
+  const [checking, setChecking] = useState(false),
+    [duplicateSignature, setDuplicateSignature] = useState(""),
+    [duplicateApproved, setDuplicateApproved] = useState(false);
+  const flight = useRef(false),
+    lastAttempt = useRef("");
   const [event, setEvent] = useState<ReliableCreditEvent | null>(null),
     [loading, setLoading] = useState(!!intent.event),
     [loadError, setLoadError] = useState(""),
@@ -110,9 +118,10 @@ export function CreditWorkflowForm({
       onClose();
     }
   });
+  const busy = command.busy || checking;
   useEffect(() => {
-    onBusyChange?.(command.busy);
-  }, [command.busy, onBusyChange]);
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
   useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
   useEffect(() => {
     let live = true;
@@ -178,8 +187,11 @@ export function CreditWorkflowForm({
   return (
     <form
       key={event?.fingerprint ?? type}
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        if (flight.current) return;
+        flight.current = true;
+        setChecking(true);
         setValidationError("");
         try {
           const f = new FormData(e.currentTarget);
@@ -218,13 +230,92 @@ export function CreditWorkflowForm({
             if (f.get("minimum"))
               payload.minimum_minor = parseMoney(String(f.get("minimum")));
           }
-          void command.run(mode, payload);
+          const signature = JSON.stringify(payload);
+          if (
+            lastAttempt.current !== signature &&
+            (!event || mode === "refund") &&
+            ["purchase", "installment", "repay", "refund"].includes(mode)
+          ) {
+            const month = String(payload.date).slice(0, 7),
+              next = new Date(
+                Date.UTC(
+                  Number(month.slice(0, 4)),
+                  Number(month.slice(5, 7)),
+                  1,
+                ),
+              )
+                .toISOString()
+                .slice(0, 10);
+            const kind = mode === "repay" ? "repayment" : mode;
+            let query = supabase!
+              .from("credit_events")
+              .select("id,title,amount_minor,event_date,periods")
+              .eq("card_id", cardId)
+              .eq("kind", kind)
+              .eq("cancelled", false)
+              .gte("event_date", month + "-01")
+              .lt("event_date", next)
+              .eq("amount_minor", payload.amount_minor);
+            if (mode === "refund" && event)
+              query = query.eq("reference_id", event.id);
+            if (mode === "installment")
+              query = query.eq("periods", Number(payload.periods ?? 1));
+            const rows = await query;
+            if (rows.error) setValidationError(tr("duplicateCheckUnavailable"));
+            const same =
+              likelyDuplicates(
+                {
+                  id: "",
+                  title:
+                    kind === "repayment" || kind === "refund"
+                      ? kind
+                      : String(payload.title),
+                  amount_minor: String(payload.amount_minor),
+                  month,
+                  recurring: false,
+                },
+                (rows.data ?? []).map((r) => ({
+                  id: r.id,
+                  title:
+                    kind === "repayment" || kind === "refund" ? kind : r.title,
+                  amount_minor: r.amount_minor,
+                  month: r.event_date,
+                  recurring: false,
+                })),
+              ).length > 0;
+            if (
+              same &&
+              !(duplicateSignature === signature && duplicateApproved)
+            ) {
+              setDuplicateSignature(signature);
+              setDuplicateApproved(false);
+              return;
+            }
+          }
+          lastAttempt.current = signature;
+          await command.run(mode, payload);
         } catch {
           setValidationError(tr("ccInvalidError"));
+        } finally {
+          flight.current = false;
+          setChecking(false);
         }
       }}
     >
-      <fieldset disabled={command.busy} className="smart-fields">
+      <fieldset disabled={busy} className="smart-fields">
+        {duplicateSignature && (
+          <div role="status" className="notice">
+            <p>{tr("duplicateWarning")}</p>
+            <label className="check-label">
+              <input
+                type="checkbox"
+                checked={duplicateApproved}
+                onChange={(e) => setDuplicateApproved(e.target.checked)}
+              />
+              {tr("duplicateConfirm")}
+            </label>
+          </div>
+        )}
         {event && (
           <div className="form-context">
             <strong>{event.title}</strong>
@@ -319,7 +410,9 @@ export function CreditWorkflowForm({
                       autoComplete="off"
                       autoCorrect="off"
                       spellCheck={false}
-                      defaultValue={event?.title ?? ""}
+                      defaultValue={
+                        event?.title ?? (template ? tr("m328") : "")
+                      }
                       required
                       maxLength={120}
                     />
@@ -477,7 +570,9 @@ export function CreditWorkflowForm({
                     <input
                       name="category"
                       maxLength={80}
-                      defaultValue={event?.category ?? ""}
+                      defaultValue={
+                        event?.category ?? (template ? "finance" : "")
+                      }
                     />
                   </label>
                 </details>
@@ -500,10 +595,7 @@ export function CreditWorkflowForm({
         />
         {validationError && <ErrorMessage>{validationError}</ErrorMessage>}
         {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
-        <button
-          className="primary"
-          disabled={command.busy || !navigator.onLine}
-        >
+        <button className="primary" disabled={busy || !navigator.onLine}>
           {tr(
             destructive
               ? refundCancellation

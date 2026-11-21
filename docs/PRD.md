@@ -1,3 +1,7 @@
+# Current direction — release 3.8.0
+
+[Product polish and reset specification](FINAL-POLISH-RESET.md) adds 168 bundled icons, bilingual category/search/recent choices, 12 explicit-confirmation templates, monthly review and nonblocking duplicate advice. Icon/category persistence reuses the existing emoji identifier; categories are derived from the chosen icon. Cash/Debit/Credit planning, effective-dated rules, notes and the accounting model remain unchanged. The owner explicitly authorizes deleting all of their financial records only after a verified deployment. Hosted deletion is pending manual administrator execution, never inferred from publishing SQL. No migration 013 or new association system is introduced.
+
 # Current direction — release 3.7.0
 
 The app is a salary and obligations planner, not a replacement expense tracker. [Salary-planner implementation and migration 012](SALARY-PLANNER.md) supersedes the everyday wallet/account/transfer workflows described in earlier sections. Cash, Debit and Credit are payment methods. Existing accounts and historical ledger APIs remain for compatibility, with read-only journal history in Settings. New confirmations can use internal non-asset method clearing, without opening balances or fabricated funding. No existing financial rows, Auth or integration settings are rewritten by this migration. Native calendar selection derives recurring billing days/month offsets and shows the selected weekday in Arabic/English. This remains subject to actual iPhone OS picker behavior.

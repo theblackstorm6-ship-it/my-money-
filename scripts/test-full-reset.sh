@@ -17,6 +17,7 @@ SQL
 sql < tests/integration/bootstrap.sql
 for file in supabase/migrations/*.sql; do sql --single-transaction < "$file"; done
 sql < supabase/tests/full-reset-setup.sql
+sql < supabase/tests/polish-reset-setup.sql
 # Never guess an owner if multiple accounts are authorized.
 if sql < supabase/maintenance/reset-authorized-user-finances.sql > "$log" 2>&1; then echo 'FAIL: ambiguous ownership accepted' >&2; exit 1; fi
 assert_unchanged
@@ -44,4 +45,7 @@ update public.salary_rules set legacy_plan_id=(select legacy_plan_id from reset_
 SQL
 # The same file the owner receives must now succeed.
 sql < supabase/maintenance/reset-authorized-user-finances.sql
+checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F "|" < supabase/checks/financial-reset-readiness.sql)
+printf "%s\n" "$checks"
+if [[ "$checks" == *"|f|"* ]];then echo 'FAIL: reset readiness check failed' >&2;exit 1;fi
 sql < supabase/tests/full-reset-verify.sql

@@ -51,3 +51,13 @@ do $$declare card uuid;today date:=(now() at time zone 'Africa/Cairo')::date;r j
  perform pg_temp.assert_credit((public.credit_card_details(card)#>>'{profile,balance_minor}')::numeric=-9000 and not exists(select 1 from public.accounts where user_id=auth.uid() and kind in('cash','bank')),'new owner can repay card with no wallet or bank account at all');
  perform pg_temp.assert_credit((select count(*) from public.credit_events)=1,'RLS keeps other owners financial records isolated');
 end$$;
+-- Refund retry uses the same request even after its source fingerprint changes.
+do $$declare card uuid;purchase uuid;k uuid:=gen_random_uuid();request jsonb;r jsonb;balance text;begin
+ select p.card_id into card from public.credit_profiles p join public.accounts a on a.id=p.card_id where p.user_id=auth.uid() and a.name='No-wallet card';
+ purchase:=(public.credit_workflow_command(gen_random_uuid(),'purchase',jsonb_build_object('card_id',card,'title','Refund retry fixture','amount_minor',10000,'date',(now() at time zone 'Africa/Cairo')::date))->>'id')::uuid;
+ request:=jsonb_build_object('event_id',purchase,'expected',public.credit_event_details(purchase)->>'fingerprint','amount_minor',2000,'date',(now() at time zone 'Africa/Cairo')::date,'notes','Refund retry note');
+ r:=public.credit_workflow_command(k,'refund',request);
+ balance:=public.credit_card_details(card)#>>'{profile,balance_minor}';
+ perform pg_temp.assert_credit(public.credit_workflow_command(k,'refund',request)=r,'refund retry returns the original result after the source fingerprint changed');
+ perform pg_temp.assert_credit((public.credit_card_details(card)#>>'{profile,balance_minor}')=balance and (select count(*) from public.credit_events where user_id=auth.uid() and kind='refund' and reference_id=purchase)=1,'refund retry creates one event, one financial correction and stable debt');
+end$$;

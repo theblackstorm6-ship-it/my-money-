@@ -34,6 +34,7 @@ export default defineConfig({
       testMatch: [
         "workflow.spec.ts",
         "modules.spec.ts",
+        "polish.spec.ts",
         "typography.spec.ts",
         "notes.spec.ts",
         "pwa-experience.spec.ts",

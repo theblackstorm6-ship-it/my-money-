@@ -1,3 +1,4 @@
+import { MonthlyReview } from "../salary-planner/MonthlyReview";
 import { ItemNotes, useNotes } from "../../components/ui/ItemNotes";
 import { Allocation } from "../salary-planner/Allocation";
 import { Icon } from "../../components/ui/Icon";
@@ -52,6 +53,7 @@ export function SalaryForecast({
         </button>
         {userId && <ItemNotes entity="buffer" id={userId} />}
       </section>
+      <MonthlyReview data={data} />
       <Allocation data={data} onAdd={onAdd} />
       <div className="salary-stats">
         {stats.map(([title, amount, icon, color]) => (

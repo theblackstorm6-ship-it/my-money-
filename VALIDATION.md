@@ -1,3 +1,15 @@
+# Release 3.8.0 — coordinated polish and owner reset
+
+[Scope, design decisions and exact manual reset steps](docs/FINAL-POLISH-RESET.md).
+
+Local validation: **55 unit tests**, **16 browser/PWA contract tests**, TypeScript and production build pass. New coverage includes 168 unique schema-compatible icon IDs, Arabic/English search, templates without automatic mutations, explicit duplicate acknowledgement and changed-field escape, monthly settlement deduplication, narrow Extra Large RTL layout and post-reset empty UI. Gitleaks reports no secrets; `git diff --check` passes. No lint command is configured.
+
+The existing GitHub Actions workflow runs foundation/phase/notes/credit SQL suites, the exact guarded reset and post-reset checks, real PostgreSQL/PostgREST browser flows, and the final build against the pushed commit. New real-DB coverage verifies recurring icon override persistence, legacy schedule payment without an account selector, refund retry idempotency, and Cash/Debit clearing removal during owner-scoped reset. Consult the latest commit's green checks for final CI evidence. No production reset is performed by CI.
+
+**Production financial reset: PENDING manual execution.** Administrator access is unavailable here. A published SQL file, synthetic reset tests and a successful Cloudflare deployment do not mean the hosted data was deleted. The existing reset script produces `FINANCIAL_RESET_COMMITTED` only after its checks/commit; the read-only follow-up has 25 results (22 owner table counts plus authorization/Auth/RLS). Physical iPhone/Safari testing remains an owner acceptance step.
+
+---
+
 # Release 3.7.0 — salary planner validation (21 November 2026)
 
 Current scope: account-free Cash/Debit confirmations and credit repayment, native date selection/weekday display, contextual descriptions, simplified everyday navigation. [Migration and rollout instructions](docs/SALARY-PLANNER.md).

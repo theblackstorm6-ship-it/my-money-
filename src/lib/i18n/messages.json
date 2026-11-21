@@ -3042,5 +3042,129 @@
   "dueDate": {
     "ar": "تاريخ الاستحقاق",
     "en": "Due date"
+  },
+  "preservedIcon": {
+    "ar": "الأيقونة المحفوظة",
+    "en": "Saved icon"
+  },
+  "searchIcons": {
+    "ar": "ابحث عن أيقونة",
+    "en": "Search icons"
+  },
+  "iconSearchHint": {
+    "ar": "مثل: بيت، صحة، car، food",
+    "en": "Try: home, health, car or food"
+  },
+  "iconCategory": {
+    "ar": "تصنيف الأيقونات",
+    "en": "Icon category"
+  },
+  "allIcons": {
+    "ar": "كل الأيقونات",
+    "en": "All icons"
+  },
+  "recentIcons": {
+    "ar": "استخدمتها مؤخرًا",
+    "en": "Recently used"
+  },
+  "iconResults": {
+    "ar": "{count} أيقونة",
+    "en": "{count} icons"
+  },
+  "noIconResults": {
+    "ar": "لا توجد أيقونات مطابقة. جرّب كلمة أخرى.",
+    "en": "No matching icons. Try another word."
+  },
+  "obligationTemplates": {
+    "ar": "ابدأ بقالب جاهز",
+    "en": "Start with a template"
+  },
+  "templateHelp": {
+    "ar": "اختياري: يملأ اسم البند وتصنيفه وأيقونته. أدخل المبلغ وراجع قبل الحفظ.",
+    "en": "Optional: fills the name, category and icon. Enter the amount and review before saving."
+  },
+  "templateChoose": {
+    "ar": "اختر قالبًا",
+    "en": "Choose a template"
+  },
+  "templateCardHelp": {
+    "ar": "السداد يُسجّل على البطاقة القائمة مرة واحدة، وليس التزامًا إضافيًا. التقسيط يحتاج بطاقة ومشتريات فعلية.",
+    "en": "Repayments settle an existing card once, not an extra obligation. Installments need a card and an actual purchase."
+  },
+  "duplicateWarning": {
+    "ar": "فيه بند مشابه بنفس الاسم والمبلغ والشهر والتكرار. لو تقصد إضافته مرة ثانية، أكّد الحفظ. لم نحذف أو ندمج أي بند.",
+    "en": "A similar entry has the same name, amount, month and recurrence. Confirm to save an intentional duplicate. Nothing was removed or merged."
+  },
+  "duplicateConfirm": {
+    "ar": "أؤكد إضافة بند مشابه",
+    "en": "Confirm saving a similar entry"
+  },
+  "duplicateCheckUnavailable": {
+    "ar": "تعذّر فحص البنود المشابهة. راجع السجل قبل الحفظ؛ تقدر تكمل الحفظ.",
+    "en": "Similar entries could not be checked. Review history before saving; you can still continue."
+  },
+  "monthlyReview": {
+    "ar": "مراجعة الشهر",
+    "en": "Monthly review"
+  },
+  "reviewExpected": {
+    "ar": "الدخل المتوقع: راتب ودخل إضافي",
+    "en": "Expected salary and other income"
+  },
+  "reviewEffective": {
+    "ar": "الدخل المعتمد في الخطة",
+    "en": "Income used in this plan"
+  },
+  "reviewObligations": {
+    "ar": "إجمالي الالتزامات المحتسبة في الخطة",
+    "en": "Total commitments used in this plan"
+  },
+  "reviewCash": {
+    "ar": "التزامات Cash",
+    "en": "Cash commitments"
+  },
+  "reviewDebit": {
+    "ar": "التزامات Debit",
+    "en": "Debit commitments"
+  },
+  "reviewCredit": {
+    "ar": "مستحقات بطاقات Credit",
+    "en": "Credit card dues"
+  },
+  "reviewRemaining": {
+    "ar": "المتبقي بعد الالتزامات",
+    "en": "Remaining after commitments"
+  },
+  "reviewPaid": {
+    "ar": "دفعات مؤكدة — ليست تكلفة إضافية",
+    "en": "Recorded payments — not additional costs"
+  },
+  "reviewUpcoming": {
+    "ar": "مواعيد الشهر غير المسددة",
+    "en": "Unpaid due dates this month"
+  },
+  "reviewPlanNote": {
+    "ar": "المخطط منفصل عن الدفع المؤكد. الأقساط والسداد محسوبان ضمن مستحقات البطاقة مرة واحدة.",
+    "en": "Plans are separate from recorded payments. Installments and repayments count within card dues once."
+  },
+  "reviewNoDates": {
+    "ar": "لا توجد مواعيد غير مسددة لهذا الشهر.",
+    "en": "No unpaid due dates for this month."
+  },
+  "reviewIncomeOnly": {
+    "ar": "المقبوض من الدخل",
+    "en": "Recorded income receipts"
+  },
+  "reviewSalary": {
+    "ar": "الراتب المتوقع بعد التعديلات",
+    "en": "Expected salary after adjustments"
+  },
+  "reviewOtherIncome": {
+    "ar": "الدخل الآخر المتوقع",
+    "en": "Other expected income"
+  },
+  "selectedIconCategory": {
+    "ar": "تصنيف البند",
+    "en": "Item category"
   }
 }

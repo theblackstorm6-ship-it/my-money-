@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 export async function salaryFixture(
   page: Page,
-  { failLogin = false, withCard = false, notesEnabled = false } = {},
+  {
+    failLogin = false,
+    withCard = false,
+    notesEnabled = false,
+    empty = false,
+  } = {},
 ) {
   const writes: { action: string; data: unknown }[] = [];
   await page.route("https://fixture.supabase.co/**", async (route) => {
@@ -39,7 +44,7 @@ export async function salaryFixture(
     if (path.endsWith("/is_owner")) return reply(true);
     if (path.endsWith("/salary_snapshot")) {
       const p = route.request().postDataJSON();
-      return reply({
+      const snapshot = {
         ux_version: 9,
         ...(notesEnabled
           ? {
@@ -86,6 +91,7 @@ export async function salaryFixture(
               {
                 id: "notes-item",
                 series_id: "notes-series",
+                month: p.p_month,
                 title: "Notes obligation",
                 kind: "obligation",
                 income_type: "additional",
@@ -135,7 +141,47 @@ export async function salaryFixture(
         scenario_effects: [],
         legacy_schedules: [],
         existing_installments: [],
-      });
+      };
+      if (empty)
+        return reply({
+          ...snapshot,
+          allocation: {
+            cash_planned_minor: "0",
+            cash_paid_minor: "0",
+            cash_required_minor: "0",
+            debit_planned_minor: "0",
+            debit_paid_minor: "0",
+            debit_required_minor: "0",
+            bank_planned_minor: "0",
+            bank_paid_minor: "0",
+            bank_required_minor: "0",
+            total_planned_minor: "0",
+            projected_income_minor: "0",
+            projected_remaining_minor: "0",
+            lines: [],
+          },
+          estimated_income_minor: "0",
+          effective_income_minor: "0",
+          essential_minor: "0",
+          optional_minor: "0",
+          remaining_minor: "0",
+          safe_minor: "0",
+          buffer_minor: "0",
+          items: [],
+          payments: [],
+          profiles: [],
+          income_breakdown: {
+            base_minor: "0",
+            adjustments_minor: "0",
+            bonuses_minor: "0",
+            additional_minor: "0",
+            collections_minor: "0",
+            total_minor: "0",
+            effective_total_minor: "0",
+            components: [],
+          },
+        });
+      return reply(snapshot);
     }
     if (path.endsWith("/salary_command")) {
       const p = route.request().postDataJSON();

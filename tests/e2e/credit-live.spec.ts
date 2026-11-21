@@ -276,6 +276,11 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await dialog()
     .getByLabel("طريقة الدفع", { exact: true })
     .selectOption("debit");
+  await dialog()
+    .getByRole("button", { name: "حفظ ومزامنة", exact: true })
+    .click();
+  await expect(dialog().getByLabel("أؤكد إضافة بند مشابه")).toBeVisible();
+  await dialog().getByLabel("أؤكد إضافة بند مشابه").check();
   loseNext = true;
   await dialog()
     .getByRole("button", { name: "حفظ ومزامنة", exact: true })

@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { findIcon } from "../../lib/financial/icons";
 const paths: Record<string, string> = {
   cash: "M3 6h18v12H3zM7 10h.01M17 14h.01M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
   debit: "M3 5h18v14H3zM3 10h18M7 15h3",
@@ -30,7 +32,29 @@ export function Icon({ name, size = 23 }: { name: string; size?: number }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={paths[name] ?? paths.budget} />
+      {findIcon(name) ? (
+        findIcon(name)!.nodes.map(([tag, attrs], index) =>
+          createElement(tag as string, {
+            ...(attrs as Record<string, string>),
+            key: index,
+          }),
+        )
+      ) : paths[name] ? (
+        <path d={paths[name]} />
+      ) : /\p{Extended_Pictographic}/u.test(name) ? (
+        <text
+          x="12"
+          y="18"
+          textAnchor="middle"
+          stroke="none"
+          fill="currentColor"
+          fontSize="18"
+        >
+          {name}
+        </text>
+      ) : (
+        <path d={paths.budget} />
+      )}
     </svg>
   );
 }

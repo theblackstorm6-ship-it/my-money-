@@ -1,3 +1,4 @@
+import { iconId } from "../../src/lib/financial/icons";
 // Real database + PostgREST. Only Supabase's login HTTP response uses a synthetic local identity.
 import { test, expect } from "@playwright/test";
 import { createHmac } from "node:crypto";
@@ -105,12 +106,19 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
       dialog().locator(".calendar-field .muted").first(),
     ).not.toBeEmpty();
     await dialog().getByLabel("يتكرر كل شهر").check();
+    await dialog().getByLabel("ابحث عن أيقونة").fill("wifi");
+    await dialog().getByRole("button", { name: "إنترنت", exact: true }).click();
     await dialog()
       .getByLabel("ملاحظات (اختياري)", { exact: true })
       .fill("Planner note " + method);
     await save();
   }
   expect((await snapshot()).remaining_minor).toBe("900000");
+  expect(
+    (await snapshot()).items
+      .filter((i: { kind: string }) => i.kind !== "income")
+      .every((i: { emoji: string }) => i.emoji === iconId("wifi")),
+  ).toBe(true);
   await page.getByRole("button", { name: "الميزانية", exact: true }).click();
   const tile = (name: string) =>
     page
@@ -119,9 +127,29 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
   await tile("Plan debit")
     .getByRole("button", { name: "تعديل", exact: true })
     .click();
+  await expect(
+    dialog().getByRole("button", { name: "إنترنت", exact: true }).first(),
+  ).toHaveAttribute("aria-pressed", "true");
+  await dialog().getByLabel("ابحث عن أيقونة").fill("car");
+  await dialog().getByRole("button", { name: "سيارة", exact: true }).click();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("600");
   await save();
   expect((await snapshot()).remaining_minor).toBe("890000");
+  expect(
+    (await snapshot()).items.find(
+      (i: { title: string }) => i.title === "Plan debit",
+    ).emoji,
+  ).toBe(iconId("car"));
+  const futureMonth = new Date(
+    Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1),
+  )
+    .toISOString()
+    .slice(0, 10);
+  const future = await rpc("salary_snapshot", { p_month: futureMonth });
+  expect(
+    future.items.find((i: { title: string }) => i.title === "Plan debit").emoji,
+  ).toBe(iconId("wifi"));
+
   for (const method of ["cash", "debit"]) {
     await tile("Plan " + method)
       .getByRole("button", { name: "تسجيل الدفع", exact: true })
@@ -145,6 +173,36 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
   await page.reload();
   await page.getByRole("button", { name: "الميزانية", exact: true }).click();
   await expect(tile("Plan debit")).toContainText("Planner note debit");
+  await rpc("obligation_command", {
+    p_key: crypto.randomUUID(),
+    p_action: "create",
+    p_data: {
+      kind: "debt",
+      title: "Legacy planner repayment",
+      amount_minor: 9000,
+      periods: 3,
+      start_date: month + "-12",
+      existing: true,
+    },
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "الميزانية", exact: true }).click();
+  await tile("Legacy planner repayment")
+    .getByRole("button", { name: "تسجيل سداد", exact: true })
+    .click();
+  await expect(
+    dialog().getByLabel("الحساب النقدي / البنكي", { exact: true }),
+  ).toHaveCount(0);
+  await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("10");
+  await save();
+  const exported = await rpc("export_finance", {});
+  expect(
+    exported.tables.obligation_payments.some(
+      (p: { payment_date: string; amount_minor: number }) =>
+        p.payment_date && Number(p.amount_minor) === 1000,
+    ),
+  ).toBe(true);
+
   await page.getByRole("button", { name: "إضافة ذكية", exact: true }).click();
   const choices = await dialog()
     .getByLabel("ماذا تريد أن تضيف؟")

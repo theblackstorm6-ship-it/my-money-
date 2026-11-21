@@ -19,6 +19,8 @@ do $$declare entry record;records jsonb;begin
 end$$;
 -- The authorized user can start fresh; new data is created only by an explicit action.
 set role authenticated;
+select public.salary_command(gen_random_uuid(),'item_create',jsonb_build_object('title','Fresh intentional salary','month',date_trunc('month',now() at time zone 'Africa/Cairo')::date,'kind','income','income_type','salary','amount_minor',100000,'recurring',true,'method','cash','periods',1,'due_day',1,'emoji','i121'));
+select reset_test.assert_true((select count(*)=0 from public.accounts where user_id=auth.uid()) and public.salary_occurrences(date_trunc('month',now() at time zone 'Africa/Cairo')::date)<>'[]'::jsonb,'owner can start a new salary plan without any wallet account after reset');
 select public.post_transaction(gen_random_uuid(),'opening',0,null,null,'','Fresh account','cash');
 select reset_test.assert_true((select count(*)=1 from public.transactions where user_id=auth.uid()),'same existing owner can create a fresh account after reset');
 reset role;

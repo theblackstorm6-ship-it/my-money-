@@ -1677,3 +1677,16 @@ summary {
 .calendar-field { min-width: 0; }
 .calendar-field input[type="date"] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .calendar-field .muted { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.6; }
+
+.financial-icon-picker { min-width: 0; padding: 0.8rem; border: 1px solid var(--line); border-radius: 1rem; display: grid; gap: .65rem; }
+.financial-icon-results { max-height: 22rem; overflow-y: auto; overscroll-behavior: contain; border-radius: .75rem; }
+.financial-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: .4rem; }
+.financial-icon-grid button { min-width: 0; min-height: 4.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding: .5rem .25rem; }
+.financial-icon-grid button span { font-size: .88rem; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+.financial-icon-grid button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -3px; background: var(--surface); color: var(--accent); }
+.selected-legacy-icon { display: flex; gap: .5rem; align-items: center; }
+.template-panel { padding: .8rem; border: 1px solid var(--line); border-radius: 1rem; }
+.monthly-review dt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.monthly-review dd { margin: 0; font-weight: 700; max-width: 100%; overflow-wrap: anywhere; }
+.monthly-review .due-line { flex-wrap: wrap; gap: .5rem; }
+.review-recorded { margin-block: .75rem; padding-block: .5rem; border-block: 1px solid var(--line); }
