@@ -1,3 +1,4 @@
+import { CalendarField } from "../../components/ui/CalendarField";
 import { useEffect, useState } from "react";
 import { t as tr, formatDate } from "../../lib/i18n";
 import { supabase } from "../../lib/supabase/client";
@@ -17,6 +18,7 @@ export type ReliableCreditEvent = CreditEvent & {
   category?: string | null;
   notes?: string;
   funding_account_id?: string | null;
+  settlement_channel?: "cash" | "debit" | null;
   net_minor: string;
   paid_minor: string;
   refunded_minor: string;
@@ -183,6 +185,8 @@ export function CreditWorkflowForm({
           const f = new FormData(e.currentTarget);
           const payload: Record<string, unknown> = {
             card_id: cardId,
+            planner: data.planner_version === 12,
+            payment_channel: f.get("payment_channel") || "debit",
             date: f.get("date") || cairoDate(),
             notes: String(f.get("notes") ?? ""),
           };
@@ -283,53 +287,53 @@ export function CreditWorkflowForm({
             {mode === "statement" ? (
               <>
                 <p>{tr("ccStatementExplanation")}</p>
-                <label>
-                  {tr("ccPeriodStart")}
-                  <input
-                    type="date"
-                    name="start_date"
-                    required
-                    max={cairoDate()}
-                  />
-                </label>
-                <label>
-                  {tr("ccPeriodEnd")}
-                  <input
-                    type="date"
-                    name="end_date"
-                    required
-                    max={cairoDate()}
-                  />
-                </label>
-                <label>
-                  {tr("ccPaymentDue")}
-                  <input type="date" name="due_date" required />
-                </label>
+                <CalendarField
+                  label={tr("ccPeriodStart")}
+                  name="start_date"
+                  required
+                  max={cairoDate()}
+                />
+                <CalendarField
+                  label={tr("ccPeriodEnd")}
+                  name="end_date"
+                  required
+                  max={cairoDate()}
+                />
+                <CalendarField
+                  label={tr("ccPaymentDue")}
+                  name="due_date"
+                  required
+                />
               </>
             ) : (
               <>
                 {mode !== "repay" && mode !== "refund" && (
                   <label>
-                    {tr("m057")}
+                    {tr(
+                      event?.kind === "repayment"
+                        ? "descriptionName"
+                        : "purchaseName",
+                    )}
                     <input
                       name="title"
+                      autoComplete="off"
+                      autoCorrect="off"
+                      spellCheck={false}
                       defaultValue={event?.title ?? ""}
                       required
                       maxLength={120}
                     />
                   </label>
                 )}
-                <label>
-                  {tr("m388")}
-                  <input
-                    name="date"
-                    readOnly={reschedule}
-                    type="date"
-                    defaultValue={event?.event_date ?? cairoDate()}
-                    max={cairoDate()}
-                    required
-                  />
-                </label>
+                <CalendarField
+                  label={tr("m388")}
+                  name="date"
+                  readOnly={reschedule}
+
+                  defaultValue={event?.event_date ?? cairoDate()}
+                  max={cairoDate()}
+                  required
+                />
               </>
             )}
             <label>
@@ -366,32 +370,50 @@ export function CreditWorkflowForm({
               />
             </label>
             {(mode === "repay" ||
-              (mode === "edit" && event?.kind === "repayment")) && (
-              <label>
-                {tr("m335")}
-                <select
-                  aria-label={tr("m335")}
-                  name="account_id"
-                  defaultValue={
-                    event?.funding_account_id ??
-                    (accounts.filter((a) => a.kind !== "credit_card").length ===
-                    1
-                      ? accounts.find((a) => a.kind !== "credit_card")?.id
-                      : "")
-                  }
-                  required
-                >
-                  <option value="">{tr("ccChooseAccount")}</option>
-                  {accounts
-                    .filter((a) => a.kind !== "credit_card")
-                    .map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            )}
+              (mode === "edit" && event?.kind === "repayment")) &&
+              (data.planner_version === 12 ? (
+                <label>
+                  {tr("m381")}
+                  <select
+                    name="payment_channel"
+                    aria-label={tr("m381")}
+                    defaultValue={
+                      event?.settlement_channel ??
+                      (accounts.find((a) => a.id === event?.funding_account_id)
+                        ?.kind === "cash"
+                        ? "cash"
+                        : "debit")
+                    }
+                  >
+                    <option value="debit">{tr("debit")}</option>
+                    <option value="cash">{tr("cash")}</option>
+                  </select>
+                </label>
+              ) : (
+                <label>
+                  {tr("m335")}
+                  <select
+                    name="account_id"
+                    aria-label={tr("m335")}
+                    defaultValue={
+                      event?.funding_account_id ??
+                      accounts.find((a) => a.kind !== "credit_card")?.id ??
+                      ""
+                    }
+                    required
+                  >
+                    <option value="">{tr("ccChooseAccount")}</option>
+                    {accounts
+                      .filter((a) => a.kind !== "credit_card")
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                  </select>
+                  <span className="small muted">{tr("plannerUpgrade")}</span>
+                </label>
+              ))}
             {(mode === "installment" || (mode === "edit" && reschedule)) && (
               <>
                 <label>
@@ -415,19 +437,16 @@ export function CreditWorkflowForm({
                     }
                   />
                 </label>
-                <label>
-                  {tr("ccFirstInstallment")}
-                  <input
-                    type="date"
-                    name="first_due"
-                    required
-                    defaultValue={
-                      schedule.find(
-                        (d) => d.due_date >= cairoDate().slice(0, 7) + "-01",
-                      )?.due_date
-                    }
-                  />
-                </label>
+                <CalendarField
+                  label={tr("ccFirstInstallment")}
+                  name="first_due"
+                  required
+                  defaultValue={
+                    schedule.find(
+                      (d) => d.due_date >= cairoDate().slice(0, 7) + "-01",
+                    )?.due_date
+                  }
+                />
                 {mode === "installment" && (
                   <details>
                     <summary>{tr("ccExplicitCharges")}</summary>

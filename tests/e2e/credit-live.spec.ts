@@ -51,7 +51,7 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
     process.env.SALARY_API_BASE + "/transactions?id=eq." + tid,
     { headers: { Authorization: "Bearer " + token } },
   );
-  const account = (await ar.json())[0].destination_id;
+  expect((await ar.json())[0].destination_id).toBeTruthy();
   const card = (
     await salary("credit_configure", {
       name: "بطاقة موثوقة",
@@ -124,7 +124,9 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await add();
   await expect(dialog().getByLabel("تاريخ أول قسط")).toHaveCount(0);
   await expect(dialog().getByLabel("عدد الأقساط المستقبلية")).toHaveCount(0);
-  await dialog().getByLabel("العنوان", { exact: true }).fill("شراء بسيط");
+  await dialog()
+    .getByLabel("اسم المشتريات / الخدمة", { exact: true })
+    .fill("شراء بسيط");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("300");
   await dialog()
     .getByLabel("ملاحظات (اختياري)", { exact: true })
@@ -133,7 +135,9 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await row("شراء بسيط")
     .getByRole("button", { name: "تعديل", exact: true })
     .click();
-  await dialog().getByLabel("العنوان", { exact: true }).fill("شراء معدل");
+  await dialog()
+    .getByLabel("اسم المشتريات / الخدمة", { exact: true })
+    .fill("شراء معدل");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("350");
   await save();
   expect((await details()).profile.balance_minor).toBe("-35000");
@@ -150,7 +154,9 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await expect(dialog()).not.toBeVisible();
   expect((await details()).profile.balance_minor).toBe("0");
   await add();
-  await dialog().getByLabel("العنوان", { exact: true }).fill("شراء كشف");
+  await dialog()
+    .getByLabel("اسم المشتريات / الخدمة", { exact: true })
+    .fill("شراء كشف");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("300");
   await save();
   await page
@@ -167,7 +173,9 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await row("شراء كشف")
     .getByRole("button", { name: "تعديل", exact: true })
     .click();
-  await dialog().getByLabel("العنوان", { exact: true }).fill("شراء كشف مصحح");
+  await dialog()
+    .getByLabel("اسم المشتريات / الخدمة", { exact: true })
+    .fill("شراء كشف مصحح");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("350");
   await save();
   expect((await details()).statement.closing_minor).toBe("30000");
@@ -180,22 +188,30 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   expect((await details()).profile.balance_minor).toBe("-25000");
   await page.getByRole("button", { name: "سداد البطاقة", exact: true }).click();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("50");
+  await expect(
+    dialog().getByLabel("الحساب النقدي / البنكي", { exact: true }),
+  ).toHaveCount(0);
   await dialog()
-    .getByLabel("الحساب النقدي / البنكي", { exact: true })
-    .selectOption(account);
+    .getByLabel("طريقة الدفع", { exact: true })
+    .selectOption("debit");
   await save();
   expect((await details()).profile.balance_minor).toBe("-20000");
   await page.getByRole("button", { name: "سداد البطاقة", exact: true }).click();
   await expect(
     dialog().getByLabel("المبلغ · ج.م", { exact: true }),
   ).toHaveValue("200.00");
+  await expect(
+    dialog().getByLabel("الحساب النقدي / البنكي", { exact: true }),
+  ).toHaveCount(0);
   await dialog()
-    .getByLabel("الحساب النقدي / البنكي", { exact: true })
-    .selectOption(account);
+    .getByLabel("طريقة الدفع", { exact: true })
+    .selectOption("debit");
   await save();
   expect((await details()).profile.balance_minor).toBe("0");
   await add("credit_installment");
-  await dialog().getByLabel("العنوان", { exact: true }).fill("خطة أقساط");
+  await dialog()
+    .getByLabel("اسم المشتريات / الخدمة", { exact: true })
+    .fill("خطة أقساط");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("1200");
   await dialog().getByLabel("عدد الأقساط المستقبلية").fill("3");
   await dialog().getByLabel("تاريخ أول قسط").fill(later(1));
@@ -249,14 +265,17 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   expect((await details()).profile.balance_minor).toBe("0");
   await add();
   await dialog()
-    .getByLabel("العنوان", { exact: true })
+    .getByLabel("اسم المشتريات / الخدمة", { exact: true })
     .fill("اختبار تكرار السداد");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("200");
   await save();
   await page.getByRole("button", { name: "سداد البطاقة", exact: true }).click();
+  await expect(
+    dialog().getByLabel("الحساب النقدي / البنكي", { exact: true }),
+  ).toHaveCount(0);
   await dialog()
-    .getByLabel("الحساب النقدي / البنكي", { exact: true })
-    .selectOption(account);
+    .getByLabel("طريقة الدفع", { exact: true })
+    .selectOption("debit");
   loseNext = true;
   await dialog()
     .getByRole("button", { name: "حفظ ومزامنة", exact: true })

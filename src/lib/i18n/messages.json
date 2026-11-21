@@ -224,8 +224,8 @@
     "en": "Add obligation"
   },
   "m057": {
-    "ar": "العنوان",
-    "en": "Title"
+    "ar": "الوصف",
+    "en": "Description"
   },
   "m058": {
     "ar": "نوع الالتزام",
@@ -1528,8 +1528,8 @@
     "en": "Cash / bank account"
   },
   "m383": {
-    "ar": "بطاقة ائتمان · دفعة واحدة",
-    "en": "Credit card · single payment"
+    "ar": "Credit · بطاقة ائتمان",
+    "en": "Credit · credit card"
   },
   "m384": {
     "ar": "بطاقة ائتمان · تقسيط",
@@ -1792,8 +1792,8 @@
     "en": "Purchase method"
   },
   "m449": {
-    "ar": "بطاقة ائتمان · دفعة واحدة",
-    "en": "Credit card · single payment"
+    "ar": "Credit · بطاقة ائتمان",
+    "en": "Credit · credit card"
   },
   "m450": {
     "ar": "بطاقة ائتمان · تقسيط",
@@ -2936,8 +2936,8 @@
     "en": "This allocates existing opening debt, not a new purchase. Edit its schedule or record an actual payment to reduce debt."
   },
   "ccNoFunding": {
-    "ar": "أنشئ حسابًا نقديًا أو بنكيًا من الإضافة الذكية أولًا لتسجيل سداد فعلي.",
-    "en": "Create a cash or bank account in Smart Add before recording an actual payment."
+    "ar": "اختر Debit أو Cash؛ لا تحتاج حسابًا بنكيًا لتسجيل السداد.",
+    "en": "Choose Debit or Cash; no bank account is needed to record repayment."
   },
   "ccAdvancedCard": {
     "ar": "إعدادات البطاقة والرصيد الافتتاحي",
@@ -2998,5 +2998,49 @@
   "ccAllocatedPayment": {
     "ar": "سداد فعلي موزّع على العملية",
     "en": "Actual payment allocated to this transaction"
+  },
+  "calendarClamp": {
+    "ar": "التكرار في نفس اليوم شهريًا؛ أيام ٢٩–٣١ تُنقل لآخر يوم في الشهر الأقصر. بدون تعديل لعطلات نهاية الأسبوع.",
+    "en": "Repeats on the same day monthly; days 29–31 use the last day of shorter months. No weekend adjustment."
+  },
+  "purchaseName": {
+    "ar": "اسم المشتريات / الخدمة",
+    "en": "Purchase / service name"
+  },
+  "itemName": {
+    "ar": "اسم البند",
+    "en": "Item name"
+  },
+  "descriptionName": {
+    "ar": "الوصف",
+    "en": "Description"
+  },
+  "plannerUpgrade": {
+    "ar": "يلزم تطبيق تحديث قاعدة البيانات 012 لتأكيد دفعات بدون اختيار حساب. التخطيط والسجلات الحالية محفوظة.",
+    "en": "Database update 012 is required for account-free payments. Existing plans and history are preserved."
+  },
+  "legacyRecords": {
+    "ar": "السجل المالي السابق",
+    "en": "Previous financial history"
+  },
+  "legacyChannel": {
+    "ar": "طريقة دفع سابقة محفوظة",
+    "en": "Preserved legacy payment method"
+  },
+  "plannerMethodNote": {
+    "ar": "توزيع مخطط للراتب حسب طريقة الدفع. لا يحتاج رصيد حساب أو تحويلًا بنكيًا. مستحقات Credit معروضة منفصلة ولا تُضاف مرتين.",
+    "en": "Planned salary allocation by payment method. No account balance or bank transfer is needed. Credit dues are shown separately and counted once."
+  },
+  "closingDate": {
+    "ar": "تاريخ إغلاق كشف الحساب",
+    "en": "Statement closing date"
+  },
+  "paymentDate": {
+    "ar": "تاريخ الدفع",
+    "en": "Payment date"
+  },
+  "dueDate": {
+    "ar": "تاريخ الاستحقاق",
+    "en": "Due date"
   }
 }

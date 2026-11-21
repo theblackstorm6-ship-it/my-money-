@@ -9,8 +9,12 @@ sql(){ docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1; }
 sql < tests/integration/bootstrap.sql
 for file in supabase/migrations/*.sql;do
  if [[ "$file" == *"0011_credit_workflow.sql" ]];then sql < supabase/tests/credit-upgrade-before.sql;fi
+ if [[ "$file" == *"0012_salary_planner_simplification.sql" ]];then sql < supabase/tests/planner-upgrade-before.sql;fi
  sql < "$file"
+ if [[ "$file" == *"0011_credit_workflow.sql" ]];then sql < supabase/tests/credit-upgrade-after.sql;fi
 done
-sql < supabase/tests/credit-upgrade-after.sql
+sql < supabase/tests/planner-upgrade-after.sql
 sql < supabase/tests/credit-workflow.sql
+sql < supabase/tests/planner-methods.sql
 sql < supabase/checks/credit-workflow-readiness.sql
+sql < supabase/checks/planner-readiness.sql

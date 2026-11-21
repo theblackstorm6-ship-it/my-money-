@@ -1,3 +1,5 @@
+> Release 3.7.0 / migration 012 supersedes the account-selection step below: [current salary-planner guide](SALARY-PLANNER.md). Existing 011 posting/edit APIs remain compatible. New Cash/Debit payment forms activate after 012; no data reset.
+
 # Credit card reliability — 3.6.0
 
 ## Confirmed root causes

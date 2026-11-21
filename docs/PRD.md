@@ -1,3 +1,7 @@
+# Current direction — release 3.7.0
+
+The app is a salary and obligations planner, not a replacement expense tracker. [Salary-planner implementation and migration 012](SALARY-PLANNER.md) supersedes the everyday wallet/account/transfer workflows described in earlier sections. Cash, Debit and Credit are payment methods. Existing accounts and historical ledger APIs remain for compatibility, with read-only journal history in Settings. New confirmations can use internal non-asset method clearing, without opening balances or fabricated funding. No existing financial rows, Auth or integration settings are rewritten by this migration. Native calendar selection derives recurring billing days/month offsets and shows the selected weekday in Arabic/English. This remains subject to actual iPhone OS picker behavior.
+
 # My Money — current implemented requirements
 
 Application 3.3.0. Current scope is the user's **Full App Redesign & Implementation** request. It supersedes the former expense-tracker navigation and manual month rollover. Earlier accounting/integration structures remain available; unprovided policies below are implementation choices, not additional approved requirements.

@@ -82,6 +82,7 @@ export type DueRow = {
   amount_minor?: string;
 };
 export type PaidRow = {
+  payment_date?: string;
   payment_channel?: "cash" | "debit" | "bank";
   id: string;
   title: string;
@@ -95,6 +96,7 @@ export type PaidRow = {
   transaction_id: string | null;
 };
 export type SalarySnapshot = {
+  planner_version?: number;
   notes_version?: number;
   credit_workflow_version?: number;
   notes?: FinancialNote[];

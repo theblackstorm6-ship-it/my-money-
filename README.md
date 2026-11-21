@@ -2,7 +2,7 @@
 
 The existing private Arabic RTL PWA, redesigned around **“How much of next month's salary will remain?”** React/TypeScript/Vite, Supabase Auth/PostgreSQL/RLS, EGP integer minor units and Africa/Cairo dates remain unchanged. The existing owner, database, environment settings, deployment and PWA infrastructure are retained.
 
-**Current release — 3.6.0:** [Credit card reliability, simple payments, audited edits/refunds and bank statements](docs/CREDIT-WORKFLOW.md). Apply the complete, additive **migration 011** after 010 to enable the enhanced workflow. The existing production PWA is https://my-money-8xn.pages.dev on Cloudflare Pages, deployed from `feature/salary-first-credit-forecast`.
+**Current release — 3.7.0:** [Simple salary/obligations planning, native calendars and Cash/Debit card repayment](docs/SALARY-PLANNER.md). The complete additive **migration 012** (after 011) enables account-free payment recording. Existing financial records and APIs are preserved; no reset is needed. The existing production PWA is https://my-money-8xn.pages.dev on Cloudflare Pages, deployed from `feature/salary-first-credit-forecast`. Before 012, legacy payment forms remain available with an upgrade notice.
 
 **Preserve all existing financial data.** Earlier experimental reset and December-cleanup documents are historical maintenance material, not installation steps for this release. Do not run reset/cleanup SQL as part of this upgrade. Authentication, ownership, connections and integrations stay in place.
 

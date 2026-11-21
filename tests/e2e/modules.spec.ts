@@ -7,10 +7,11 @@ test("Smart Add displays only relevant fields and does not save a cancelled oper
   await login(page);
   await page.getByRole("button", { name: "إضافة ذكية", exact: true }).click();
   const sheet = page.getByRole("dialog");
-  await sheet.getByLabel("ماذا تريد أن تضيف؟").selectOption("credit_advance");
-  await expect(sheet.getByLabel("رسوم السحب الفعلية")).toBeVisible();
-  await expect(sheet.getByLabel("الفائدة المعروفة")).toBeVisible();
-  await expect(sheet.getByLabel("عدد الأقساط المستقبلية")).toHaveCount(0);
+  await sheet.getByLabel("ماذا تريد أن تضيف؟").selectOption("obligation");
+  await expect(sheet.getByLabel("اسم البند")).toBeVisible();
+  await expect(
+    sheet.getByLabel("الحساب النقدي / البنكي", { exact: true }),
+  ).toHaveCount(0);
   await sheet
     .getByLabel("ماذا تريد أن تضيف؟")
     .selectOption("credit_installment");
@@ -18,7 +19,9 @@ test("Smart Add displays only relevant fields and does not save a cancelled oper
   await expect(sheet.getByLabel("رسوم السحب الفعلية")).toHaveCount(0);
   await sheet.getByLabel("ماذا تريد أن تضيف؟").selectOption("salary");
   await expect(sheet.getByLabel("طريقة الدفع")).toHaveCount(0);
-  await expect(sheet.getByLabel("الشهر", { exact: true })).toBeVisible();
+  await expect(
+    sheet.getByLabel("تاريخ الاستحقاق", { exact: true }),
+  ).toBeVisible();
   await sheet
     .getByRole("button", { name: "إغلاق الإضافة", exact: true })
     .click();
@@ -68,5 +71,5 @@ test("zero-card owners see no card warnings or irrelevant Smart Add payment meth
   ).toHaveCount(0);
   await expect(
     page.getByRole("dialog").getByLabel("طريقة الدفع").locator("option"),
-  ).toHaveCount(4);
+  ).toHaveCount(2);
 });

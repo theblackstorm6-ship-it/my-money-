@@ -257,7 +257,12 @@ function LegacyMethod({
           value={value}
           onChange={(e) => setValue(e.target.value)}
         >
-          {(["cash", "debit", "bank"] as const).map((c) => (
+          {value === "bank" && (
+            <option value="bank">
+              {tr("legacyChannel")}: {tr("bank")}
+            </option>
+          )}
+          {(["cash", "debit"] as const).map((c) => (
             <option value={c} key={c}>
               {tr(c)}
             </option>

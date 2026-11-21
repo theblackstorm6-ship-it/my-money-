@@ -1,3 +1,8 @@
+import {
+  CalendarField,
+  monthlyDate,
+  monthDistance,
+} from "../../components/ui/CalendarField";
 import { CreditWorkflowForm } from "./CreditWorkflowForm";
 import {
   NotesField,
@@ -42,7 +47,9 @@ export function SmartAdd({
 }) {
   const notesContext = useNotes();
   const operations = [
-    ["withdrawal", tr("withdrawal")],
+    ...(intent.event?.kind === "cash_advance"
+      ? [["credit_advance", tr("legacyRecords") + " · " + tr("m329")]]
+      : []),
     ["salary", tr("m322")],
     ["income", tr("m323")],
     ["obligation", tr("m324")],
@@ -50,22 +57,25 @@ export function SmartAdd({
     ["optional", tr("m326")],
     ["credit_purchase", tr("m327")],
     ["credit_installment", tr("m328")],
-    ["credit_advance", tr("m329")],
     ["credit_repay", tr("m330")],
     ["credit_opening", tr("m331")],
     ["credit_configure", tr("m332")],
     ["wish_create", tr("m333")],
-    ["account", tr("m334")],
   ];
 
   const [channel, setChannel] = useState(
-    (intent.type === "legacy_settle"
-      ? (intent.schedule?.payment_channel ?? "bank")
-      : undefined) ??
-      intent.payment?.payment_channel ??
-      intent.item?.payment_channel ??
-      intent.wish?.payment_channel ??
-      defaultPaymentChannel(),
+    ["pay", "payment_edit", "legacy_settle"].includes(intent.type)
+      ? intent.payment?.payment_channel === "cash" ||
+        intent.item?.payment_channel === "cash"
+        ? "cash"
+        : "debit"
+      : ((intent.type === "legacy_settle"
+          ? (intent.schedule?.payment_channel ?? "debit")
+          : undefined) ??
+          intent.payment?.payment_channel ??
+          intent.item?.payment_channel ??
+          intent.wish?.payment_channel ??
+          defaultPaymentChannel()),
   );
   const [legacyId, setLegacyId] = useState(""),
     [existingEvent, setExistingEvent] = useState(""),
@@ -232,6 +242,13 @@ export function SmartAdd({
         return;
       const form: Record<string, unknown> = Object.fromEntries(f.entries());
       delete form.amount;
+      if (
+        data.planner_version === 12 &&
+        ["pay", "payment_edit", "legacy_settle"].includes(type)
+      ) {
+        form.planner = true;
+        form.payment_channel = channel === "cash" ? "cash" : "debit";
+      }
       form.month = String(f.get("month") || month) + "-01";
       if (showAmount)
         form.amount_minor = parseMoney(String(f.get("amount") ?? "0"));
@@ -263,7 +280,11 @@ export function SmartAdd({
         form.method = kind === "income" ? "cash" : method;
         form.card_id = method === "cash" || kind === "income" ? null : cardId;
         form.periods = method === "credit" ? Number(f.get("periods") || 1) : 1;
-        form.due_day = Number(f.get("due_day") || 1);
+        const chosenDate = String(f.get("due_date"));
+        form.month = chosenDate.slice(0, 7) + "-01";
+        form.due_day = Number(
+          f.get("due_date_nominal_day") || chosenDate.slice(8, 10),
+        );
         if (type === "item_edit") form.series_id = item!.series_id;
         if (type === "salary" && f.get("existing_income")) {
           action = "item_edit";
@@ -281,7 +302,7 @@ export function SmartAdd({
       if (isPay) {
         form.series_id = item!.series_id;
         form.first_due = String(f.get("first_due") || "") || null;
-        form.date = cairoDate();
+        form.date = String(f.get("date") || cairoDate());
         if (existingEvent) form.existing_event_id = existingEvent;
       }
       if ((isRule && kind !== "income") || isWish) {
@@ -329,9 +350,16 @@ export function SmartAdd({
         form.available_minor = profile
           ? 0
           : parseMoney(String(f.get("available")));
-        form.statement_day = Number(f.get("statement_day"));
-        form.due_day = Number(f.get("due_day"));
-        form.due_offset = Number(f.get("due_offset"));
+        const close = String(f.get("statement_date")),
+          due = String(f.get("payment_due_date"));
+        if (due <= close) throw new Error("Invalid billing dates");
+        form.statement_day = Number(
+          f.get("statement_date_nominal_day") || close.slice(8, 10),
+        );
+        form.due_day = Number(
+          f.get("payment_due_date_nominal_day") || due.slice(8, 10),
+        );
+        form.due_offset = monthDistance(close, due);
         form.advance_fee_minor = parseMoney(
           String(f.get("advance_fee") || "0"),
         );
@@ -550,6 +578,15 @@ export function SmartAdd({
       ) : (
         <form key={type} onSubmit={submit}>
           <fieldset disabled={busy} className="smart-fields">
+            {["pay", "payment_edit", "legacy_settle"].includes(type) && (
+              <CalendarField
+                label={tr("paymentDate")}
+                name="date"
+                defaultValue={intent.payment?.payment_date ?? cairoDate()}
+                max={cairoDate()}
+                required
+              />
+            )}
             {type === "contribution" && <p>{tr("m353")}</p>}
             {item?.cancelled && <p className="notice">{tr("m354")}</p>}
             {(isRule ||
@@ -563,7 +600,13 @@ export function SmartAdd({
                 "legacy_contract_edit",
               ].includes(type)) && (
               <label>
-                {tr("m057")}
+                {tr(
+                  isWish
+                    ? "purchaseName"
+                    : kind === "obligation"
+                      ? "itemName"
+                      : "descriptionName",
+                )}
                 <input
                   name="title"
                   required
@@ -576,6 +619,8 @@ export function SmartAdd({
                     (type === "salary" ? tr("m355") : "")
                   }
                   autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
                 />
               </label>
             )}
@@ -622,17 +667,7 @@ export function SmartAdd({
                   {tr("m358")}
                 </label>
               )}
-            {isRule && (
-              <label>
-                {tr("m086")}
-                <input
-                  name="month"
-                  type="month"
-                  defaultValue={month}
-                  required
-                />
-              </label>
-            )}
+
             {type === "item_edit" && (
               <label>
                 {tr("m359")}
@@ -741,15 +776,13 @@ export function SmartAdd({
                     required
                   />
                 </label>
-                <label>
-                  {tr("m062")}
-                  <input
-                    name="start_date"
-                    type="date"
-                    defaultValue={contract?.start_date}
-                    required
-                  />
-                </label>
+                <CalendarField
+                  label={tr("m062")}
+                  name="start_date"
+
+                  defaultValue={contract?.start_date}
+                  required
+                />
                 {contract?.kind === "association" && (
                   <label>
                     {tr("m370")}
@@ -833,17 +866,24 @@ export function SmartAdd({
             )}
             {isRule && (
               <>
-                <label>
-                  {tr("m378")}
-                  <input
-                    name="due_day"
-                    type="number"
-                    min="1"
-                    max="31"
-                    defaultValue={item?.due_day ?? 1}
-                    required
-                  />
-                </label>
+                <CalendarField
+                  label={tr("dueDate")}
+                  name="due_date"
+                  key={existingIncome || item?.series_id || type}
+                  defaultValue={
+                    item?.due_date ??
+                    data.items.find((i) => i.series_id === existingIncome)
+                      ?.due_date ??
+                    monthlyDate(month, 1)
+                  }
+                  nominalDay={
+                    item?.due_day ??
+                    data.items.find((i) => i.series_id === existingIncome)
+                      ?.due_day ??
+                    1
+                  }
+                  required
+                />
                 {!["salary", "contribution"].includes(type) && (
                   <label className="check-label">
                     <input
@@ -876,7 +916,7 @@ export function SmartAdd({
                 {tr("m381")}
                 <select
                   aria-label={tr("m381")}
-                  value={method === "cash" ? channel : method}
+                  value={method === "cash" ? channel : "visa"}
                   onChange={(e) => {
                     const v = e.target.value;
                     if (["cash", "debit", "bank", "split"].includes(v)) {
@@ -887,15 +927,32 @@ export function SmartAdd({
                 >
                   <option value="cash">{tr("cash")}</option>
                   <option value="debit">{tr("debit")}</option>
-                  <option value="bank">{tr("bank")}</option>
-                  <option value="split">{tr("split")}</option>
+                  {channel === "bank" && (
+                    <option value="bank">
+                      {tr("legacyChannel")}: {tr("bank")}
+                    </option>
+                  )}
+                  {channel === "split" && (
+                    <option value="split">
+                      {tr("legacyChannel")}: {tr("split")}
+                    </option>
+                  )}
                   {data.profiles.length > 0 && (
                     <option value="visa">{tr("m383")}</option>
                   )}
-                  {data.profiles.length > 0 && (
-                    <option value="credit">{tr("m384")}</option>
-                  )}
                 </select>
+              </label>
+            )}
+            {(isWish || (isRule && kind !== "income")) && method !== "cash" && (
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={method === "credit"}
+                  onChange={(e) =>
+                    setMethod(e.target.checked ? "credit" : "visa")
+                  }
+                />
+                {tr("m384")}
               </label>
             )}
             {((isRule && kind !== "income") || isWish) &&
@@ -924,7 +981,7 @@ export function SmartAdd({
                       setChannel(e.target.value as typeof channel)
                     }
                   >
-                    {(["cash", "debit", "bank", "split"] as const).map((c) => (
+                    {(["cash", "debit"] as const).map((c) => (
                       <option key={c} value={c}>
                         {tr(c)}
                       </option>
@@ -963,7 +1020,7 @@ export function SmartAdd({
                   value={channel}
                   onChange={(e) => setChannel(e.target.value as typeof channel)}
                 >
-                  {(["cash", "debit", "bank"] as const).map((c) => (
+                  {(["cash", "debit"] as const).map((c) => (
                     <option key={c} value={c}>
                       {tr(c)}
                     </option>
@@ -979,7 +1036,7 @@ export function SmartAdd({
                   value={channel}
                   onChange={(e) => setChannel(e.target.value as typeof channel)}
                 >
-                  {(["cash", "debit", "bank"] as const).map((c) => (
+                  {(["cash", "debit"] as const).map((c) => (
                     <option key={c} value={c}>
                       {tr(c)}
                     </option>
@@ -1065,16 +1122,14 @@ export function SmartAdd({
               "credit_installment",
               "credit_advance",
             ].includes(type) && (
-              <label>
-                {tr("m388")}
-                <input
-                  name="date"
-                  type="date"
-                  defaultValue={cairoDate()}
-                  max={cairoDate()}
-                  required
-                />
-              </label>
+              <CalendarField
+                label={tr("m388")}
+                name="date"
+
+                defaultValue={cairoDate()}
+                max={cairoDate()}
+                required
+              />
             )}
             {([
               "credit_purchase",
@@ -1084,35 +1139,25 @@ export function SmartAdd({
               "credit_correct",
             ].includes(type) ||
               (isPay && item?.method !== "cash" && !existingEvent)) && (
-              <label>
-                {tr("m389")}
-                <input
-                  name="first_due"
-                  type="date"
-                  required={type === "credit_opening" && !legacyId}
-                  defaultValue={undefined}
-                />
-              </label>
+              <CalendarField
+                label={tr("m389")}
+                name="first_due"
+
+                required={type === "credit_opening" && !legacyId}
+                defaultValue={undefined}
+              />
             )}
-            {(type === "credit_repay" ||
-              type === "credit_advance" ||
-              (isPay &&
-                (incomePay || item?.method === "cash") &&
-                (incomePay || channel !== "split")) ||
-              type === "legacy_settle" ||
-              type === "payment_edit" ||
-              type === "journal_edit") &&
-              selectCash(
-                type === "credit_advance" ? tr("m390") : tr("m335"),
-                "account_id",
-                (isPay && !incomePay) ||
-                  type === "legacy_settle" ||
-                  (type === "payment_edit" &&
-                    intent.payment?.source !== "credit")
-                  ? cash.filter(
-                      (a) => a.kind === (channel === "cash" ? "cash" : "bank"),
-                    )
-                  : cash,
+            {(type === "credit_advance" ||
+              type === "journal_edit" ||
+              (data.planner_version !== 12 &&
+                (["payment_edit", "legacy_settle", "credit_repay"].includes(
+                  type,
+                ) ||
+                  (isPay && item?.method === "cash")))) &&
+              selectCash(tr("m335"), "account_id")}
+            {data.planner_version !== 12 &&
+              ["pay", "payment_edit", "legacy_settle"].includes(type) && (
+                <p className="notice">{tr("plannerUpgrade")}</p>
               )}
             {type === "journal_edit" &&
               intent.transaction?.kind === "transfer" &&
@@ -1182,15 +1227,13 @@ export function SmartAdd({
                       {tr("m399")}
                       <input name="available" inputMode="decimal" required />
                     </label>
-                    <label>
-                      {tr("m400")}
-                      <input
-                        name="opening_due"
-                        type="date"
-                        defaultValue={month + "-01"}
-                        required
-                      />
-                    </label>
+                    <CalendarField
+                      label={tr("m400")}
+                      name="opening_due"
+
+                      defaultValue={month + "-01"}
+                      required
+                    />
                     <p className="muted small">{tr("m401")}</p>
                   </>
                 ) : (
@@ -1200,42 +1243,37 @@ export function SmartAdd({
                   </p>
                 )}
                 <div className="form-grid">
-                  <label>
-                    {tr("m404")}
-                    <input
-                      name="statement_day"
-                      type="number"
-                      min="1"
-                      max="31"
-                      defaultValue={profile?.statement_day ?? 20}
-                      required
-                    />
-                  </label>
-                  <label>
-                    {tr("m405")}
-                    <input
-                      name="due_day"
-                      type="number"
-                      min="1"
-                      max="31"
-                      defaultValue={profile?.due_day ?? 10}
-                      required
-                    />
-                  </label>
+                  <CalendarField
+                    label={tr("closingDate")}
+                    name="statement_date"
+                    defaultValue={monthlyDate(
+                      month,
+                      profile?.statement_day ?? 20,
+                    )}
+                    nominalDay={profile?.statement_day ?? 20}
+                    required
+                  />
+                  <CalendarField
+                    label={tr("ccPaymentDue")}
+                    name="payment_due_date"
+                    defaultValue={monthlyDate(
+                      new Date(
+                        Date.UTC(
+                          Number(month.slice(0, 4)),
+                          Number(month.slice(5, 7)) -
+                            1 +
+                            (profile?.due_offset ?? 1),
+                          1,
+                        ),
+                      )
+                        .toISOString()
+                        .slice(0, 7),
+                      profile?.due_day ?? 10,
+                    )}
+                    nominalDay={profile?.due_day ?? 10}
+                    required
+                  />
                 </div>
-                <label>
-                  {tr("m406")}
-                  <select
-                    aria-label={tr("m406")}
-                    name="due_offset"
-                    defaultValue={profile?.due_offset ?? 1}
-                  >
-                    <option value="0">{tr("m407")}</option>
-                    <option value="1">{tr("m300")}</option>
-                    <option value="2">{tr("m408")}</option>
-                    <option value="3">{tr("m409")}</option>
-                  </select>
-                </label>
                 <details>
                   <summary>{tr("m410")}</summary>
                   <label>

@@ -72,7 +72,7 @@ begin
  perform pg_temp.assert_credit(not exists(select 1 from public.credit_due_state where paid_minor::numeric>gross_minor::numeric),'no overallocated installment');
  perform pg_temp.assert_credit(not exists(select 1 from public.transactions t join public.ledger_entries le on le.transaction_id=t.id group by t.id having sum(le.amount_minor)<>0),'all ledger entries balance');
  payload:=public.export_finance();txt:=payload::text;perform public.data_command(gen_random_uuid(),'restore',jsonb_build_object('payload_text',txt,'sha256',encode(sha256(convert_to(txt,'UTF8')),'hex')));
- perform pg_temp.assert_credit(payload->>'schema_version'='11','version 11 export/restore preserves new category and statement fields');
+ perform pg_temp.assert_credit(payload->>'schema_version'='12','version 12 export/restore preserves new category and statement fields');
 end$$;
 select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
 do $$begin

@@ -33,6 +33,7 @@ export function Wishlist({
   const [simMonth, setSimMonth] = useState(month),
     [amount, setAmount] = useState(""),
     [method, setMethod] = useState("cash"),
+    [channel, setChannel] = useState("cash"),
     [periods, setPeriods] = useState(3),
     [card, setCard] = useState("");
   const command = useCommand("salary_command", async () => {
@@ -49,6 +50,7 @@ export function Wishlist({
     setSimMonth(month);
     setAmount(String(w.amount_minor / 100));
     setMethod(w.method);
+    setChannel(w.payment_channel ?? "cash");
     setPeriods(w.periods);
     setCard(w.card_id ?? data.profiles[0]?.card_id ?? "");
     setResult(null);
@@ -67,6 +69,7 @@ export function Wishlist({
           month: simMonth + "-01",
           amount_minor: parseMoney(amount),
           method,
+          payment_channel: method === "cash" ? channel : null,
           periods,
           card_id: method === "cash" ? null : card,
         },
@@ -262,21 +265,39 @@ export function Wishlist({
               {tr("m448")}
               <select
                 aria-label={tr("m448")}
-                value={method}
+                value={method === "cash" ? channel : "visa"}
                 onChange={(e) => {
-                  setMethod(e.target.value);
+                  const v = e.target.value;
+                  if (v === "cash" || v === "debit") {
+                    setMethod("cash");
+                    setChannel(v);
+                  } else setMethod(v);
                   setResult(null);
                 }}
               >
-                <option value="cash">{tr("m033")}</option>
+                <option value="cash">{tr("cash")}</option>
+                <option value="debit">{tr("debit")}</option>
+                {["bank", "split"].includes(channel) && (
+                  <option value={channel}>{tr("legacyChannel")}</option>
+                )}
                 {data.profiles.length > 0 && (
                   <option value="visa">{tr("m449")}</option>
                 )}
-                {data.profiles.length > 0 && (
-                  <option value="credit">{tr("m450")}</option>
-                )}
               </select>
             </label>
+            {method !== "cash" && (
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={method === "credit"}
+                  onChange={(e) => {
+                    setMethod(e.target.checked ? "credit" : "visa");
+                    setResult(null);
+                  }}
+                />
+                {tr("m384")}
+              </label>
+            )}
             {method !== "cash" && (
               <label>
                 {tr("m451")}
@@ -344,6 +365,7 @@ export function Wishlist({
                     month: simMonth + "-01",
                     amount_minor: parseMoney(amount),
                     method,
+                    payment_channel: method === "cash" ? channel : null,
                     periods: method === "credit" ? periods : 1,
                     card_id: method === "cash" ? null : card,
                   })

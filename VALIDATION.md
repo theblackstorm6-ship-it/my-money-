@@ -1,3 +1,17 @@
+# Release 3.7.0 — salary planner validation (21 November 2026)
+
+Current scope: account-free Cash/Debit confirmations and credit repayment, native date selection/weekday display, contextual descriptions, simplified everyday navigation. [Migration and rollout instructions](docs/SALARY-PLANNER.md).
+
+- 49 Vitest tests passed; type checking and production build passed.
+- 13 browser/PWA regression tests passed (Arabic/English, font sizes, 320px layouts, offline shell/private API exclusions).
+- 2 browser scenarios against real **local** PostgreSQL/PostgREST passed: salary/Cash/Debit planning and confirmations with reload; credit purchases, protected edits/refunds, installments, payment retry and statement reconciliation.
+- 46 PostgreSQL credit/planner assertions passed, including both additive upgrade sentinels, every old financial row/Auth preservation, Cash/Debit correction, actual payment-month deduplication, no-wallet repayment, RLS isolation, rollback and version-12 backup round trip. Both readiness files returned seven true checks each.
+- 32 notes database assertions passed. The existing salary/phase regression suite passed 224 assertions; original foundation integration tests also passed.
+
+All database execution used disposable local containers with synthetic identities. No hosted financial data, Auth or configuration was changed. Actual iPhone/Safari picker behavior and the hosted migration remain manual verification steps. New account-free payment forms are gated by `planner_version=12`; existing payment forms remain available before the migration. Legacy ledger/account APIs are retained, not rewritten into new assets.
+
+---
+
 # My Money 3.3.0 — validation evidence
 
 Scope: the user's Salary Forecast & Credit Card Planner redesign, implemented on the existing `feature/salary-first-credit-forecast` branch / PR #1. Existing Supabase/Auth/owner/ledger/PWA/deployment configuration remains. `main` is not merged or deployed by this work.

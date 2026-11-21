@@ -28,10 +28,7 @@ import { RecoveryBanner } from "../../components/ui/RecoveryBanner";
 import { ErrorMessage } from "../../components/ui/State";
 import { SalaryForecast } from "../monthly-planner/SalaryForecast";
 import { DataTools } from "../settings/DataTools";
-import { AccountList } from "../accounts/AccountList";
 import { TransactionHistory } from "../transactions/TransactionHistory";
-import { Obligations } from "../debts/Obligations";
-import { Reports } from "../reports/Reports";
 import { ManagementActions } from "./RecordActions";
 import { Income } from "./Income";
 import { Budget } from "./Budget";
@@ -322,7 +319,7 @@ export function Workspace({
                       savePaymentChannel(v);
                     }}
                   >
-                    {(["cash", "debit", "bank", "split"] as const).map((v) => (
+                    {(["cash", "debit"] as const).map((v) => (
                       <option key={v} value={v}>
                         {tr(v)}
                       </option>
@@ -349,9 +346,6 @@ export function Workspace({
                   {tr("m475")}
                 </label>
                 <button onClick={() => setTab("cards")}>{tr("m476")}</button>
-                <button onClick={() => setIntent({ type: "account" })}>
-                  {tr("m477")}
-                </button>
                 <button
                   className="quiet"
                   onClick={async () => {
@@ -423,24 +417,12 @@ export function Workspace({
                 </section>
               )}
               <details className="panel">
-                <summary>{tr("m493")}</summary>
-                <p>{tr("m494")}</p>
-                <button onClick={() => setIntent({ type: "transaction" })}>
-                  {tr("m495")}
-                </button>
-                <AccountList accounts={finance.accounts} online={online} />
+                <summary>{tr("legacyRecords")}</summary>
                 <TransactionHistory
                   accounts={finance.accounts}
                   transactions={finance.transactions}
                   reversedIds={salary.data?.reversed_journal_ids}
                   linkedIds={salary.data?.linked_journal_ids}
-                  onEdit={(t) =>
-                    setIntent({ type: "journal_edit", transaction: t })
-                  }
-                  onCancel={(t) => {
-                    if (window.confirm(tr("m496")))
-                      void command.run("journal_cancel", { id: t.id });
-                  }}
                 />
                 <section className="panel">
                   <h2>{tr("m497")}</h2>
@@ -481,14 +463,6 @@ export function Workspace({
                     </div>
                   ))}
                 </section>
-                <Obligations
-                  key={version}
-                  accounts={finance.accounts.filter(
-                    (a) => a.kind !== "credit_card",
-                  )}
-                  onRefresh={refresh}
-                />
-                <Reports refreshToken={version} />
               </details>
             </>
           ) : salary.loading && !salary.data ? (

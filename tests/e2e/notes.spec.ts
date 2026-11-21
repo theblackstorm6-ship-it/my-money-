@@ -15,11 +15,9 @@ test("multiline notes and all Smart Add forms respect English, narrow phones and
   await page.getByLabel("اللغة", { exact: true }).selectOption("en");
   await page.getByRole("button", { name: "Budget", exact: true }).click();
   await page.setViewportSize({ width: 320, height: 844 });
-  const item = page
-    .locator(".budget-tile")
-    .filter({
-      has: page.getByRole("heading", { name: "Notes obligation", exact: true }),
-    });
+  const item = page.locator(".budget-tile").filter({
+    has: page.getByRole("heading", { name: "Notes obligation", exact: true }),
+  });
   await expect(item.locator(".note-text")).toContainText(
     "<img src=x onerror=alert(1)>",
   );
@@ -36,7 +34,6 @@ test("multiline notes and all Smart Add forms respect English, narrow phones and
     .getByRole("button", { name: "Close Smart Add", exact: true })
     .click();
   for (const operation of [
-    "withdrawal",
     "salary",
     "income",
     "obligation",
@@ -44,12 +41,10 @@ test("multiline notes and all Smart Add forms respect English, narrow phones and
     "optional",
     "credit_purchase",
     "credit_installment",
-    "credit_advance",
     "credit_repay",
     "credit_opening",
     "credit_configure",
     "wish_create",
-    "account",
   ]) {
     await page.getByRole("button", { name: "Smart Add", exact: true }).click();
     const dialog = page.getByRole("dialog");

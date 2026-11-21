@@ -1,6 +1,6 @@
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
-import { t as tr } from "../../lib/i18n";
+import { t as tr, formatDate } from "../../lib/i18n";
 import { useState } from "react";
 import { useCommand } from "../../hooks/useRows";
 import { supabase } from "../../lib/supabase/client";
@@ -117,7 +117,11 @@ export function PaymentList({
       .eq("id", p.card_event_id)
       .single();
     if (r.error) setError(tr("m316"));
-    else onAdd({ type: "credit_correct", event: r.data });
+    else
+      onAdd({
+        type: p.source === "credit" ? "credit_repay" : "credit_correct",
+        event: r.data,
+      });
   }
   return (
     <>
@@ -133,6 +137,7 @@ export function PaymentList({
             <div className="grow">
               <strong>{p.title}</strong>
               <p>{M(p.amount_minor)}</p>
+              {p.payment_date && <small>{formatDate(p.payment_date)}</small>}
               <ItemNotes
                 entity={
                   p.card_event_id || p.source === "credit"

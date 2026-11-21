@@ -1672,3 +1672,8 @@ summary {
     min-height: 0;
   }
 }
+
+/* Native iPhone calendars stay within the modal at every accessible text size. */
+.calendar-field { min-width: 0; }
+.calendar-field input[type="date"] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.calendar-field .muted { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.6; }
