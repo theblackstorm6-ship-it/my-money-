@@ -451,6 +451,46 @@ export function Cards({
                             event={e as ReliableCreditEvent}
                           />
                         )}
+                        {enhanced &&
+                          !e.cancelled &&
+                          ["purchase", "installment"].includes(e.kind) &&
+                          (BigInt((e as ReliableCreditEvent).refunded_minor) >
+                            0n ||
+                            BigInt((e as ReliableCreditEvent).paid_minor) >
+                              0n) && (
+                            <div className="chips">
+                              {BigInt(
+                                (e as ReliableCreditEvent).refunded_minor,
+                              ) > 0n && (
+                                <>
+                                  <span className="badge">
+                                    {tr(
+                                      BigInt(
+                                        (e as ReliableCreditEvent).net_minor,
+                                      ) === 0n
+                                        ? "ccFullyRefunded"
+                                        : "ccPartiallyRefunded",
+                                    )}
+                                    :{" "}
+                                    {M(
+                                      (e as ReliableCreditEvent).refunded_minor,
+                                    )}
+                                  </span>
+                                  <small>
+                                    {tr("ccNetTotal")}:{" "}
+                                    {M((e as ReliableCreditEvent).net_minor)}
+                                  </small>
+                                </>
+                              )}
+                              {BigInt((e as ReliableCreditEvent).paid_minor) >
+                                0n && (
+                                <span className="badge">
+                                  {tr("ccAllocatedPayment")}:{" "}
+                                  {M((e as ReliableCreditEvent).paid_minor)}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         <p>
                           {names[e.kind]} · {formatDate(e.event_date)} ·{" "}
                           {M(e.amount_minor)}

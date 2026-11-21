@@ -2804,8 +2804,8 @@
     "en": "This action records a refund for the purchase net of prior refunds, potentially leaving card credit if already paid. Statements and payments are retained."
   },
   "ccCancelUnpaid": {
-    "ar": "سيتم عكس القيد وإلغاء الاستحقاقات التابعة له، مع بقاء العملية الأصلية في السجل.",
-    "en": "The ledger posting and associated dues will be reversed. The original transaction remains in history."
+    "ar": "سيُلغى أثر العملية على رصيد البطاقة واستحقاقاتها والحساب المرتبط بها، مع بقاء العملية الأصلية محفوظة في السجل.",
+    "en": "The effect on the card balance, related dues and linked account will be undone. The original transaction remains in history."
   },
   "ccStopExplanation": {
     "ar": "إنهاء الخطة لا يُسقط الدين وحده. استخدم هذا الإجراء فقط إذا أكد البنك أو التاجر إلغاء/استرداد الأقساط غير المدفوعة. الأقساط المدفوعة تبقى محفوظة. للسداد المبكر استخدم سداد البطاقة.",
@@ -2986,5 +2986,17 @@
   "ccReschedule": {
     "ar": "تعديل جدول الأقساط غير المدفوعة",
     "en": "Edit unpaid installment schedule"
+  },
+  "ccFullyRefunded": {
+    "ar": "استرداد كامل",
+    "en": "Fully refunded"
+  },
+  "ccPartiallyRefunded": {
+    "ar": "استرداد جزئي",
+    "en": "Partially refunded"
+  },
+  "ccAllocatedPayment": {
+    "ar": "سداد فعلي موزّع على العملية",
+    "en": "Actual payment allocated to this transaction"
   }
 }
