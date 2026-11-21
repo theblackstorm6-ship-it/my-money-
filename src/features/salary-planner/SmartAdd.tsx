@@ -352,7 +352,7 @@ export function SmartAdd({
           : parseMoney(String(f.get("available")));
         const close = String(f.get("statement_date")),
           due = String(f.get("payment_due_date"));
-        if (due <= close) throw new Error("Invalid billing dates");
+        if (due < close) throw new Error("Invalid billing dates");
         form.statement_day = Number(
           f.get("statement_date_nominal_day") || close.slice(8, 10),
         );
