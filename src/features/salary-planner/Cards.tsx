@@ -1,3 +1,4 @@
+import type { CardDetails, ReliableCreditEvent } from "./CreditWorkflowForm";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatDate } from "../../lib/i18n";
@@ -41,10 +42,24 @@ export function Cards({
   const [selected, setSelected] = useState(""),
     [events, setEvents] = useState<CreditEvent[]>([]),
     [offset, setOffset] = useState(0),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [details, setDetails] = useState<CardDetails | null>(null),
+    [loading, setLoading] = useState(false),
+    [retry, setRetry] = useState(0);
+  const enhanced = data.credit_workflow_version === 11;
   const card =
     data.profiles.find((c) => c.card_id === selected) ?? data.profiles[0];
+  const visibleEvents = events.filter((e) => e.card_id === card?.card_id);
   async function editEvent(e: CreditEvent, undo = false) {
+    if (
+      enhanced &&
+      ["purchase", "installment", "opening", "repayment", "refund"].includes(
+        e.kind,
+      )
+    ) {
+      onAdd({ type: "credit_correct", event: e });
+      return;
+    }
     if (e.kind === "correction") {
       const r = await supabase!
         .from("credit_events")
@@ -77,19 +92,38 @@ export function Cards({
   };
   useEffect(() => {
     let live = true;
-    if (!card) return;
+    setEvents([]);
+    setDetails(null);
+    setError("");
+    if (!card) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     void (async () => {
-      const r = await supabase!
-        .from("credit_events")
-        .select("*")
-        .eq("card_id", card.card_id)
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(offset, offset + 49);
+      const r = enhanced
+        ? await supabase!.rpc("credit_card_details", {
+            p_card_id: card.card_id,
+            p_offset: offset,
+          })
+        : await supabase!
+            .from("credit_events")
+            .select("*")
+            .eq("card_id", card.card_id)
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(offset, offset + 49);
       if (live) {
-        if (r.error) setError(tr("m226"));
-        else {
-          setEvents(r.data ?? []);
+        setLoading(false);
+        if (r.error) {
+          setEvents([]);
+          setDetails(null);
+          setError(tr("ccLoadError"));
+        } else {
+          if (enhanced) {
+            setDetails(r.data as CardDetails);
+            setEvents((r.data as CardDetails).events);
+          } else setEvents(r.data ?? []);
           setError("");
         }
       }
@@ -97,7 +131,7 @@ export function Cards({
     return () => {
       live = false;
     };
-  }, [card?.card_id, offset, revision]);
+  }, [card?.card_id, offset, revision, enhanced, retry]);
   return (
     <>
       <div className="section-intro">
@@ -129,6 +163,7 @@ export function Cards({
             </button>
           </div>
         ))}
+      {!enhanced && <p className="notice">{tr("ccMigration")}</p>}
       {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
       {data.profiles.length ? (
         <>
@@ -190,59 +225,153 @@ export function Cards({
                   ⚙
                 </button>
               </div>
-              <section className="panel">
-                <ManagementActions
-                  busy={command.busy}
-                  onEdit={() =>
-                    onAdd({ type: "credit_configure", profile: card })
-                  }
-                  onDelete={() => {
-                    if (window.confirm(tr("m239")))
-                      void command.run("card_archive", {
-                        card_id: card.card_id,
-                      });
-                  }}
-                  onCancel={() => {
-                    if (window.confirm(tr("m240")))
-                      void command.run("card_archive", {
-                        card_id: card.card_id,
-                      });
-                  }}
-                  cancelLabel={tr("m241")}
-                />
-                <p className="small muted">{tr("m242")}</p>
-                <h2>{tr("m243")}</h2>
-                <p>
-                  {BigInt(card.balance_minor) > 0n ? tr("m244") : tr("m245")}:{" "}
-                  <strong>
-                    {M(
-                      BigInt(card.balance_minor) > 0n
-                        ? card.balance_minor
-                        : -BigInt(card.balance_minor),
+              {enhanced &&
+                details &&
+                details.profile.card_id === card.card_id && (
+                  <section
+                    className="panel credit-overview"
+                    aria-label={tr("ccOverview")}
+                  >
+                    <h2>{details.profile.name}</h2>
+                    <div className="credit-metrics">
+                      <div>
+                        <span>{tr("ccLimit")}</span>
+                        <strong>{M(details.profile.limit_minor)}</strong>
+                      </div>
+                      <div>
+                        <span>{tr("ccAvailable")}</span>
+                        <strong>{M(details.profile.available_minor)}</strong>
+                      </div>
+                      <div>
+                        <span>{tr("ccOutstanding")}</span>
+                        <strong>
+                          {M(
+                            BigInt(details.profile.balance_minor) < 0n
+                              ? -BigInt(details.profile.balance_minor)
+                              : 0n,
+                          )}
+                        </strong>
+                      </div>
+                      {BigInt(details.profile.balance_minor) > 0n && (
+                        <div>
+                          <span>{tr("ccCreditBalance")}</span>
+                          <strong>{M(details.profile.balance_minor)}</strong>
+                        </div>
+                      )}
+                      <div>
+                        <span>{tr("ccBankStatement")}</span>
+                        <strong>
+                          {details.statement?.bank_reported
+                            ? M(details.statement.closing_minor)
+                            : tr("ccNotEntered")}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>{tr("ccStatementRemaining")}</span>
+                        <strong>
+                          {details.statement?.bank_reported
+                            ? M(details.statement.remaining_minor)
+                            : "—"}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>{tr("ccMinimum")}</span>
+                        <strong>
+                          {details.statement?.minimum_minor != null
+                            ? M(details.statement.minimum_minor)
+                            : tr("ccNotSet")}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>{tr("ccPaymentDue")}</span>
+                        <strong>
+                          {details.statement?.due_date || details.next_due
+                            ? formatDate(
+                                details.statement?.due_date ?? details.next_due,
+                              )
+                            : tr("ccSeeSchedule")}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>{tr("ccNextClosing")}</span>
+                        <strong>{formatDate(details.next_closing)}</strong>
+                      </div>
+                    </div>
+                    {details.statement && (
+                      <ItemNotes entity="statement" id={details.statement.id} />
                     )}
-                  </strong>
-                </p>
-                {BigInt(card.unallocated_remaining_minor) > 0n && (
-                  <div className="notice">
-                    <strong>
-                      {tr("m246")} {M(card.unallocated_remaining_minor)}
-                    </strong>
-                    <p>
-                      {tr("m247")} {card.opening_due}
-                      {tr("m248")}
-                    </p>
+                    <p className="small muted">{tr("ccStatementDistinct")}</p>
+                    {details.statement && !details.statement.bank_reported && (
+                      <p className="small muted">{tr("ccComputedStatement")}</p>
+                    )}
                     <button
                       onClick={() =>
                         onAdd({
-                          type: "credit_opening",
+                          type: "credit_statement",
                           accountId: card.card_id,
                         })
                       }
                     >
-                      {tr("m249")}
+                      {tr("ccRecordStatement")}
                     </button>
-                  </div>
+                  </section>
                 )}
+              <section className="panel">
+                <details open={!enhanced}>
+                  <summary>{tr("ccAdvancedCard")}</summary>
+                  <ManagementActions
+                    busy={command.busy}
+                    onEdit={() =>
+                      onAdd({ type: "credit_configure", profile: card })
+                    }
+                    onDelete={() => {
+                      if (window.confirm(tr("m239")))
+                        void command.run("card_archive", {
+                          card_id: card.card_id,
+                        });
+                    }}
+                    onCancel={() => {
+                      if (window.confirm(tr("m240")))
+                        void command.run("card_archive", {
+                          card_id: card.card_id,
+                        });
+                    }}
+                    cancelLabel={tr("m241")}
+                  />
+                  <p className="small muted">{tr("m242")}</p>
+                  <h2>{tr("m243")}</h2>
+                  <p>
+                    {BigInt(card.balance_minor) > 0n ? tr("m244") : tr("m245")}:{" "}
+                    <strong>
+                      {M(
+                        BigInt(card.balance_minor) > 0n
+                          ? card.balance_minor
+                          : -BigInt(card.balance_minor),
+                      )}
+                    </strong>
+                  </p>
+                  {BigInt(card.unallocated_remaining_minor) > 0n && (
+                    <div className="notice">
+                      <strong>
+                        {tr("m246")} {M(card.unallocated_remaining_minor)}
+                      </strong>
+                      <p>
+                        {tr("m247")} {card.opening_due}
+                        {tr("m248")}
+                      </p>
+                      <button
+                        onClick={() =>
+                          onAdd({
+                            type: "credit_opening",
+                            accountId: card.card_id,
+                          })
+                        }
+                      >
+                        {tr("m249")}
+                      </button>
+                    </div>
+                  )}
+                </details>
                 <h3>{tr("m250")}</h3>
                 {data.credit_dues
                   .filter((d) => d.card_id === card.card_id)
@@ -264,7 +393,7 @@ export function Cards({
                           {d.source === "planned" ? tr("m251") : tr("m143")}
                         </small>
                       </div>
-                      {d.source === "posted" && d.id && (
+                      {!enhanced && d.source === "posted" && d.id && (
                         <button
                           className="quiet danger"
                           disabled={command.busy}
@@ -289,24 +418,54 @@ export function Cards({
               </section>
               <section className="panel">
                 <h2>{tr("m255")}</h2>
-                {error && <ErrorMessage>{error}</ErrorMessage>}
-                {events.length ? (
-                  events.map((e) => (
+                {error && (
+                  <>
+                    <ErrorMessage>{error}</ErrorMessage>
+                    <button onClick={() => setRetry((n) => n + 1)}>
+                      {tr("ccRetry")}
+                    </button>
+                  </>
+                )}
+                {loading && <p role="status">{tr("ccLoading")}</p>}
+                {visibleEvents.length ? (
+                  visibleEvents.map((e) => (
                     <article
                       className={
                         "event-line " + (e.cancelled ? "cancelled" : "")
                       }
                       key={e.id}
+                      data-event-kind={e.kind}
+                      data-event-id={e.id}
                     >
                       <div>
                         <strong>{e.title}</strong>
                         <ItemNotes entity="credit_event" id={e.id} />
+                        {enhanced && (e as ReliableCreditEvent).category && (
+                          <small>
+                            {tr("ccCategory")}:{" "}
+                            {(e as ReliableCreditEvent).category}
+                          </small>
+                        )}
+                        {enhanced && e.kind === "installment" && (
+                          <InstallmentSummary
+                            event={e as ReliableCreditEvent}
+                          />
+                        )}
                         <p>
                           {names[e.kind]} · {formatDate(e.event_date)} ·{" "}
                           {M(e.amount_minor)}
                           {e.cancelled ? tr("m256") : ""}
                         </p>
                       </div>
+                      {enhanced && (
+                        <button
+                          onClick={() =>
+                            onAdd({ type: "credit_details", event: e })
+                          }
+                        >
+                          {tr("ccDetails")}
+                        </button>
+                      )}
                       {!e.cancelled && (
                         <div className="row-actions">
                           {["purchase", "installment"].includes(e.kind) && (
@@ -320,31 +479,70 @@ export function Cards({
                               </button>
                             </>
                           )}
-                          <ManagementActions
-                            busy={command.busy}
-                            onEdit={() => void editEvent(e)}
-                            onDelete={() => cancelEvent(e, true)}
-                            onCancel={() => cancelEvent(e)}
-                            onStop={
-                              ["purchase", "installment"].includes(e.kind)
-                                ? () => {
-                                    if (window.confirm(tr("m257")))
-                                      void command.run("credit_plan_stop", {
-                                        event_id: e.id,
-                                        month: data.month,
-                                      });
+                          {enhanced && e.kind === "correction" ? (
+                            <button onClick={() => void editEvent(e)}>
+                              {tr("ccOpenOriginal")}
+                            </button>
+                          ) : enhanced ? (
+                            <>
+                              <button onClick={() => void editEvent(e)}>
+                                {tr("m303")}
+                              </button>
+                              <button
+                                className="quiet danger"
+                                onClick={() => cancelEvent(e)}
+                              >
+                                {tr("ccCancelAction")}
+                              </button>
+                              {["installment", "opening"].includes(e.kind) && (
+                                <button
+                                  onClick={() =>
+                                    onAdd({
+                                      type: "credit_reschedule",
+                                      event: e,
+                                    })
                                   }
-                                : undefined
-                            }
-                            stopLabel={tr("m258")}
-                          />
+                                >
+                                  {tr("ccReschedule")}
+                                </button>
+                              )}
+                              {e.kind === "installment" && (
+                                <button
+                                  onClick={() =>
+                                    onAdd({ type: "credit_stop", event: e })
+                                  }
+                                >
+                                  {tr("ccStopPlan")}
+                                </button>
+                              )}
+                            </>
+                          ) : (
+                            <ManagementActions
+                              busy={command.busy}
+                              onEdit={() => void editEvent(e)}
+                              onDelete={() => cancelEvent(e, true)}
+                              onCancel={() => cancelEvent(e)}
+                              onStop={
+                                ["purchase", "installment"].includes(e.kind)
+                                  ? () => {
+                                      if (window.confirm(tr("m257")))
+                                        void command.run("credit_plan_stop", {
+                                          event_id: e.id,
+                                          month: data.month,
+                                        });
+                                    }
+                                  : undefined
+                              }
+                              stopLabel={tr("m258")}
+                            />
+                          )}
                         </div>
                       )}
                     </article>
                   ))
-                ) : (
+                ) : !loading && !error ? (
                   <Empty>{tr("m259")}</Empty>
-                )}
+                ) : null}
                 <div className="actions">
                   <button
                     disabled={!offset}
@@ -353,7 +551,7 @@ export function Cards({
                     {tr("m260")}
                   </button>
                   <button
-                    disabled={events.length < 50}
+                    disabled={visibleEvents.length < 50}
                     onClick={() => setOffset((n) => n + 50)}
                   >
                     {tr("m261")}
@@ -367,5 +565,38 @@ export function Cards({
         <Empty>{tr("m262")}</Empty>
       )}
     </>
+  );
+}
+
+function InstallmentSummary({ event }: { event: ReliableCreditEvent }) {
+  const left = event.dues.filter((d) => BigInt(d.remaining_minor) > 0n);
+  const total = left.reduce((n, d) => n + BigInt(d.remaining_minor), 0n);
+  return (
+    <div className="installment-summary">
+      <p>
+        {tr("ccNextInstallment")}:{" "}
+        {left[0]
+          ? M(left[0].gross_minor) +
+            " · " +
+            tr("ccOutstanding") +
+            ": " +
+            M(left[0].remaining_minor) +
+            " · " +
+            formatDate(left[0].due_date)
+          : tr("ccSettled")}
+      </p>
+      <p>
+        {tr("ccScheduleLeft")}: {left.length} · {tr("ccRemainingTotal")}:{" "}
+        {M(total)}
+      </p>
+      <p>
+        {tr("ccCompletion")}: {formatDate(left.at(-1)?.due_date)}
+      </p>
+      {event.fee_minor > 0 && (
+        <p>
+          {tr("ccExplicitCharges")}: {M(event.fee_minor)}
+        </p>
+      )}
+    </div>
   );
 }

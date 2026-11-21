@@ -15,6 +15,7 @@ jobs:
       - run: npm run test:integration
       - run: npm run test:salary
       - run: npm run test:notes
+      - run: npm run test:credit
       - run: bash scripts/test-full-reset.sh
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

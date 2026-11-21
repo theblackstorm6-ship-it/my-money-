@@ -81,3 +81,7 @@ December cleanup is an optional administrator workflow, never part of migration 
 ### Optional notes (release 3.5.0)
 
 All supported financial entry forms include optional multiline notes. Cards and list rows show up to two lines with expansion, plus a metadata-only editor. Recurring notes support one month or the selected month forward, preserving earlier history. Notes use owner-protected Supabase persistence and version-10 JSON backups; migration 010 is required to enable writing. Existing financial calculations and authentication remain unchanged. See [UNIVERSAL-NOTES.md](UNIVERSAL-NOTES.md) for migration ordering and decisions.
+
+### Credit reliability (3.6.0)
+
+Simple card purchases and actual payments, audited edits/refunds/reversals, installment progress and merchant-confirmed termination, explicit bank statements and optional minimums, translated errors, stale-write protection and immediate data refresh. No automatic bank connection or inferred bank charges. Migration 011 adds backward-compatible APIs and nullable metadata; see [CREDIT-WORKFLOW.md](CREDIT-WORKFLOW.md) for safeguards, exact installation order, tested workflows and hosted verification limits.

@@ -2630,5 +2630,361 @@
   "allowPinchZoomHint": {
     "ar": "داخل التطبيق المثبّت فقط. تكبير إمكانية الوصول في iOS وأحجام الخط تظل متاحة.",
     "en": "For the installed app only. iOS accessibility Zoom and text-size settings remain available."
+  },
+  "ccLoading": {
+    "ar": "جارٍ تحديث البطاقة…",
+    "en": "Updating card…"
+  },
+  "ccLoadError": {
+    "ar": "تعذر تحميل بيانات البطاقة الحالية. أعد المحاولة قبل تعديل أي عملية.",
+    "en": "Could not load current card data. Retry before editing a transaction."
+  },
+  "ccRetry": {
+    "ar": "إعادة المحاولة",
+    "en": "Retry"
+  },
+  "ccOverview": {
+    "ar": "ملخص البطاقة",
+    "en": "Card overview"
+  },
+  "ccLimit": {
+    "ar": "الحد الائتماني",
+    "en": "Credit limit"
+  },
+  "ccAvailable": {
+    "ar": "المتاح للشراء",
+    "en": "Available credit"
+  },
+  "ccOutstanding": {
+    "ar": "إجمالي المديونية الحالية",
+    "en": "Total outstanding balance"
+  },
+  "ccBankStatement": {
+    "ar": "مبلغ كشف البنك",
+    "en": "Bank statement amount"
+  },
+  "ccStatementRemaining": {
+    "ar": "المتبقي من الكشف بعد السداد المسجل",
+    "en": "Statement remaining after recorded payments"
+  },
+  "ccMinimum": {
+    "ar": "الحد الأدنى حسب البنك",
+    "en": "Bank minimum payment"
+  },
+  "ccNotEntered": {
+    "ar": "لم يُسجّل كشف بنك",
+    "en": "No bank statement recorded"
+  },
+  "ccNotSet": {
+    "ar": "غير محدد",
+    "en": "Not configured"
+  },
+  "ccPaymentDue": {
+    "ar": "تاريخ استحقاق الكشف",
+    "en": "Statement payment due"
+  },
+  "ccSeeSchedule": {
+    "ar": "راجع جدول الاستحقاقات",
+    "en": "See the due schedule"
+  },
+  "ccNextClosing": {
+    "ar": "إغلاق الكشف القادم",
+    "en": "Next statement closing"
+  },
+  "ccStatementDistinct": {
+    "ar": "كشف البنك مرجع مستقل عن إجمالي المديونية. جدول الميزانية يعتمد على العمليات والأقساط المسجلة؛ لا نضيف مبلغ الكشف كمصروف جديد. الاستردادات والتصحيحات بعد إغلاق الكشف تظهر في الرصيد الحالي؛ راجع البنك لتأكيد تأثيرها على مبلغ الكشف المطلوب.",
+    "en": "The bank statement is separate from total outstanding debt. Budget schedules use recorded purchases/installments; recording a statement does not add another expense. Post-close refunds and corrections affect the current balance; confirm any adjustment to the statement amount due with your bank."
+  },
+  "ccRecordStatement": {
+    "ar": "تسجيل كشف البنك",
+    "en": "Record bank statement"
+  },
+  "ccStatementExplanation": {
+    "ar": "أدخل أرقام الكشف كما أرسلها البنك. لا نغيّر رصيد البطاقة ولا نفترض حدًا أدنى أو فوائد.",
+    "en": "Enter the figures supplied by your bank. This does not change the card balance or assume minimums or interest."
+  },
+  "ccPeriodStart": {
+    "ar": "بداية فترة الكشف",
+    "en": "Statement period start"
+  },
+  "ccPeriodEnd": {
+    "ar": "نهاية فترة الكشف",
+    "en": "Statement period end"
+  },
+  "ccMinimumOptional": {
+    "ar": "الحد الأدنى من كشف البنك (اختياري)",
+    "en": "Bank statement minimum (optional)"
+  },
+  "ccRecordedTotal": {
+    "ar": "إجمالي العملية المسجل",
+    "en": "Recorded transaction total"
+  },
+  "ccNetTotal": {
+    "ar": "القيمة بعد الاستردادات",
+    "en": "Amount after refunds"
+  },
+  "ccPaid": {
+    "ar": "سداد فعلي مسجل",
+    "en": "Actual recorded payments"
+  },
+  "ccRefunded": {
+    "ar": "استردادات مسجلة",
+    "en": "Recorded refunds"
+  },
+  "ccCategory": {
+    "ar": "التصنيف (اختياري)",
+    "en": "Category (optional)"
+  },
+  "ccScheduleLeft": {
+    "ar": "الأقساط المتبقية",
+    "en": "Remaining installments"
+  },
+  "ccRemainingTotal": {
+    "ar": "المتبقي الإجمالي",
+    "en": "Remaining total"
+  },
+  "ccNextInstallment": {
+    "ar": "القسط القادم",
+    "en": "Next installment"
+  },
+  "ccCompletion": {
+    "ar": "تاريخ الانتهاء المتوقع",
+    "en": "Expected completion"
+  },
+  "ccSettled": {
+    "ar": "لا يوجد مبلغ مستحق متبقٍ",
+    "en": "No remaining amount due"
+  },
+  "ccFirstInstallment": {
+    "ar": "تاريخ أول قسط",
+    "en": "First installment date"
+  },
+  "ccExplicitCharges": {
+    "ar": "رسوم وفوائد معلومة فقط",
+    "en": "Explicit fees and interest only"
+  },
+  "ccFees": {
+    "ar": "الرسوم الفعلية (اختياري)",
+    "en": "Actual fees (optional)"
+  },
+  "ccInterest": {
+    "ar": "إجمالي الفائدة المعلومة (اختياري)",
+    "en": "Known total interest (optional)"
+  },
+  "ccOptionalDetails": {
+    "ar": "تفاصيل اختيارية",
+    "en": "Optional details"
+  },
+  "ccChooseAccount": {
+    "ar": "اختر حساب السداد",
+    "en": "Choose a funding account"
+  },
+  "ccDetails": {
+    "ar": "عرض التفاصيل",
+    "en": "View details"
+  },
+  "ccCancelAction": {
+    "ar": "إلغاء / عكس العملية",
+    "en": "Cancel / reverse transaction"
+  },
+  "ccStopPlan": {
+    "ar": "إنهاء خطة الأقساط",
+    "en": "Terminate installment plan"
+  },
+  "ccAuditExplanation": {
+    "ar": "الدفعات والاستردادات والتصحيحات محفوظة في السجل. لا يعني الاسترداد سدادًا نقديًا منك.",
+    "en": "Payments, refunds and corrections remain in history. A refund is not a cash payment from you."
+  },
+  "ccProtectedExplanation": {
+    "ar": "هذه العملية مرتبطة بتاريخ مالي. التخفيض يسجل استردادًا، والزيادة تسجل تصحيحًا. الدفعات والكشوف السابقة تظل محفوظة.",
+    "en": "This transaction has financial history. Reductions record a refund; increases record a correction. Prior payments and statements remain preserved."
+  },
+  "ccCancelProtected": {
+    "ar": "تأكيد الإلغاء هنا يسجل استردادًا لقيمة الشراء المتبقية بعد الاستردادات، وقد ينتج رصيد دائن إذا سبق السداد. لا نحذف الكشف أو الدفعات.",
+    "en": "This action records a refund for the purchase net of prior refunds, potentially leaving card credit if already paid. Statements and payments are retained."
+  },
+  "ccCancelUnpaid": {
+    "ar": "سيتم عكس القيد وإلغاء الاستحقاقات التابعة له، مع بقاء العملية الأصلية في السجل.",
+    "en": "The ledger posting and associated dues will be reversed. The original transaction remains in history."
+  },
+  "ccStopExplanation": {
+    "ar": "إنهاء الخطة لا يُسقط الدين وحده. استخدم هذا الإجراء فقط إذا أكد البنك أو التاجر إلغاء/استرداد الأقساط غير المدفوعة. الأقساط المدفوعة تبقى محفوظة. للسداد المبكر استخدم سداد البطاقة.",
+    "en": "Terminating a plan does not forgive debt. Use this only after the bank or merchant confirms cancellation/refund of unpaid installments. Paid installments remain in history. For early payment, use Pay Credit Card."
+  },
+  "ccRefundConfirmed": {
+    "ar": "أؤكد أن البنك أو التاجر وافق على الإلغاء / الاسترداد",
+    "en": "I confirm the bank or merchant approved this cancellation/refund"
+  },
+  "ccCancelConfirmed": {
+    "ar": "أؤكد عكس هذه العملية",
+    "en": "I confirm reversing this transaction"
+  },
+  "ccConfirmRefund": {
+    "ar": "تأكيد الاسترداد",
+    "en": "Confirm refund"
+  },
+  "ccConfirmCancel": {
+    "ar": "تأكيد العكس",
+    "en": "Confirm reversal"
+  },
+  "ccStale": {
+    "ar": "تغيّرت العملية منذ فتحها. أغلق النموذج وأعد فتحه لمراجعة أحدث البيانات؛ لم نحفظ هذا التعديل.",
+    "en": "The transaction changed while open. Close and reopen it to review current data; this edit was not saved."
+  },
+  "ccUnavailable": {
+    "ar": "العملية أو البطاقة غير متاحة. حدّث الصفحة وتأكد أن البطاقة نشطة.",
+    "en": "This transaction or card is unavailable. Reload and check that the card is active."
+  },
+  "ccFuture": {
+    "ar": "لا يمكن تسجيل عملية فعلية بتاريخ مستقبلي. استخدم الميزانية للتخطيط لها.",
+    "en": "Actual transactions cannot be future-dated. Use the budget to plan them."
+  },
+  "ccAmountError": {
+    "ar": "راجع المبلغ؛ يجب أن يكون مبلغًا صحيحًا مناسبًا للعملية.",
+    "en": "Review the amount; enter a valid amount for this operation."
+  },
+  "ccTitleError": {
+    "ar": "أدخل وصفًا من حرف إلى ١٢٠ حرفًا.",
+    "en": "Enter a description of 1–120 characters."
+  },
+  "ccPeriodsError": {
+    "ar": "عدد الأقساط يجب أن يكون من ١ إلى ١٢٠.",
+    "en": "Use between 1 and 120 installments."
+  },
+  "ccDueError": {
+    "ar": "اختر تاريخ قسط صالحًا لا يسبق العملية أو الفترة المتاحة للتعديل.",
+    "en": "Choose a valid due date that does not precede the transaction or editable period."
+  },
+  "ccFeesError": {
+    "ar": "الرسوم والفائدة يجب أن تكون مبالغ غير سالبة ومعلومة بالفعل.",
+    "en": "Fees and interest must be known, nonnegative amounts."
+  },
+  "ccRefundError": {
+    "ar": "مبلغ الاسترداد يجب ألا يتجاوز قيمة الشراء بعد الاستردادات السابقة.",
+    "en": "A refund cannot exceed the purchase net of previous refunds."
+  },
+  "ccStatementError": {
+    "ar": "راجع فترة الكشف وتاريخ الاستحقاق والمبلغ والحد الأدنى من كشف البنك.",
+    "en": "Review the statement period, due date, amount and bank minimum."
+  },
+  "ccOverlapError": {
+    "ar": "هذه الفترة تتداخل مع كشف محفوظ. راجع الكشوف السابقة بدل تسجيلها مرتين.",
+    "en": "This period overlaps a recorded statement. Review existing statements instead of recording it twice."
+  },
+  "ccClosedDateError": {
+    "ar": "العملية ضمن كشف محفوظ، لذلك نحتفظ بتاريخها التاريخي. يمكنك تعديل الوصف أو تسجيل تصحيح/استرداد مع إبقاء التاريخ.",
+    "en": "This transaction belongs to a recorded statement. Keep its historical date; update its description or record a correction/refund."
+  },
+  "ccAuditError": {
+    "ar": "هذا سجل تصحيح تاريخي. افتح العملية الأصلية من التفاصيل لإجراء تصحيح جديد بدل حذف التاريخ.",
+    "en": "This is a historical correction. Open the original transaction to record a new correction rather than deleting history."
+  },
+  "ccConfirmError": {
+    "ar": "أكد فهم أثر العملية قبل الحفظ.",
+    "en": "Confirm the financial effect before saving."
+  },
+  "ccSettledError": {
+    "ar": "لا يوجد مبلغ متبقٍ لهذا الإجراء. راجع السداد والاستردادات في التفاصيل.",
+    "en": "There is no remaining amount for this action. Review payments and refunds in Details."
+  },
+  "ccAllocationError": {
+    "ar": "لم تُحفظ العملية لأن توزيع الدفعات يحتاج مراجعة. احتفظ بالسجل وأعد تحميل البطاقة.",
+    "en": "Nothing was saved because payment allocation needs review. Keep the records and reload the card."
+  },
+  "ccNotesError": {
+    "ar": "الملاحظات نص اختياري بحد أقصى ٤٠٠٠ حرف.",
+    "en": "Notes are optional text, up to 4,000 characters."
+  },
+  "ccCategoryError": {
+    "ar": "التصنيف يجب ألا يتجاوز ٨٠ حرفًا.",
+    "en": "Category must not exceed 80 characters."
+  },
+  "ccInvalidError": {
+    "ar": "راجع المبالغ والتواريخ والحقول المطلوبة، ثم أعد المحاولة. لم تُحفظ العملية.",
+    "en": "Review amounts, dates and required fields, then retry. The operation was not saved."
+  },
+  "ccCreditError": {
+    "ar": "المبلغ يتجاوز الائتمان المتاح. خفّضه أو سجّل سدادًا فعليًا أولًا.",
+    "en": "This exceeds available credit. Reduce it or record an actual payment first."
+  },
+  "ccOverpayError": {
+    "ar": "السداد يتجاوز المديونية الحالية. حدّث البطاقة واختر مبلغًا لا يتجاوز المستحق. إذا كنت تقصد إنشاء رصيد دائن، فعّل الخيار الصريح في التفاصيل الاختيارية.",
+    "en": "Payment exceeds current debt. Refresh the card and choose an amount no larger than outstanding. If you intend a credit balance, explicitly enable it under Optional details."
+  },
+  "ccDependentRefundError": {
+    "ar": "للعملية استردادات مرتبطة. راجعها من التفاصيل أو سجّل تصحيحًا بدل حذف التاريخ.",
+    "en": "This transaction has related refunds. Review them in Details or record a correction instead of deleting history."
+  },
+  "ccHistoryError": {
+    "ar": "هذا التعديل سيغيّر دفعات أو استحقاقات سابقة. استخدم استردادًا لتخفيض المبلغ أو عدّل الأقساط المستقبلية فقط.",
+    "en": "This would rewrite payments or prior dues. Use a refund to reduce the amount, or change future installments only."
+  },
+  "ccDuplicateError": {
+    "ar": "هذا السجل موجود بالفعل. حدّث الصفحة قبل إعادة المحاولة.",
+    "en": "This record already exists. Refresh before retrying."
+  },
+  "ccSavedRefresh": {
+    "ar": "تم حفظ العملية، لكن تعذر تحديث العرض. أعد تحميل الصفحة ولا تسجّل العملية مرة أخرى.",
+    "en": "The operation was saved, but refreshing failed. Reload; do not record it again."
+  },
+  "ccOpenOriginal": {
+    "ar": "فتح العملية الأصلية لتصحيحها",
+    "en": "Open original to correct"
+  },
+  "ccOpeningAmount": {
+    "ar": "هذا توزيع لدين افتتاحي قائم، وليس شراءً جديدًا. عدّل مواعيد الأقساط فقط، أو سجّل سدادًا فعليًا لتخفيض المديونية.",
+    "en": "This allocates existing opening debt, not a new purchase. Edit its schedule or record an actual payment to reduce debt."
+  },
+  "ccNoFunding": {
+    "ar": "أنشئ حسابًا نقديًا أو بنكيًا من الإضافة الذكية أولًا لتسجيل سداد فعلي.",
+    "en": "Create a cash or bank account in Smart Add before recording an actual payment."
+  },
+  "ccAdvancedCard": {
+    "ar": "إعدادات البطاقة والرصيد الافتتاحي",
+    "en": "Card settings and opening balance"
+  },
+  "ccComputedStatement": {
+    "ar": "يوجد كشف تاريخي محسوب داخل التطبيق؛ لم نعتبره كشفًا صادرًا من البنك. يمكنك تسجيل كشف البنك منفصلًا.",
+    "en": "An older app-calculated statement exists; it is not labelled as bank-issued. You can record the bank statement separately."
+  },
+  "ccAccountError": {
+    "ar": "اختر حساب سداد نقديًا أو بنكيًا نشطًا.",
+    "en": "Choose an active cash or bank funding account."
+  },
+  "ccMigration": {
+    "ar": "تحسينات البطاقات تحتاج ترحيل قاعدة البيانات 011. العمليات الحالية محفوظة؛ راجع دليل الترقية قبل استخدام المسارات الجديدة.",
+    "en": "The improved card workflow requires database migration 011. Existing records are preserved; review the upgrade guide to enable it."
+  },
+  "ccCreditBalance": {
+    "ar": "رصيد دائن لصالحك",
+    "en": "Credit balance in your favour"
+  },
+  "ccUnconfirmed": {
+    "ar": "تعذر تأكيد استلام الرد. راجع حالة الطلب أو أعد نفس المحاولة دون تغيير البيانات؛ لا تسجّل عملية جديدة.",
+    "en": "The response could not be confirmed. Review request status or retry the same unchanged request; do not create a new transaction."
+  },
+  "ccReplacementExplanation": {
+    "ar": "تعديل هذا السداد أو الاسترداد يحفظ الأصل ويعكسه ثم يسجل البديل داخل عملية واحدة؛ لا يكرر المبلغ.",
+    "en": "Editing this payment or refund preserves and reverses the original, then records its replacement atomically; it does not duplicate the amount."
+  },
+  "ccCancelPayment": {
+    "ar": "سيُعكس السداد وتعود قيمته إلى حساب التمويل وتزيد مديونية البطاقة بالقيمة نفسها. يبقى السداد الأصلي محفوظًا.",
+    "en": "Reversing this payment returns its amount to the funding account and increases card debt by the same amount. The original payment remains in history."
+  },
+  "ccCancelRefund": {
+    "ar": "سيُعكس الاسترداد وتزيد مديونية البطاقة بقيمته. هذا لا يسجل عملية شراء جديدة.",
+    "en": "Reversing this refund increases card debt by its amount. This does not record a new purchase."
+  },
+  "ccAllowCredit": {
+    "ar": "أسمح بالسداد فوق المديونية الحالية، ليصبح الفرق رصيدًا دائنًا لصالح البطاقة.",
+    "en": "Allow payment above current debt; the excess becomes a credit balance on the card."
+  },
+  "ccScheduleAmountError": {
+    "ar": "المبلغ صغير جدًا لهذا العدد من الأقساط؛ قلّل العدد أو راجع المبلغ والتاريخ.",
+    "en": "The amount is too small for this installment count; reduce the count or review the amount and date."
+  },
+  "ccReschedule": {
+    "ar": "تعديل جدول الأقساط غير المدفوعة",
+    "en": "Edit unpaid installment schedule"
   }
 }

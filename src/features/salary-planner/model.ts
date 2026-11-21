@@ -53,6 +53,7 @@ export type CreditProfile = {
   advance_interest_minor: number;
 };
 export type CreditEvent = {
+  category?: string | null;
   id: string;
   card_id: string;
   kind: string;
@@ -95,6 +96,7 @@ export type PaidRow = {
 };
 export type SalarySnapshot = {
   notes_version?: number;
+  credit_workflow_version?: number;
   notes?: FinancialNote[];
   allocation?: {
     cash_planned_minor: string;

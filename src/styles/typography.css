@@ -479,4 +479,34 @@ textarea[name="notes"] {
 }
 
 .salary-hero .item-notes .note-text,
-.salary-hero .item-notes .note-action { color: #fff; }
+.salary-hero .item-notes .note-action {
+  color: #fff;
+}
+.credit-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  margin-block: 16px;
+}
+.credit-metrics > div {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  background: var(--surface);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.credit-metrics strong {
+  font-size: 1.25rem;
+}
+.credit-metrics span,
+.installment-summary p {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.installment-summary {
+  margin-block: 12px;
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 12px;
+}

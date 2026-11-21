@@ -227,6 +227,9 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await page.getByRole("button", { name: "البطاقات", exact: true }).click();
   await page.getByRole("button", { name: "سداد البطاقة", exact: true }).click();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("500");
+  await dialog()
+    .getByLabel("الحساب النقدي / البنكي", { exact: true })
+    .selectOption({ label: "نقدي اختبار" });
   await save();
   await page
     .locator(".event-line")
@@ -265,7 +268,7 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   await download.saveAs(path);
   const backup = JSON.parse(await readFile(path, "utf8"));
   const restored = await verifyBackup(backup);
-  expect(restored.schema_version).toBe(10);
+  expect(restored.schema_version).toBe(11);
   expect(restored.tables.credit_profiles).toHaveLength(1);
   expect(restored.tables.salary_rules.length).toBeGreaterThan(1);
   await page.getByText("استعادة نسخة مع مراجعة", { exact: true }).click();
@@ -385,6 +388,11 @@ test("salary-first product with real persisted monthly payments, credit, scenari
   ).toBeEnabled();
   await page.getByRole("button", { name: "البطاقات", exact: true }).click();
   await page
+    .getByText("إعدادات البطاقة والرصيد الافتتاحي", { exact: true })
+    .evaluate((el) => {
+      (el.parentElement as HTMLDetailsElement).open = true;
+    });
+  await page
     .getByRole("button", { name: "إغلاق / حذف البطاقة", exact: true })
     .click();
   await expect(page.getByRole("alert")).toContainText("صفِّ رصيد البطاقة");
@@ -399,6 +407,11 @@ test("salary-first product with real persisted monthly payments, credit, scenari
     .locator(".bank-card")
     .filter({ hasText: "بطاقة صفرية للحذف" })
     .click();
+  await page
+    .getByText("إعدادات البطاقة والرصيد الافتتاحي", { exact: true })
+    .evaluate((el) => {
+      (el.parentElement as HTMLDetailsElement).open = true;
+    });
   await page
     .getByRole("button", { name: "إغلاق / حذف البطاقة", exact: true })
     .click();

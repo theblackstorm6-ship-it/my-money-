@@ -1,0 +1,499 @@
+import { useEffect, useState } from "react";
+import { t as tr, formatDate } from "../../lib/i18n";
+import { supabase } from "../../lib/supabase/client";
+import { useCommand } from "../../hooks/useRows";
+import { NotesField, ItemNotes } from "../../components/ui/ItemNotes";
+import { ErrorMessage } from "../../components/ui/State";
+import { cairoDate } from "../../lib/financial/dates";
+import { parseMoney } from "../../lib/financial/money";
+import type { Account } from "../../types";
+import {
+  displayMoney as M,
+  type CreditEvent,
+  type SmartIntent,
+  type SalarySnapshot,
+} from "./model";
+export type ReliableCreditEvent = CreditEvent & {
+  category?: string | null;
+  notes?: string;
+  funding_account_id?: string | null;
+  net_minor: string;
+  paid_minor: string;
+  refunded_minor: string;
+  protected: boolean;
+  fingerprint: string;
+  dues: CreditDue[];
+};
+export type CreditDue = {
+  id: string;
+  due_date: string;
+  gross_minor: string;
+  remaining_minor: string;
+  paid_minor: string;
+  sequence: number;
+};
+export type CardDetails = {
+  version: number;
+  as_of: string;
+  profile: SalarySnapshot["profiles"][number];
+  next_closing: string;
+  next_due?: string | null;
+  statement: null | {
+    id: string;
+    closing_minor: string;
+    remaining_minor: string;
+    minimum_minor: string | null;
+    bank_reported: boolean | null;
+    due_date: string;
+    end_date: string;
+  };
+  events: ReliableCreditEvent[];
+};
+const inputMoney = (value: string | number | bigint | undefined) => {
+  const n = BigInt(value ?? 0);
+  return `${n / 100n}.${String(n % 100n).padStart(2, "0")}`;
+};
+export function CreditWorkflowForm({
+  intent,
+  type,
+  data,
+  accounts,
+  onDone,
+  onClose,
+  onBusyChange,
+}: {
+  intent: SmartIntent;
+  type: string;
+  data: SalarySnapshot;
+  accounts: Account[];
+  onDone: () => Promise<void>;
+  onClose: () => void;
+  onBusyChange?: (busy: boolean) => void;
+}) {
+  const [event, setEvent] = useState<ReliableCreditEvent | null>(null),
+    [loading, setLoading] = useState(!!intent.event),
+    [loadError, setLoadError] = useState(""),
+    [validationError, setValidationError] = useState("");
+  const [cardId, setCardId] = useState(
+    intent.event?.card_id ??
+      intent.accountId ??
+      data.profiles[0]?.card_id ??
+      "",
+  );
+  const mode = ["credit_correct", "credit_reschedule"].includes(type)
+    ? "edit"
+    : type === "credit_cancel"
+      ? "cancel"
+      : type === "credit_stop"
+        ? "stop"
+        : type === "credit_details"
+          ? "details"
+          : type === "credit_statement"
+            ? "statement"
+            : type === "credit_repay"
+              ? intent.event
+                ? "edit"
+                : "repay"
+              : type === "credit_refund"
+                ? intent.event?.kind === "refund"
+                  ? "edit"
+                  : "refund"
+                : type === "credit_installment"
+                  ? "installment"
+                  : "purchase";
+  const command = useCommand("credit_workflow_command", async () => {
+    try {
+      await onDone();
+    } finally {
+      onClose();
+    }
+  });
+  useEffect(() => {
+    onBusyChange?.(command.busy);
+  }, [command.busy, onBusyChange]);
+  useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
+  useEffect(() => {
+    let live = true;
+    if (!intent.event) return;
+    setLoading(true);
+    setLoadError("");
+    void supabase!
+      .rpc("credit_event_details", { p_event_id: intent.event.id })
+      .then((r) => {
+        if (!live) return;
+        if (r.error) setLoadError(tr("ccLoadError"));
+        else setEvent(r.data as ReliableCreditEvent);
+        setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [intent.event?.id]);
+  if (loading) return <p role="status">{tr("ccLoading")}</p>;
+  if (loadError) return <ErrorMessage>{loadError}</ErrorMessage>;
+  const schedule =
+    event?.dues.filter((d) => BigInt(d.remaining_minor) > 0n) ?? [];
+  if (mode === "details" && event)
+    return (
+      <section className="panel">
+        <h2>{event.title}</h2>
+        <ItemNotes entity="credit_event" id={event.id} />
+        <p>
+          {tr("ccRecordedTotal")}: {M(event.amount_minor)}
+        </p>
+        <p>
+          {tr("ccNetTotal")}: {M(event.net_minor)}
+        </p>
+        <p>
+          {tr("ccPaid")}: {M(event.paid_minor)}
+        </p>
+        <p>
+          {tr("ccRefunded")}: {M(event.refunded_minor)}
+        </p>
+        <p>
+          {tr("ccCategory")}: {event.category || tr("ccNotSet")}
+        </p>
+        <p>
+          {tr("ccScheduleLeft")}: {schedule.length}
+        </p>
+        {event.dues.map((d) => (
+          <div className="due-line" key={d.id}>
+            <span>{formatDate(d.due_date)}</span>
+            <strong>{M(d.gross_minor)}</strong>
+            <small>
+              {tr("ccOutstanding")}: {M(d.remaining_minor)}
+            </small>
+          </div>
+        ))}
+        <p className="small muted">{tr("ccAuditExplanation")}</p>
+      </section>
+    );
+  const reschedule = type === "credit_reschedule";
+  const destructive = mode === "cancel" || mode === "stop";
+  const refundCancellation =
+    mode === "stop" ||
+    (!!event?.protected && ["purchase", "installment"].includes(event.kind));
+  return (
+    <form
+      key={event?.fingerprint ?? type}
+      onSubmit={(e) => {
+        e.preventDefault();
+        setValidationError("");
+        try {
+          const f = new FormData(e.currentTarget);
+          const payload: Record<string, unknown> = {
+            card_id: cardId,
+            date: f.get("date") || cairoDate(),
+            notes: String(f.get("notes") ?? ""),
+          };
+          if (event) {
+            payload.event_id = event.id;
+            payload.expected = event.fingerprint;
+          }
+          if (!destructive) {
+            payload.amount_minor = parseMoney(String(f.get("amount") ?? "0"));
+            payload.title = String(f.get("title") ?? event?.title ?? "");
+            payload.category = String(
+              f.get("category") ?? event?.category ?? "",
+            );
+          }
+          if (mode === "repay")
+            payload.allow_credit = f.get("allow_credit") === "on";
+          if (f.get("account_id")) payload.account_id = f.get("account_id");
+          if (f.get("periods")) payload.periods = Number(f.get("periods"));
+          if (f.get("first_due")) payload.first_due = f.get("first_due");
+          if (f.get("fee"))
+            payload.fee_minor = parseMoney(String(f.get("fee")));
+          if (f.get("interest"))
+            payload.interest_minor = parseMoney(String(f.get("interest")));
+          if (destructive) payload.confirmed = f.get("confirmed") === "on";
+          if (mode === "statement") {
+            payload.start_date = f.get("start_date");
+            payload.end_date = f.get("end_date");
+            payload.due_date = f.get("due_date");
+            if (f.get("minimum"))
+              payload.minimum_minor = parseMoney(String(f.get("minimum")));
+          }
+          void command.run(mode, payload);
+        } catch {
+          setValidationError(tr("ccInvalidError"));
+        }
+      }}
+    >
+      <fieldset disabled={command.busy} className="smart-fields">
+        {event && (
+          <div className="form-context">
+            <strong>{event.title}</strong>
+            <p>
+              {tr("ccNetTotal")}: {M(event.net_minor)}
+            </p>
+            {event.protected && (
+              <p>
+                {tr(
+                  ["purchase", "installment", "opening"].includes(event.kind)
+                    ? "ccProtectedExplanation"
+                    : "ccReplacementExplanation",
+                )}
+              </p>
+            )}
+          </div>
+        )}
+        {destructive ? (
+          <>
+            <p>
+              {tr(
+                mode === "stop"
+                  ? "ccStopExplanation"
+                  : refundCancellation
+                    ? "ccCancelProtected"
+                    : event?.kind === "repayment"
+                      ? "ccCancelPayment"
+                      : event?.kind === "refund"
+                        ? "ccCancelRefund"
+                        : "ccCancelUnpaid",
+              )}
+            </p>
+            <label className="check-label">
+              <input name="confirmed" type="checkbox" required />
+              {tr(
+                refundCancellation ? "ccRefundConfirmed" : "ccCancelConfirmed",
+              )}
+            </label>
+          </>
+        ) : (
+          <>
+            {!event && mode !== "statement" && (
+              <label>
+                {tr("m336")}
+                <select
+                  name="card_id"
+                  aria-label={tr("m336")}
+                  value={cardId}
+                  onChange={(e) => setCardId(e.target.value)}
+                  required
+                >
+                  {data.profiles.map((p) => (
+                    <option key={p.card_id} value={p.card_id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {mode === "statement" ? (
+              <>
+                <p>{tr("ccStatementExplanation")}</p>
+                <label>
+                  {tr("ccPeriodStart")}
+                  <input
+                    type="date"
+                    name="start_date"
+                    required
+                    max={cairoDate()}
+                  />
+                </label>
+                <label>
+                  {tr("ccPeriodEnd")}
+                  <input
+                    type="date"
+                    name="end_date"
+                    required
+                    max={cairoDate()}
+                  />
+                </label>
+                <label>
+                  {tr("ccPaymentDue")}
+                  <input type="date" name="due_date" required />
+                </label>
+              </>
+            ) : (
+              <>
+                {mode !== "repay" && mode !== "refund" && (
+                  <label>
+                    {tr("m057")}
+                    <input
+                      name="title"
+                      defaultValue={event?.title ?? ""}
+                      required
+                      maxLength={120}
+                    />
+                  </label>
+                )}
+                <label>
+                  {tr("m388")}
+                  <input
+                    name="date"
+                    readOnly={reschedule}
+                    type="date"
+                    defaultValue={event?.event_date ?? cairoDate()}
+                    max={cairoDate()}
+                    required
+                  />
+                </label>
+              </>
+            )}
+            <label>
+              {tr("m052")} {tr("m368")}
+              <input
+                name="amount"
+                readOnly={reschedule || event?.kind === "opening"}
+                inputMode="decimal"
+                dir="ltr"
+                defaultValue={
+                  event
+                    ? inputMoney(
+                        mode === "refund"
+                          ? event.net_minor
+                          : ["purchase", "installment"].includes(event.kind)
+                            ? event.net_minor
+                            : event.amount_minor,
+                      )
+                    : mode === "repay"
+                      ? inputMoney(
+                          BigInt(
+                            data.profiles.find((p) => p.card_id === cardId)
+                              ?.balance_minor ?? 0,
+                          ) < 0n
+                            ? -BigInt(
+                                data.profiles.find((p) => p.card_id === cardId)
+                                  ?.balance_minor ?? 0,
+                              )
+                            : 0,
+                        )
+                      : undefined
+                }
+                required
+              />
+            </label>
+            {(mode === "repay" ||
+              (mode === "edit" && event?.kind === "repayment")) && (
+              <label>
+                {tr("m335")}
+                <select
+                  aria-label={tr("m335")}
+                  name="account_id"
+                  defaultValue={
+                    event?.funding_account_id ??
+                    (accounts.filter((a) => a.kind !== "credit_card").length ===
+                    1
+                      ? accounts.find((a) => a.kind !== "credit_card")?.id
+                      : "")
+                  }
+                  required
+                >
+                  <option value="">{tr("ccChooseAccount")}</option>
+                  {accounts
+                    .filter((a) => a.kind !== "credit_card")
+                    .map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+            {(mode === "installment" || (mode === "edit" && reschedule)) && (
+              <>
+                <label>
+                  {tr("m385")}
+                  <input
+                    name="periods"
+                    type="number"
+                    min="1"
+                    max="120"
+                    required
+                    defaultValue={
+                      event
+                        ? Math.max(
+                            1,
+                            schedule.filter(
+                              (d) =>
+                                d.due_date >= cairoDate().slice(0, 7) + "-01",
+                            ).length,
+                          )
+                        : undefined
+                    }
+                  />
+                </label>
+                <label>
+                  {tr("ccFirstInstallment")}
+                  <input
+                    type="date"
+                    name="first_due"
+                    required
+                    defaultValue={
+                      schedule.find(
+                        (d) => d.due_date >= cairoDate().slice(0, 7) + "-01",
+                      )?.due_date
+                    }
+                  />
+                </label>
+                {mode === "installment" && (
+                  <details>
+                    <summary>{tr("ccExplicitCharges")}</summary>
+                    <label>
+                      {tr("ccFees")}
+                      <input name="fee" inputMode="decimal" />
+                    </label>
+                    <label>
+                      {tr("ccInterest")}
+                      <input name="interest" inputMode="decimal" />
+                    </label>
+                  </details>
+                )}
+              </>
+            )}
+            {mode === "statement" ? (
+              <label>
+                {tr("ccMinimumOptional")}
+                <input name="minimum" inputMode="decimal" />
+              </label>
+            ) : (
+              mode !== "repay" &&
+              mode !== "refund" && (
+                <details>
+                  <summary>{tr("ccOptionalDetails")}</summary>
+                  <label>
+                    {tr("ccCategory")}
+                    <input
+                      name="category"
+                      maxLength={80}
+                      defaultValue={event?.category ?? ""}
+                    />
+                  </label>
+                </details>
+              )
+            )}
+          </>
+        )}
+        {mode === "repay" && (
+          <details>
+            <summary>{tr("ccOptionalDetails")}</summary>
+            <label className="check-label">
+              <input name="allow_credit" type="checkbox" />
+              {tr("ccAllowCredit")}
+            </label>
+          </details>
+        )}
+        <NotesField
+          initialValue={event?.notes}
+          target={event ? { entity: "credit_event", id: event.id } : undefined}
+        />
+        {validationError && <ErrorMessage>{validationError}</ErrorMessage>}
+        {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
+        <button
+          className="primary"
+          disabled={command.busy || !navigator.onLine}
+        >
+          {tr(
+            destructive
+              ? refundCancellation
+                ? "ccConfirmRefund"
+                : "ccConfirmCancel"
+              : "m421",
+          )}
+        </button>
+      </fieldset>
+    </form>
+  );
+}

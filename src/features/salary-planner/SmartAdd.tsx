@@ -1,3 +1,4 @@
+import { CreditWorkflowForm } from "./CreditWorkflowForm";
 import {
   NotesField,
   NotesEditor,
@@ -100,14 +101,21 @@ export function SmartAdd({
     return () => dialog.current?.close();
   }, []);
   const command = useCommand("salary_command", async () => {
-      await onDone();
-      onClose();
+      try {
+        await onDone();
+      } finally {
+        onClose();
+      }
     }),
     legacy = useCommand("obligation_command", async () => {
-      await onDone();
-      onClose();
+      try {
+        await onDone();
+      } finally {
+        onClose();
+      }
     });
-  const busy = command.busy || legacy.busy;
+  const [creditBusy, setCreditBusy] = useState(false);
+  const busy = command.busy || legacy.busy || creditBusy;
   const isRule = [
       "salary",
       "income",
@@ -361,29 +369,35 @@ export function SmartAdd({
     }
   }
   const heading =
-    type === "journal_edit"
-      ? tr("m341")
-      : type === "legacy_contract_edit"
-        ? tr("m342")
-        : type === "payment_edit"
-          ? tr("m343")
-          : type === "pay"
-            ? incomePay
-              ? tr("m344")
-              : tr("m345")
-            : type === "item_edit"
-              ? tr("m346")
-              : type === "credit_refund"
-                ? tr("m347")
-                : type === "credit_correct"
-                  ? tr("m348")
-                  : type === "credit_cancel"
-                    ? tr("m349")
-                    : type === "buffer"
-                      ? tr("m128")
-                      : type === "legacy_settle"
-                        ? tr("m350")
-                        : tr("m026");
+    type === "credit_statement"
+      ? tr("ccRecordStatement")
+      : type === "credit_details"
+        ? tr("ccDetails")
+        : type === "credit_reschedule"
+          ? tr("ccReschedule")
+          : type === "journal_edit"
+            ? tr("m341")
+            : type === "legacy_contract_edit"
+              ? tr("m342")
+              : type === "payment_edit"
+                ? tr("m343")
+                : type === "pay"
+                  ? incomePay
+                    ? tr("m344")
+                    : tr("m345")
+                  : type === "item_edit"
+                    ? tr("m346")
+                    : type === "credit_refund"
+                      ? tr("m347")
+                      : type === "credit_correct"
+                        ? tr("m348")
+                        : type === "credit_cancel"
+                          ? tr("m349")
+                          : type === "buffer"
+                            ? tr("m128")
+                            : type === "legacy_settle"
+                              ? tr("m350")
+                              : tr("m026");
   if (intent.type === "notes_edit" && intent.noteTarget)
     return (
       <NotesEditor
@@ -463,6 +477,9 @@ export function SmartAdd({
           "credit_refund",
           "credit_correct",
           "credit_cancel",
+          "credit_statement",
+          "credit_details",
+          "credit_reschedule",
           "wish_edit",
           "transaction",
           "payment_edit",
@@ -494,7 +511,30 @@ export function SmartAdd({
             </select>
           </label>
         )}
-      {type === "account" || type === "transaction" ? (
+      {data.credit_workflow_version === 11 &&
+      [
+        "credit_purchase",
+        "credit_installment",
+        "credit_correct",
+        "credit_reschedule",
+        "credit_cancel",
+        "credit_repay",
+        "credit_refund",
+        "credit_stop",
+        "credit_details",
+        "credit_statement",
+      ].includes(type) ? (
+        <CreditWorkflowForm
+          key={type}
+          intent={intent}
+          type={type}
+          data={data}
+          accounts={accounts}
+          onBusyChange={setCreditBusy}
+          onDone={onDone}
+          onClose={onClose}
+        />
+      ) : type === "account" || type === "transaction" ? (
         <TransactionForm
           accounts={accounts.filter(
             (a) => a.kind === "cash" || a.kind === "bank",
@@ -1248,6 +1288,17 @@ export function SmartAdd({
                 {tr("m417")}
               </label>
             )}
+            {data.credit_workflow_version === 11 &&
+              type === "credit_advance" && (
+                <label>
+                  {tr("ccCategory")}
+                  <input
+                    name="category"
+                    defaultValue={evt?.category ?? ""}
+                    maxLength={80}
+                  />
+                </label>
+              )}
             <NotesField
               key={noteTarget?.entity + ":" + noteTarget?.id}
               target={noteTarget}

@@ -34,9 +34,11 @@ export function useNotes() {
 export function NotesField({
   target,
   disabled = false,
+  initialValue,
 }: {
   target?: NoteTarget;
   disabled?: boolean;
+  initialValue?: string;
 }) {
   const { get, ready } = useNotes();
   return (
@@ -48,7 +50,7 @@ export function NotesField({
         dir="auto"
         rows={3}
         maxLength={4000}
-        defaultValue={get(target)}
+        defaultValue={initialValue ?? get(target)}
         disabled={disabled || !ready}
       />
       {!ready && <small>{tr("notesMigration")}</small>}

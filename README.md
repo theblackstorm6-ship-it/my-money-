@@ -2,15 +2,17 @@
 
 The existing private Arabic RTL PWA, redesigned around **“How much of next month's salary will remain?”** React/TypeScript/Vite, Supabase Auth/PostgreSQL/RLS, EGP integer minor units and Africa/Cairo dates remain unchanged. The existing owner, database, environment settings, deployment and PWA infrastructure are retained.
 
-**Approved complete financial reset:** the owner now authorizes removing all experimental finances, including December. Use the [single ready-to-run SQL and instructions](docs/FULL-FINANCIAL-RESET.md) for that one-time reset; no Auth/project reset or new migration is needed.
+**Current release — 3.6.0:** [Credit card reliability, simple payments, audited edits/refunds and bank statements](docs/CREDIT-WORKFLOW.md). Apply the complete, additive **migration 011** after 010 to enable the enhanced workflow. The existing production PWA is https://my-money-8xn.pages.dev on Cloudflare Pages, deployed from `feature/salary-first-credit-forecast`.
 
-**Latest update:** [Arabic/English UI, black dark mode, Cash/Debit/Credit and Salary Allocation](docs/BILINGUAL-ALLOCATION.md), with complete guarded migration **009** after 008. [December cleanup](docs/DECEMBER-CLEANUP.md) is preview-only until reviewed, backed up and explicitly confirmed.
+**Preserve all existing financial data.** Earlier experimental reset and December-cleanup documents are historical maintenance material, not installation steps for this release. Do not run reset/cleanup SQL as part of this upgrade. Authentication, ownership, connections and integrations stay in place.
+
+**Notes and iPhone interaction:** [migration 010 / universal notes](docs/UNIVERSAL-NOTES.md) and [standalone PWA behavior](docs/IPHONE-PWA-EXPERIENCE.md) remain supported, including Arabic/English, themes and accessible text sizes. Existing migration 009 introduced [Cash/Debit/Credit allocation](docs/BILINGUAL-ALLOCATION.md).
 
 **Universal financial actions:** [migration 008 and local test steps](docs/UNIVERSAL-LIFECYCLE.md) add month-only/forward edits, single-occurrence cancellation, future stopping, safe corrections and ordinary recurring association contributions. Run the complete guarded 008 package after 007.
 
 **Earlier user-testing fixes:** see [migration 007 and the verification checklist](docs/USER-TESTING-FIXES.md). Income management is now a dedicated page, credit cards are optional, and records have safe edit/cancel/delete actions. Do not rerun migration 006.
 
-**Windows laptop trial:** follow [the local setup guide](docs/WINDOWS-LOCAL.md) for the correct branch, exact migration procedure, PowerShell commands and manual test order. Hosting and iPhone installation are deferred until the local trial passes.
+**Windows laptop trial:** follow [the local setup guide](docs/WINDOWS-LOCAL.md) for the correct branch, exact migration procedure, PowerShell commands and manual test order. The app is already deployed and installed on the owner’s iPhone; this guide is for local development and testing.
 
 ## Run the updated application
 
