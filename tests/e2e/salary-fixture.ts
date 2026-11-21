@@ -6,6 +6,7 @@ export async function salaryFixture(
     withCard = false,
     notesEnabled = false,
     empty = false,
+    recurringEnabled = false,
   } = {},
 ) {
   const writes: { action: string; data: unknown }[] = [];
@@ -46,6 +47,7 @@ export async function salaryFixture(
       const p = route.request().postDataJSON();
       const snapshot = {
         ux_version: 9,
+        ...(recurringEnabled ? { recurring_edit_version: 13 } : {}),
         ...(notesEnabled
           ? {
               notes_version: 10,

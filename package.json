@@ -1,6 +1,6 @@
 {
   "name": "my-money",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -18,7 +18,8 @@
     "test:salary": "bash scripts/test-phases.sh 5 salary",
     "test:salary:live": "bash scripts/test-salary-live.sh",
     "test:notes": "bash scripts/test-notes.sh",
-    "test:credit": "bash scripts/test-credit-workflow.sh"
+    "test:credit": "bash scripts/test-credit-workflow.sh",
+    "test:recurring": "bash scripts/test-recurring-scopes.sh"
   },
   "keywords": [],
   "author": "",

@@ -6,6 +6,8 @@ export const displayMoney = (
   value: string | number | bigint | null | undefined,
 ) => (value == null ? "—" : money(BigInt(value)));
 export type BudgetItem = {
+  recurring_series?: boolean;
+  category?: string | null;
   id: string;
   series_id: string;
   month: string;
@@ -96,6 +98,7 @@ export type PaidRow = {
   transaction_id: string | null;
 };
 export type SalarySnapshot = {
+  recurring_edit_version?: number;
   planner_version?: number;
   notes_version?: number;
   credit_workflow_version?: number;

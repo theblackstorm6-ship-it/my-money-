@@ -1,3 +1,7 @@
+# Current direction — release 3.9.0
+
+[Recurring edit scopes](RECURRING-EDIT-SCOPES.md) supersedes the earlier month-default recurring editor. Three visible scopes, Forward default, two explicit future-override policies, server-backed impact preview and atomic confirmation protect all history and paid/completed records. Entire series means eligible current/future months; every prior Cairo month is preserved. Optional category is stored independently. This release never resets user data; historical reset instructions do not authorize a reset for this task.
+
 # Current direction — release 3.8.0
 
 [Product polish and reset specification](FINAL-POLISH-RESET.md) adds 168 bundled icons, bilingual category/search/recent choices, 12 explicit-confirmation templates, monthly review and nonblocking duplicate advice. Icon/category persistence reuses the existing emoji identifier; categories are derived from the chosen icon. Cash/Debit/Credit planning, effective-dated rules, notes and the accounting model remain unchanged. The owner explicitly authorizes deleting all of their financial records only after a verified deployment. Hosted deletion is pending manual administrator execution, never inferred from publishing SQL. No migration 013 or new association system is introduced.

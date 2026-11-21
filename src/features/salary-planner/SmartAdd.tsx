@@ -1,3 +1,6 @@
+import { creditError } from "../../lib/financial/creditErrors";
+import { RecurringImpact, type RecurringImpactData } from "./RecurringImpact";
+import { iconCategories } from "../../lib/financial/icons";
 import { FinancialIconPicker } from "../../components/ui/FinancialIconPicker";
 import { iconId } from "../../lib/financial/icons";
 import { obligationTemplates, templateIcon } from "./templates";
@@ -52,6 +55,16 @@ export function SmartAdd({
   onClose: () => void;
 }) {
   const notesContext = useNotes();
+  const [recurringPreview, setRecurringPreview] =
+    useState<RecurringImpactData | null>(null);
+  const [recurringSignature, setRecurringSignature] = useState("");
+  const recurring = useCommand("recurring_edit_command", async () => {
+    try {
+      await onDone();
+    } finally {
+      onClose();
+    }
+  });
   const [duplicateSignature, setDuplicateSignature] = useState("");
   const [duplicateApproved, setDuplicateApproved] = useState(false);
   const [template, setTemplate] = useState("");
@@ -145,7 +158,8 @@ export function SmartAdd({
       }
     });
   const [creditBusy, setCreditBusy] = useState(false);
-  const busy = command.busy || legacy.busy || creditBusy || validating;
+  const busy =
+    command.busy || legacy.busy || creditBusy || validating || recurring.busy;
   const isRule = [
       "salary",
       "income",
@@ -164,6 +178,10 @@ export function SmartAdd({
           ? "optional"
           : "obligation";
   const cash = accounts.filter((a) => a.kind !== "credit_card");
+  const isRecurringEdit =
+    type === "item_edit" &&
+    item?.kind !== "income" &&
+    !!(item?.recurring || item?.recurring_series);
   const isPay = type === "pay",
     incomePay = isPay && item?.kind === "income";
   const isCredit = type.startsWith("credit_");
@@ -173,7 +191,7 @@ export function SmartAdd({
     type !== "account" &&
     !(type === "pay" && !incomePay && channel === "split");
   const amountDefault =
-    type === "item_edit" && item?.cancelled
+    type === "item_edit" && (item?.cancelled || isRecurringEdit)
       ? (item.planned_minor ?? item.original_amount_minor ?? item.amount_minor)
       : intent.correctionAmount !== undefined
         ? intent.correctionAmount
@@ -305,6 +323,13 @@ export function SmartAdd({
         form.periods = method === "credit" ? Number(f.get("periods") || 1) : 1;
         const chosenDate = String(f.get("due_date"));
         form.month = chosenDate.slice(0, 7) + "-01";
+        if (isRecurringEdit) {
+          const selected = item?.month?.slice(0, 7) ?? month;
+          if (chosenDate.slice(0, 7) !== selected)
+            throw new Error(tr("rsDueMonth"));
+          form.month = selected + "-01";
+          form.category = String(f.get("category") ?? "") || null;
+        }
         form.due_day = Number(
           f.get("due_date_nominal_day") || chosenDate.slice(8, 10),
         );
@@ -411,6 +436,34 @@ export function SmartAdd({
           (type === "credit_refund" && evt.kind === "refund"))
       )
         action = "credit_event_replace";
+      if (isRecurringEdit) {
+        recurring.setError("");
+        if (data.recurring_edit_version !== 13) {
+          setError(tr("rsMigration"));
+          return;
+        }
+        const signature = JSON.stringify(form);
+        if (!recurringPreview || recurringSignature !== signature) {
+          const response = await supabase!.rpc("recurring_edit_preview", {
+            p_data: form,
+          });
+          if (response.error) {
+            setError(
+              creditError(response.error.message, response.error.code) ??
+                tr("rsInvalid"),
+            );
+            return;
+          }
+          setRecurringPreview(response.data as RecurringImpactData);
+          setRecurringSignature(signature);
+          return;
+        }
+        await recurring.run("edit", {
+          ...form,
+          expected: recurringPreview.token,
+        });
+        return;
+      }
       let duplicates = false;
       if (isRule && !item?.cancelled) {
         const latest = await supabase!.rpc("salary_snapshot", {
@@ -487,7 +540,9 @@ export function SmartAdd({
     } catch (e) {
       setError(
         e instanceof Error &&
-          [tr("m597"), tr("m598"), tr("ccDueError")].includes(e.message)
+          [tr("m597"), tr("m598"), tr("ccDueError"), tr("rsDueMonth")].includes(
+            e.message,
+          )
           ? e.message
           : tr("m340"),
       );
@@ -677,7 +732,11 @@ export function SmartAdd({
           }}
         />
       ) : (
-        <form key={type} onSubmit={submit}>
+        <form
+          key={type}
+          onSubmit={submit}
+          onChange={() => setRecurringPreview(null)}
+        >
           <fieldset disabled={busy} className="smart-fields">
             {["obligation", "contribution", "optional"].includes(type) && (
               <section className="template-panel">
@@ -837,17 +896,82 @@ export function SmartAdd({
               )}
 
             {type === "item_edit" && (
-              <label>
-                {tr("m359")}
-                <select
-                  aria-label={tr("m359")}
-                  name="scope"
-                  defaultValue="month"
-                >
-                  <option value="month">{tr("m360")}</option>
-                  <option value="forward">{tr("m361")}</option>
-                </select>
-              </label>
+              <>
+                {isRecurringEdit ? (
+                  <fieldset className="recurring-scope-options">
+                    <legend>{tr("rsScope")}</legend>
+                    {(
+                      [
+                        ["month", "rsMonth"],
+                        ["forward", "rsForward"],
+                        ["series", "rsSeries"],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <label className="recurring-scope-option" key={value}>
+                        <input
+                          type="radio"
+                          name="scope"
+                          value={value}
+                          defaultChecked={value === "forward"}
+                        />
+                        <span>{tr(label)}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                ) : (
+                  <label>
+                    {tr("m359")}
+                    <select
+                      aria-label={tr("m359")}
+                      name="scope"
+                      defaultValue="month"
+                    >
+                      <option value="month">{tr("rsMonth")}</option>
+                      <option value="forward">{tr("rsForward")}</option>
+                    </select>
+                  </label>
+                )}
+                {isRecurringEdit && (
+                  <>
+                    <p className="small muted">{tr("rsDefaultHint")}</p>
+                    {data.recurring_edit_version !== 13 && (
+                      <p className="notice">{tr("rsMigration")}</p>
+                    )}
+                    <label>
+                      {tr("rsOverridePolicy")}
+                      <select
+                        name="override_policy"
+                        defaultValue="replace_changed"
+                      >
+                        <option value="replace_changed">
+                          {tr("rsReplace")}
+                        </option>
+                        <option value="keep">{tr("rsKeep")}</option>
+                      </select>
+                    </label>
+                    <label>
+                      {tr("rsCategory")}
+                      <select
+                        name="category"
+                        defaultValue={item?.category ?? ""}
+                      >
+                        <option value="">{tr("rsNoCategory")}</option>
+                        {item?.category &&
+                          !(item.category in iconCategories) && (
+                            <option value={item.category}>
+                              {item.category}
+                            </option>
+                          )}
+                        {Object.entries(iconCategories).map(([id, label]) => (
+                          <option key={id} value={id}>
+                            {label[getLanguage()]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                )}
+              </>
             )}
             {isPay && (
               <div className="form-context">
@@ -987,7 +1111,13 @@ export function SmartAdd({
               </label>
             )}
             {(isRule || isWish) && (
-              <FinancialIconPicker value={emoji} onChange={setEmoji} />
+              <FinancialIconPicker
+                value={emoji}
+                onChange={(v) => {
+                  setEmoji(v);
+                  setRecurringPreview(null);
+                }}
+              />
             )}
             {isRule && (
               <>
@@ -1471,19 +1601,42 @@ export function SmartAdd({
                 {error}
               </p>
             )}
-            {(command.error || legacy.error) && (
+            {recurringPreview && (
+              <>
+                <RecurringImpact preview={recurringPreview} />
+                <button type="button" onClick={() => setRecurringPreview(null)}>
+                  {tr("rsRefreshPreview")}
+                </button>
+              </>
+            )}
+            {(command.error || legacy.error || recurring.error) && (
               <p role="alert" className="error">
-                {command.error || legacy.error}
+                {command.error || legacy.error || recurring.error}
               </p>
             )}
-            <button className="primary" disabled={busy || !navigator.onLine}>
+            <button
+              className="primary"
+              disabled={
+                busy ||
+                !navigator.onLine ||
+                (isRecurringEdit &&
+                  (data.recurring_edit_version !== 13 ||
+                    (!!recurringPreview &&
+                      (!recurringPreview.eligible ||
+                        recurringPreview.changed_fields.length === 0))))
+              }
+            >
               {busy
-                ? tr("m418")
-                : type === "credit_cancel"
-                  ? tr("m419")
-                  : isPay
-                    ? tr("m420")
-                    : tr("m421")}
+                ? isRecurringEdit && !recurring.busy
+                  ? tr("rsLoadingPreview")
+                  : tr("m418")
+                : isRecurringEdit
+                  ? tr(recurringPreview ? "rsConfirm" : "rsPreviewButton")
+                  : type === "credit_cancel"
+                    ? tr("m419")
+                    : isPay
+                      ? tr("m420")
+                      : tr("m421")}
             </button>
             <p className="footnote">{tr("m422")}</p>
           </fieldset>

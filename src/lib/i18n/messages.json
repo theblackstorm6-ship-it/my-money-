@@ -3166,5 +3166,153 @@
   "selectedIconCategory": {
     "ar": "تصنيف البند",
     "en": "Item category"
+  },
+  "rsScope": {
+    "ar": "نطاق تعديل الالتزام المتكرر",
+    "en": "Recurring obligation edit scope"
+  },
+  "rsMonth": {
+    "ar": "هذا الشهر فقط",
+    "en": "This month only"
+  },
+  "rsForward": {
+    "ar": "هذا الشهر وكل الشهور القادمة",
+    "en": "This month and all future months"
+  },
+  "rsSeries": {
+    "ar": "السلسلة كلها، مع حماية السجل السابق والمسدّد",
+    "en": "Entire series, protecting history and paid records"
+  },
+  "rsDefaultHint": {
+    "ar": "الافتراضي يحدّث الشهر المختار وما بعده. الشهور السابقة والمسددة أو الملغاة لا تتغيّر.",
+    "en": "The default updates the selected month onward. Past, paid and cancelled months stay unchanged."
+  },
+  "rsOverridePolicy": {
+    "ar": "استثناءات الشهور القادمة",
+    "en": "Future month customizations"
+  },
+  "rsReplace": {
+    "ar": "تطبيق الحقول المعدّلة فقط على الاستثناءات",
+    "en": "Apply edited fields to conflicting overrides"
+  },
+  "rsKeep": {
+    "ar": "الاحتفاظ باستثناءات الشهور القادمة",
+    "en": "Keep future month overrides"
+  },
+  "rsReplaceExplanation": {
+    "ar": "سنستبدل فقط الحقول التي عدّلتها في الاستثناءات غير المسددة. التخصيصات الأخرى والإلغاء والتوقف محفوظة.",
+    "en": "Only edited fields replace conflicting unpaid overrides. Other customizations, cancellations and stops are preserved."
+  },
+  "rsKeepExplanation": {
+    "ar": "سنحتفظ باستثناءات الشهور القادمة. الشهر المختار يأخذ تعديلك إذا لم يكن محميًا.",
+    "en": "Future overrides stay as exceptions. The selected month takes your changes if it is not protected."
+  },
+  "rsPreview": {
+    "ar": "معاينة تأثير التعديل",
+    "en": "Preview edit impact"
+  },
+  "rsPreviewButton": {
+    "ar": "معاينة التعديل قبل الحفظ",
+    "en": "Preview changes before saving"
+  },
+  "rsConfirm": {
+    "ar": "تأكيد حفظ التعديل بهذا النطاق",
+    "en": "Confirm saving with this scope"
+  },
+  "rsMonthRange": {
+    "ar": "التعديل على {from} فقط.",
+    "en": "Changes apply only to {from}."
+  },
+  "rsOpenRange": {
+    "ar": "من {from} وكل الشهور القادمة المؤهلة، بما فيها الشهور التي لم تُنشأ بعد.",
+    "en": "From {from} through all eligible future months, including months not yet generated."
+  },
+  "rsBoundedRange": {
+    "ar": "من {from} إلى {to} ضمن المدة القائمة للسلسلة.",
+    "en": "From {from} through {to}, within the existing series lifetime."
+  },
+  "rsHistory": {
+    "ar": "كل الشهور قبل {month} محفوظة. السداد أو التصحيح المالي يُدار من سجل الدفعات.",
+    "en": "All months before {month} are preserved. Manage financial corrections through payment history."
+  },
+  "rsFields": {
+    "ar": "الحقول التي ستتغيّر",
+    "en": "Fields that will change"
+  },
+  "rsNoChanges": {
+    "ar": "لم تغيّر أي قيمة.",
+    "en": "No values changed."
+  },
+  "rsNoEligible": {
+    "ar": "لا توجد شهور مؤهلة لهذا التعديل؛ السجل السابق والمسدّد محمي.",
+    "en": "No eligible months for this edit; history and paid records are protected."
+  },
+  "rsExceptions": {
+    "ar": "شهور محمية: {count}",
+    "en": "Protected months: {count}"
+  },
+  "rsConflicts": {
+    "ar": "استثناءات تتقاطع مع تعديلك: {count}",
+    "en": "Overlapping overrides: {count}"
+  },
+  "rsPaid": {
+    "ar": "به دفعة مؤكدة أو جزئية — لن يتغيّر",
+    "en": "Has a confirmed or partial payment — unchanged"
+  },
+  "rsHistoric": {
+    "ar": "سجل سابق — لن يتغيّر",
+    "en": "Historical — unchanged"
+  },
+  "rsCompleted": {
+    "ar": "مكتمل — لن يتغيّر",
+    "en": "Completed — unchanged"
+  },
+  "rsCancelled": {
+    "ar": "ملغى — لن يُعاد تفعيله",
+    "en": "Cancelled — will not be reactivated"
+  },
+  "rsStopped": {
+    "ar": "متوقف — لن يُعاد تفعيله",
+    "en": "Stopped — will not be reactivated"
+  },
+  "rsMigration": {
+    "ar": "تعديل نطاق السلسلة يحتاج تحديث قاعدة البيانات 013. بياناتك ومسارات الدفع الحالية محفوظة.",
+    "en": "Series editing requires database migration 013. Existing data and payment workflows are preserved."
+  },
+  "rsStale": {
+    "ar": "البيانات تغيّرت منذ المعاينة. اعمل معاينة جديدة قبل الحفظ.",
+    "en": "Data changed since the preview. Preview again before saving."
+  },
+  "rsInvalid": {
+    "ar": "راجع المبلغ والتاريخ وطريقة الدفع وقيم التكرار.",
+    "en": "Check the amount, date, payment method and recurring values."
+  },
+  "rsDueMonth": {
+    "ar": "اختَر يوم الاستحقاق داخل شهر الخطة المحدد. لتغيير الشهر استخدم اختيار الشهر أولًا.",
+    "en": "Choose the due day within the selected plan month. Change the plan month first to edit another month."
+  },
+  "rsCategory": {
+    "ar": "تصنيف البند المالي",
+    "en": "Financial item category"
+  },
+  "rsNoCategory": {
+    "ar": "بدون تصنيف محدد",
+    "en": "No explicit category"
+  },
+  "rsRefreshPreview": {
+    "ar": "إعادة المعاينة",
+    "en": "Refresh preview"
+  },
+  "rsVersions": {
+    "ar": "القواعد القائمة المتأثرة: {count}. الحقول غير المعدّلة في كل قاعدة محفوظة.",
+    "en": "Existing rule versions affected: {count}. Unedited fields in each version are preserved."
+  },
+  "rsOverlap": {
+    "ar": "نسخ مواعيد هذه السلسلة متداخلة وتحتاج مراجعة قبل التعديل. لن نغيّر السجل تلقائيًا.",
+    "en": "This series has overlapping rule dates that need review before editing. History will not be repaired automatically."
+  },
+  "rsLoadingPreview": {
+    "ar": "جارٍ إعداد المعاينة…",
+    "en": "Preparing preview…"
   }
 }

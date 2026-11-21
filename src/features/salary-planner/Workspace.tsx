@@ -130,7 +130,20 @@ export function Workspace({
         userId: session.user.id,
         month,
         ready: salary.data?.notes_version === 10,
-        edit: (target) => setIntent({ type: "notes_edit", noteTarget: target }),
+        edit: (target) => {
+          const item =
+            target.entity === "salary_rule"
+              ? salary.data?.items.find((i) => i.series_id === target.id)
+              : undefined;
+          if (
+            salary.data?.recurring_edit_version === 13 &&
+            item &&
+            item.kind !== "income" &&
+            (item.recurring || item.recurring_series)
+          )
+            setIntent({ type: "item_edit", item });
+          else setIntent({ type: "notes_edit", noteTarget: target });
+        },
       }}
     >
       <div className="app salary-app">

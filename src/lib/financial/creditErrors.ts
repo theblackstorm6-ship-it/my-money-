@@ -6,6 +6,13 @@ export function creditError(
   if (/fetch|network|timeout|connection/i.test(message))
     return tr("ccUnconfirmed");
   const keys: Record<string, string> = {
+    RS_OVERLAP: "rsOverlap",
+    RS_STALE: "rsStale",
+    RS_INVALID: "rsInvalid",
+    RS_PROTECTED: "rsNoEligible",
+    RS_UNAVAILABLE: "rsNoEligible",
+    RS_NO_CHANGES: "rsNoChanges",
+    RS_CARD: "ccUnavailable",
     CW_STALE: "ccStale",
     CW_UNAVAILABLE: "ccUnavailable",
     CW_FUTURE: "ccFuture",

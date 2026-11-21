@@ -1,7 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "tests/e2e",
-  testMatch: ["salary-live.spec.ts", "credit-live.spec.ts"],
+  testMatch: [
+    "salary-live.spec.ts",
+    "credit-live.spec.ts",
+    "recurring-live.spec.ts",
+  ],
   timeout: 90000,
   workers: 1,
   use: {

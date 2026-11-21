@@ -1,3 +1,15 @@
+# Release 3.9.0 — recurring edit scopes
+
+[Root cause, precise eligibility/override rules and migration 013](docs/RECURRING-EDIT-SCOPES.md).
+
+Local TypeScript, production build, 55 unit tests and 21 browser/PWA contract tests pass. New browser contracts verify three visible scopes, Forward default, preview-before-write, exact scope/policy payloads, invalidation after editing, Arabic/English, narrow screens and explicit migration gating. Embedded PostgreSQL/PGlite in a temporary directory validates migration/application, every old financial row and Auth preservation, all recurring SQL cases and existing notes/credit regressions. No new project dependency is added.
+
+The GitHub Actions workflow also runs the new `test:recurring` suite on native PostgreSQL 17 and a separate PostgreSQL/PostgREST browser scenario exercising all three scopes, older records, future generation, paid/history/override/notes protection and reload persistence. Existing posting, credit, notes, lifecycle and backup suites remain required. Consult the latest commit's green checks for final native SQL/browser evidence. No dedicated lint command is configured.
+
+**Hosted migration 013: pending manual execution, not claimed applied. No user data reset or deletion is part of this task.** The new editor is capability-gated until 013. Physical iPhone/Safari remains a manual acceptance check; browser tests use Chromium emulation.
+
+---
+
 # Release 3.8.0 — coordinated polish and owner reset
 
 [Scope, design decisions and exact manual reset steps](docs/FINAL-POLISH-RESET.md).

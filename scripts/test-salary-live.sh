@@ -14,8 +14,8 @@ create or replace function auth.uid() returns uuid language sql stable as $$sele
 SQL
 for file in supabase/migrations/*.sql;do sql < "$file";done
 sql <<'SQL'
-insert into auth.users(id) values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222');
-insert into public.authorized_users values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222');
+insert into auth.users(id) values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222'),('33333333-3333-4333-8333-333333333333');
+insert into public.authorized_users values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222'),('33333333-3333-4333-8333-333333333333');
 SQL
 docker run --network "$name" --name "$name-api" -p 127.0.0.1:55434:3000 -e "PGRST_DB_URI=postgres://postgres:test-only-password@$name-db:5432/postgres" -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET=salary-live-test-only-secret-0000000000000000 -d postgrest/postgrest:v13.0.7 >/dev/null
 for attempt in {1..60};do if curl -fsS http://127.0.0.1:55434/ >/dev/null 2>&1;then break;fi;sleep 1;done

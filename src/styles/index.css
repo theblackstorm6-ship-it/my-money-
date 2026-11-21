@@ -1690,3 +1690,9 @@ summary {
 .monthly-review dd { margin: 0; font-weight: 700; max-width: 100%; overflow-wrap: anywhere; }
 .monthly-review .due-line { flex-wrap: wrap; gap: .5rem; }
 .review-recorded { margin-block: .75rem; padding-block: .5rem; border-block: 1px solid var(--line); }
+
+.recurring-scope-options { min-width: 0; border: 1px solid var(--line); border-radius: 1rem; padding: .7rem; display: grid; gap: .5rem; }
+.recurring-scope-option { display: flex; align-items: flex-start; gap: .65rem; padding: .65rem; border: 1px solid var(--line); border-radius: .7rem; min-height: 44px; }
+.recurring-scope-option input { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; margin-top: .25rem; }
+.recurring-scope-option:has(input:checked) { border-color: var(--accent); background: var(--surface); }
+.recurring-scope-option span,.recurring-impact p { min-width: 0; overflow-wrap: anywhere; }

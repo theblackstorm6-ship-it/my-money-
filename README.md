@@ -2,9 +2,9 @@
 
 The existing private Arabic RTL PWA, redesigned around **“How much of next month's salary will remain?”** React/TypeScript/Vite, Supabase Auth/PostgreSQL/RLS, EGP integer minor units and Africa/Cairo dates remain unchanged. The existing owner, database, environment settings, deployment and PWA infrastructure are retained.
 
-**Current release — 3.8.0:** [168 searchable icons, templates, monthly review, duplicate advice and authorized reset instructions](docs/FINAL-POLISH-RESET.md). No new database migration; migration 012 remains the prerequisite for account-free confirmations. The owner-authorized production financial reset is **PENDING** until the guarded SQL is actually executed and its checks pass. Existing production: https://my-money-8xn.pages.dev, Cloudflare Pages, branch `feature/salary-first-credit-forecast`.
+**Current release — 3.9.0:** [Recurring obligation editing: month / forward / entire series, preview and protected history](docs/RECURRING-EDIT-SCOPES.md). Default scope is Forward. Apply the complete additive **migration 013** after 012 to enable the editor; publishing the frontend does not apply SQL. No data reset is part of this release. Production remains https://my-money-8xn.pages.dev on the existing Cloudflare branch `feature/salary-first-credit-forecast`.
 
-**Reset scope:** the owner now explicitly authorizes a complete owner-only financial reset **after** successful tests, deployment and live verification. Follow only the current guarded reset instructions above; earlier December-preservation cleanup guides are historical. Authentication, ownership, connections and integrations stay in place.
+**Preserve all financial data:** do not run earlier reset/cleanup scripts for this upgrade. Authentication, ownership, environment variables, connections and integrations are unchanged.
 
 **Notes and iPhone interaction:** [migration 010 / universal notes](docs/UNIVERSAL-NOTES.md) and [standalone PWA behavior](docs/IPHONE-PWA-EXPERIENCE.md) remain supported, including Arabic/English, themes and accessible text sizes. Existing migration 009 introduced [Cash/Debit/Credit allocation](docs/BILINGUAL-ALLOCATION.md).
 

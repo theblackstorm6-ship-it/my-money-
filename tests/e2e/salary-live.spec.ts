@@ -67,9 +67,25 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
     await dialog().getByLabel("ماذا تريد أن تضيف؟").selectOption(type);
   }
   async function save() {
-    await dialog()
-      .getByRole("button", { name: "حفظ ومزامنة", exact: true })
-      .click();
+    const preview = dialog().getByRole("button", {
+      name: "معاينة التعديل قبل الحفظ",
+      exact: true,
+    });
+    if (await preview.count()) {
+      await preview.click();
+      await expect(
+        dialog().getByRole("region", { name: "معاينة تأثير التعديل" }),
+      ).toBeVisible();
+      await dialog()
+        .getByRole("button", {
+          name: "تأكيد حفظ التعديل بهذا النطاق",
+          exact: true,
+        })
+        .click();
+    } else
+      await dialog()
+        .getByRole("button", { name: "حفظ ومزامنة", exact: true })
+        .click();
     await expect(dialog()).not.toBeVisible();
   }
 
@@ -132,6 +148,9 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
   ).toHaveAttribute("aria-pressed", "true");
   await dialog().getByLabel("ابحث عن أيقونة").fill("car");
   await dialog().getByRole("button", { name: "سيارة", exact: true }).click();
+  await dialog()
+    .getByRole("radio", { name: "هذا الشهر فقط", exact: true })
+    .check();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("600");
   await save();
   expect((await snapshot()).remaining_minor).toBe("890000");
