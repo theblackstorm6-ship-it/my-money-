@@ -1,43 +1,13 @@
-import { reviewSummary } from "../../lib/financial/monthly-review";
+import {
+  reviewSummary,
+  upcomingCommitments,
+} from "../../lib/financial/monthly-review";
 import { t, formatDate } from "../../lib/i18n";
 import { displayMoney as M, type SalarySnapshot } from "./model";
 export function MonthlyReview({ data }: { data: SalarySnapshot }) {
   const b = data.income_breakdown;
   const { commitments, paid, received: incomePaid } = reviewSummary(data);
-  const due = [
-    ...data.items
-      .filter(
-        (i) =>
-          i.method === "cash" &&
-          !i.closed &&
-          !i.cancelled &&
-          BigInt(i.remaining_minor) > 0n,
-      )
-      .map((i) => ({
-        id: i.series_id,
-        title: i.title,
-        date: i.due_date,
-        amount: i.remaining_minor,
-      })),
-    ...data.credit_dues
-      .filter((i) => BigInt(i.remaining_minor) > 0n)
-      .map((i, n) => ({
-        id: i.id ?? `card-${n}`,
-        title: i.title,
-        date: i.due_date,
-        amount: i.remaining_minor,
-      })),
-    ...(data.legacy_schedules ?? [])
-      .filter((i) => i.direction === "pay" && BigInt(i.remaining_minor) > 0n)
-      .map((i) => ({
-        id: i.id,
-        title: i.title,
-        date: i.due_date,
-        amount: i.remaining_minor,
-      })),
-  ]
-    .filter((i) => i.date?.slice(0, 7) === data.month.slice(0, 7))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const due = upcomingCommitments(data);
   const rows = [
     [
       t("reviewSalary"),

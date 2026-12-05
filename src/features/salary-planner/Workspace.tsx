@@ -1,14 +1,9 @@
+import { Disclosure } from "../../components/ui/Disclosure";
 import { usePwaExperience, setAllowPinch } from "../../lib/pwaExperience";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { NotesContext } from "../../components/ui/ItemNotes";
 import { useTextSize, setTextSize, TEXT_SIZES } from "../../lib/textSize";
-import {
-  t as tr,
-  useLanguage,
-  setLanguage,
-  locale,
-  formatDate,
-} from "../../lib/i18n";
+import { t as tr, useLanguage, setLanguage, formatDate } from "../../lib/i18n";
 import {
   defaultPaymentChannel,
   savePaymentChannel,
@@ -156,10 +151,7 @@ export function Workspace({
             }}
           >
             <span className="logo">{tr("m005")}</span>
-            <span>
-              {tr("m006")}
-              <small>{tr("tagline")}</small>
-            </span>
+            <span>{tr("m006")}</span>
           </button>
           <div className="header-actions">
             <button
@@ -196,18 +188,6 @@ export function Workspace({
         <main>
           {tab !== "settings" && (
             <div className="workspace-heading">
-              <div>
-                <span className="eyebrow">
-                  {tab === "home" ? tr("m464") : tr("m465")}
-                </span>
-                <h2>
-                  {new Intl.DateTimeFormat(locale(), {
-                    month: "long",
-                    year: "numeric",
-                    timeZone: "Africa/Cairo",
-                  }).format(new Date(month + "-15T12:00:00Z"))}
-                </h2>
-              </div>
               <MonthPicker month={month} onChange={setMonth} />
             </div>
           )}
@@ -257,7 +237,6 @@ export function Workspace({
               <div className="section-intro">
                 <div>
                   <h1>{tr("m470")}</h1>
-                  <p>{tr("m471")}</p>
                 </div>
               </div>
               <section className="panel">
@@ -308,7 +287,6 @@ export function Workspace({
                       </option>
                     ))}
                   </select>
-                  <small>{tr("textSizeHint")}</small>
                 </label>
                 <label>
                   {tr("language")}
@@ -321,6 +299,21 @@ export function Workspace({
                     <option value="en">English</option>
                   </select>
                 </label>
+                <button
+                  className="quiet"
+                  onClick={async () => {
+                    const r = await supabase!.auth.signOut();
+                    if (r.error) setNotice(tr("m478"));
+                  }}
+                >
+                  {tr("m479")}
+                </button>
+              </section>
+              <DataTools onRefresh={refresh} />
+              <Disclosure
+                className="panel settings-advanced"
+                label={tr("uxAdvancedSettings")}
+              >
                 <label>
                   {tr("defaultMethod")}
                   <select
@@ -359,124 +352,120 @@ export function Workspace({
                   {tr("m475")}
                 </label>
                 <button onClick={() => setTab("cards")}>{tr("m476")}</button>
-                <button
-                  className="quiet"
-                  onClick={async () => {
-                    const r = await supabase!.auth.signOut();
-                    if (r.error) setNotice(tr("m478"));
-                  }}
-                >
-                  {tr("m479")}
-                </button>
-              </section>
-              <section className="panel">
-                <h2>{tr("m480")}</h2>
-                <p>{tr("m481")}</p>
-                {salary.data?.credit_account_review?.length ? (
-                  salary.data.credit_account_review.map((c) => (
-                    <div className="due-line" key={c.id}>
-                      <div>
-                        <strong>{c.name}</strong>
-                        <small>
-                          {c.configured ? tr("m482") : tr("m483")} ·{" "}
-                          {c.created_at.slice(0, 10)} {tr("m484")}{" "}
-                          {M(c.opening_minor)}
-                        </small>
-                        <small>
-                          {tr("m485")} {M(c.balance_minor)}
-                        </small>
-                      </div>
-                      {c.archived ? (
-                        <button
-                          disabled={command.busy}
-                          onClick={() =>
-                            void command.run("card_restore", { card_id: c.id })
-                          }
-                        >
-                          {tr("m486")}
-                        </button>
-                      ) : (
-                        <button
-                          className="quiet danger"
-                          disabled={command.busy}
-                          onClick={() => {
-                            if (window.confirm(tr("m487")))
-                              void command.run("card_archive", {
+                <section className="panel">
+                  <h2>{tr("m480")}</h2>
+                  <p>{tr("m481")}</p>
+                  {salary.data?.credit_account_review?.length ? (
+                    salary.data.credit_account_review.map((c) => (
+                      <div className="due-line" key={c.id}>
+                        <div>
+                          <strong>{c.name}</strong>
+                          <small>
+                            {c.configured ? tr("m482") : tr("m483")} ·{" "}
+                            {c.created_at.slice(0, 10)} {tr("m484")}{" "}
+                            {M(c.opening_minor)}
+                          </small>
+                          <small>
+                            {tr("m485")} {M(c.balance_minor)}
+                          </small>
+                        </div>
+                        {c.archived ? (
+                          <button
+                            disabled={command.busy}
+                            onClick={() =>
+                              void command.run("card_restore", {
                                 card_id: c.id,
+                              })
+                            }
+                          >
+                            {tr("m486")}
+                          </button>
+                        ) : (
+                          <button
+                            className="quiet danger"
+                            disabled={command.busy}
+                            onClick={() => {
+                              if (window.confirm(tr("m487")))
+                                void command.run("card_archive", {
+                                  card_id: c.id,
+                                });
+                            }}
+                          >
+                            {tr("m488")}
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <p>{tr("m489")}</p>
+                  )}
+                </section>
+
+                {legacy && (
+                  <section className="panel">
+                    <h2>{tr("m490")}</h2>
+                    <p>{tr("m491")}</p>
+                    <button
+                      onClick={() =>
+                        download(
+                          "my-money-browser-forecast-review.json",
+                          legacy,
+                        )
+                      }
+                    >
+                      {tr("m492")}
+                    </button>
+                  </section>
+                )}
+                <details className="panel">
+                  <summary>{tr("legacyRecords")}</summary>
+                  <TransactionHistory
+                    accounts={finance.accounts}
+                    transactions={finance.transactions}
+                    reversedIds={salary.data?.reversed_journal_ids}
+                    linkedIds={salary.data?.linked_journal_ids}
+                  />
+                  <section className="panel">
+                    <h2>{tr("m497")}</h2>
+                    <p>{tr("m498")}</p>
+                    {salary.data?.legacy_contracts?.map((c) => (
+                      <div className="due-line" key={c.id}>
+                        <strong>{c.title}</strong>
+                        <ItemNotes entity="obligation" id={c.id} />
+                        <ManagementActions
+                          busy={command.busy}
+                          onEdit={() =>
+                            setIntent({
+                              type: "legacy_contract_edit",
+                              contract: c,
+                            })
+                          }
+                          onDelete={() => {
+                            if (window.confirm(tr("m499")))
+                              void command.run("legacy_contract_cancel", {
+                                id: c.id,
                               });
                           }}
-                        >
-                          {tr("m488")}
-                        </button>
-                      )}
-                    </div>
-                  ))
-                ) : (
-                  <p>{tr("m489")}</p>
-                )}
-              </section>
-              <DataTools onRefresh={refresh} />
-              {legacy && (
-                <section className="panel">
-                  <h2>{tr("m490")}</h2>
-                  <p>{tr("m491")}</p>
-                  <button
-                    onClick={() =>
-                      download("my-money-browser-forecast-review.json", legacy)
-                    }
-                  >
-                    {tr("m492")}
-                  </button>
-                </section>
-              )}
-              <details className="panel">
-                <summary>{tr("legacyRecords")}</summary>
-                <TransactionHistory
-                  accounts={finance.accounts}
-                  transactions={finance.transactions}
-                  reversedIds={salary.data?.reversed_journal_ids}
-                  linkedIds={salary.data?.linked_journal_ids}
-                />
-                <section className="panel">
-                  <h2>{tr("m497")}</h2>
-                  <p>{tr("m498")}</p>
-                  {salary.data?.legacy_contracts?.map((c) => (
-                    <div className="due-line" key={c.id}>
-                      <strong>{c.title}</strong>
-                      <ItemNotes entity="obligation" id={c.id} />
-                      <ManagementActions
-                        busy={command.busy}
-                        onEdit={() =>
-                          setIntent({
-                            type: "legacy_contract_edit",
-                            contract: c,
-                          })
-                        }
-                        onDelete={() => {
-                          if (window.confirm(tr("m499")))
-                            void command.run("legacy_contract_cancel", {
-                              id: c.id,
-                            });
-                        }}
-                        onCancel={() => {
-                          if (window.confirm(tr("m500")))
-                            void command.run("legacy_contract_cancel", {
-                              id: c.id,
-                            });
-                        }}
-                        onStop={() => {
-                          if (window.confirm(tr("m501")))
-                            void command.run("legacy_contract_stop", {
-                              id: c.id,
-                              month: month + "-01",
-                            });
-                        }}
-                        stopLabel={tr("m210")}
-                      />
-                    </div>
-                  ))}
-                </section>
-              </details>
+                          onCancel={() => {
+                            if (window.confirm(tr("m500")))
+                              void command.run("legacy_contract_cancel", {
+                                id: c.id,
+                              });
+                          }}
+                          onStop={() => {
+                            if (window.confirm(tr("m501")))
+                              void command.run("legacy_contract_stop", {
+                                id: c.id,
+                                month: month + "-01",
+                              });
+                          }}
+                          stopLabel={tr("m210")}
+                        />
+                      </div>
+                    ))}
+                  </section>
+                </details>
+              </Disclosure>
             </>
           ) : salary.loading && !salary.data ? (
             <p className="panel" role="status">

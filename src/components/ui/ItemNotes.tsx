@@ -62,7 +62,8 @@ export function ItemNotes({
   id,
   month,
   editable = true,
-}: NoteTarget & { editable?: boolean }) {
+  allowEmpty = false,
+}: NoteTarget & { editable?: boolean; allowEmpty?: boolean }) {
   const { get, ready, edit } = useNotes();
   const note = get({ entity, id, month });
   const [expanded, setExpanded] = useState(false);
@@ -85,7 +86,7 @@ export function ItemNotes({
     return () => observer.disconnect();
   }, [note]);
   useEffect(() => setExpanded(false), [note]);
-  if (!id || (!note && (!ready || !edit || !editable))) return null;
+  if (!id || (!note && (!allowEmpty || !ready || !edit || !editable))) return null;
   return (
     <div className="item-notes">
       {note && (

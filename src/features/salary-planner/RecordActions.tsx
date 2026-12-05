@@ -1,3 +1,4 @@
+import { Disclosure } from "../../components/ui/Disclosure";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatDate } from "../../lib/i18n";
@@ -29,17 +30,19 @@ export function ManagementActions({
       <button className="quiet" disabled={busy} onClick={onEdit}>
         {tr("m303")}
       </button>
-      <button className="quiet danger" disabled={busy} onClick={onDelete}>
-        {tr("m304")}
-      </button>
-      <button className="quiet danger" disabled={busy} onClick={onCancel}>
-        {cancelLabel}
-      </button>
-      {onStop && (
-        <button className="quiet danger" disabled={busy} onClick={onStop}>
-          {stopLabel}
+      <Disclosure label={tr("uxItemActions")}>
+        <button className="quiet danger" disabled={busy} onClick={onDelete}>
+          {tr("m304")}
         </button>
-      )}
+        <button className="quiet danger" disabled={busy} onClick={onCancel}>
+          {cancelLabel}
+        </button>
+        {onStop && (
+          <button className="quiet danger" disabled={busy} onClick={onStop}>
+            {stopLabel}
+          </button>
+        )}
+      </Disclosure>
     </div>
   );
 }

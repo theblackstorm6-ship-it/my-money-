@@ -56,7 +56,7 @@ for (const scope of ["month", "forward", "series"])
     });
     await expect(
       scopeSelect.getByRole("radio", {
-        name: "هذا الشهر وكل الشهور القادمة",
+        name: "الشهر ده والشهور الجاية",
         exact: true,
       }),
     ).toBeChecked();
@@ -132,7 +132,7 @@ test("changing a field invalidates a preview and unapplied migration cannot sile
     .click();
   await expect(
     page.getByRole("radio", {
-      name: "This month and all future months",
+      name: "This month and future months",
       exact: true,
     }),
   ).toBeChecked();
@@ -154,7 +154,7 @@ test("recurring note shortcut uses the same three-scope preview editor", async (
   const dialog = page.getByRole("dialog");
   await expect(
     dialog.getByRole("radio", {
-      name: "هذا الشهر وكل الشهور القادمة",
+      name: "الشهر ده والشهور الجاية",
       exact: true,
     }),
   ).toBeChecked();

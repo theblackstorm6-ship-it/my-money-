@@ -1,3 +1,4 @@
+import { Disclosure } from "../../components/ui/Disclosure";
 import type { RepaymentState } from "./PurchaseRepaymentForm";
 import { cairoDate } from "../../lib/financial/dates";
 import type { CardDetails, ReliableCreditEvent } from "./CreditWorkflowForm";
@@ -99,6 +100,13 @@ export function Cards({
         event: e,
       });
   }
+  async function openPurchase(id: string, type = "credit_correct") {
+    const result = await supabase!.rpc("credit_event_details", {
+      p_event_id: id,
+    });
+    if (result.error) setError(tr("ccLoadError"));
+    else onAdd({ type, event: result.data });
+  }
   const cancelEvent = (e: CreditEvent, deleting = false) => {
     if (e.kind === "correction") void editEvent(e, true);
     else onAdd({ type: "credit_cancel", event: e, deleting });
@@ -168,7 +176,6 @@ export function Cards({
       <div className="section-intro">
         <div>
           <h1>{tr("m227")}</h1>
-          <p>{tr("m228")}</p>
         </div>
         <button onClick={() => onAdd({ type: "credit_configure" })}>
           {tr("m229")}
@@ -203,27 +210,18 @@ export function Cards({
               <div key={p.card_id} className="card-with-notes">
                 <button
                   className={
-                    "bank-card card-tone-" +
+                    "card-choice card-tone-" +
                     (i % 3) +
                     (card?.card_id === p.card_id ? " selected" : "")
                   }
+                  aria-pressed={card?.card_id === p.card_id}
                   onClick={() => {
                     setSelected(p.card_id);
                     setOffset(0);
                   }}
                 >
-                  <span className="card-bank">
-                    {p.bank || tr("m232")} <Icon name="card" />
-                  </span>
+                  <Icon name="card" />
                   <strong>{p.name}</strong>
-                  <small>{tr("m233")}</small>
-                  <b>{M(p.available_minor)}</b>
-                  <span className="card-footer">
-                    {tr("m234")} {M(p.limit_minor)}{" "}
-                    <span>
-                      {tr("m235")} {p.statement_day} {tr("m236")} {p.due_day}
-                    </span>
-                  </span>
                 </button>
                 <ItemNotes entity="account" id={p.card_id} />
               </div>
@@ -231,7 +229,7 @@ export function Cards({
           </div>
           {card && (
             <>
-              <div className="actions">
+              <div className="actions credit-actions">
                 <button
                   className="primary"
                   onClick={() =>
@@ -250,7 +248,7 @@ export function Cards({
                     })
                   }
                 >
-                  {tr(allocationReady ? "paTitle" : "m071")}
+                  {tr(allocationReady ? "uxPaySeveral" : "m071")}
                 </button>
                 <button
                   aria-label={tr("m238")}
@@ -269,17 +267,12 @@ export function Cards({
                     aria-label={tr("ccOverview")}
                   >
                     <h2>{details.profile.name}</h2>
-                    <div className="credit-metrics">
+                    <div
+                      className="credit-metrics credit-primary"
+                      data-testid="credit-primary"
+                    >
                       <div>
-                        <span>{tr("ccLimit")}</span>
-                        <strong>{M(details.profile.limit_minor)}</strong>
-                      </div>
-                      <div>
-                        <span>{tr("ccAvailable")}</span>
-                        <strong>{M(details.profile.available_minor)}</strong>
-                      </div>
-                      <div>
-                        <span>{tr("ccOutstanding")}</span>
+                        <span>{tr("uxCreditDebt")}</span>
                         <strong>
                           {M(
                             BigInt(details.profile.balance_minor) < 0n
@@ -288,80 +281,142 @@ export function Cards({
                           )}
                         </strong>
                       </div>
-                      {BigInt(details.profile.balance_minor) > 0n && (
-                        <div>
-                          <span>{tr("ccCreditBalance")}</span>
-                          <strong>{M(details.profile.balance_minor)}</strong>
-                        </div>
-                      )}
                       <div>
-                        <span>{tr("ccBankStatement")}</span>
+                        <span>{tr("uxCreditMonth")}</span>
                         <strong>
-                          {details.statement?.bank_reported
-                            ? M(details.statement.closing_minor)
-                            : tr("ccNotEntered")}
-                        </strong>
-                      </div>
-                      <div>
-                        <span>{tr("ccStatementRemaining")}</span>
-                        <strong>
-                          {details.statement?.bank_reported
-                            ? M(details.statement.remaining_minor)
-                            : "—"}
-                        </strong>
-                      </div>
-                      <div>
-                        <span>{tr("ccMinimum")}</span>
-                        <strong>
-                          {details.statement?.minimum_minor != null
-                            ? M(details.statement.minimum_minor)
-                            : tr("ccNotSet")}
-                        </strong>
-                      </div>
-                      <div>
-                        <span>
-                          {tr(
-                            details.statement?.bank_reported
-                              ? "ccPaymentDue"
-                              : "paNextPlannedDue",
+                          {M(
+                            data.credit_dues
+                              .filter((d) => d.card_id === card.card_id)
+                              .reduce(
+                                (sum, d) => sum + BigInt(d.remaining_minor),
+                                0n,
+                              ),
                           )}
-                        </span>
-                        <strong>
-                          {details.statement?.due_date || details.next_due
-                            ? formatDate(
-                                details.statement?.due_date ?? details.next_due,
-                              )
-                            : tr("ccSeeSchedule")}
                         </strong>
                       </div>
                       <div>
-                        <span>{tr("ccNextClosing")}</span>
-                        <strong>{formatDate(details.next_closing)}</strong>
+                        <span>{tr("uxCreditNext")}</span>
+                        <strong>
+                          {formatDate(
+                            [
+                              details.next_due,
+                              ...data.credit_dues
+                                .filter(
+                                  (d) =>
+                                    d.card_id === card.card_id &&
+                                    BigInt(d.remaining_minor) > 0n,
+                                )
+                                .map((d) => d.due_date),
+                            ]
+                              .filter((d): d is string => !!d)
+                              .sort()[0],
+                          )}
+                        </strong>
                       </div>
                     </div>
-                    {details.statement && (
-                      <ItemNotes entity="statement" id={details.statement.id} />
-                    )}
-                    <p className="small muted">{tr("ccStatementDistinct")}</p>
-                    {details.statement && !details.statement.bank_reported && (
-                      <p className="small muted">{tr("ccComputedStatement")}</p>
-                    )}
-                    <button
-                      onClick={() =>
-                        onAdd({
-                          type: "credit_statement",
-                          accountId: card.card_id,
-                        })
-                      }
-                    >
-                      {tr("ccRecordStatement")}
-                    </button>
+                    <Disclosure>
+                      <div className="credit-metrics">
+                        <div>
+                          <span>{tr("ccLimit")}</span>
+                          <strong>{M(details.profile.limit_minor)}</strong>
+                        </div>
+                        <div>
+                          <span>{tr("ccAvailable")}</span>
+                          <strong>{M(details.profile.available_minor)}</strong>
+                        </div>
+                        <div>
+                          <span>{tr("ccOutstanding")}</span>
+                          <strong>
+                            {M(
+                              BigInt(details.profile.balance_minor) < 0n
+                                ? -BigInt(details.profile.balance_minor)
+                                : 0n,
+                            )}
+                          </strong>
+                        </div>
+                        {BigInt(details.profile.balance_minor) > 0n && (
+                          <div>
+                            <span>{tr("ccCreditBalance")}</span>
+                            <strong>{M(details.profile.balance_minor)}</strong>
+                          </div>
+                        )}
+                        <div>
+                          <span>{tr("ccBankStatement")}</span>
+                          <strong>
+                            {details.statement?.bank_reported
+                              ? M(details.statement.closing_minor)
+                              : tr("ccNotEntered")}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>{tr("ccStatementRemaining")}</span>
+                          <strong>
+                            {details.statement?.bank_reported
+                              ? M(details.statement.remaining_minor)
+                              : "—"}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>{tr("ccMinimum")}</span>
+                          <strong>
+                            {details.statement?.minimum_minor != null
+                              ? M(details.statement.minimum_minor)
+                              : tr("ccNotSet")}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>
+                            {tr(
+                              details.statement?.bank_reported
+                                ? "ccPaymentDue"
+                                : "paNextPlannedDue",
+                            )}
+                          </span>
+                          <strong>
+                            {details.statement?.due_date || details.next_due
+                              ? formatDate(
+                                  details.statement?.due_date ??
+                                    details.next_due,
+                                )
+                              : tr("ccSeeSchedule")}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>{tr("ccNextClosing")}</span>
+                          <strong>{formatDate(details.next_closing)}</strong>
+                        </div>
+                      </div>
+                      {details.statement && (
+                        <ItemNotes
+                          entity="statement"
+                          id={details.statement.id}
+                          allowEmpty
+                        />
+                      )}
+                      <p className="small muted">{tr("ccStatementDistinct")}</p>
+                      {details.statement &&
+                        !details.statement.bank_reported && (
+                          <p className="small muted">
+                            {tr("ccComputedStatement")}
+                          </p>
+                        )}
+                      <button
+                        onClick={() =>
+                          onAdd({
+                            type: "credit_statement",
+                            accountId: card.card_id,
+                          })
+                        }
+                      >
+                        {tr("ccRecordStatement")}
+                      </button>
+                    </Disclosure>
                   </section>
                 )}
               {allocationReady ? (
                 <section className="panel purchase-dues">
                   <h2>{tr("paSchedule")}</h2>
-                  <p className="small muted">{tr("paExplanation")}</p>
+
                   {loading && <p role="status">{tr("ccLoading")}</p>}
                   {error && (
                     <>
@@ -370,21 +425,6 @@ export function Cards({
                         {tr("ccRetry")}
                       </button>
                     </>
-                  )}
-                  {repaymentState && (
-                    <p>
-                      {tr("paFutureTotal")}:{" "}
-                      <b>
-                        {M(
-                          repaymentState.targets
-                            .filter((d) => d.due_date > cairoDate())
-                            .reduce(
-                              (sum, d) => sum + BigInt(d.remaining_minor),
-                              0n,
-                            ),
-                        )}
-                      </b>
-                    </p>
                   )}
                   {repaymentState?.targets.length === 0 && (
                     <p>{tr("paNoDues")}</p>
@@ -413,34 +453,67 @@ export function Cards({
                           )}
                         </span>
                       </div>
-                      <dl>
-                        <div>
-                          <dt>{tr("paOriginal")}</dt>
-                          <dd>{formatDate(d.purchase_date)}</dd>
+                      <div className="due-line">
+                        <strong>{M(d.remaining_minor)}</strong>
+                        <small>{formatDate(d.due_date)}</small>
+                      </div>
+                      <Disclosure label={tr("uxDetails")}>
+                        <div className="row-actions">
+                          <button onClick={() => void openPurchase(d.event_id)}>
+                            {tr("m303")}
+                          </button>
+                          {["purchase", "installment"].includes(d.kind) && (
+                            <button
+                              onClick={() =>
+                                void openPurchase(d.event_id, "credit_refund")
+                              }
+                            >
+                              {tr("m222")}
+                            </button>
+                          )}
                         </div>
-                        <div>
-                          <dt>{tr("paDue")}</dt>
-                          <dd>{formatDate(d.due_date)}</dd>
-                        </div>
-                        <div>
-                          <dt>{tr("paOriginalAmount")}</dt>
-                          <dd>{M(d.original_minor)}</dd>
-                        </div>
-                        <div>
-                          <dt>{tr("paDueAmount")}</dt>
-                          <dd>{M(d.gross_minor)}</dd>
-                        </div>
-                        <div>
-                          <dt>{tr("paAllocated")}</dt>
-                          <dd>{M(d.paid_minor)}</dd>
-                        </div>
-                        <div>
-                          <dt>{tr("paRemaining")}</dt>
-                          <dd>
-                            <b>{M(d.remaining_minor)}</b>
-                          </dd>
-                        </div>
-                      </dl>
+                        <button
+                          onClick={() =>
+                            onAdd({
+                              type: "notes_edit",
+                              noteTarget: {
+                                entity: "credit_event",
+                                id: d.event_id,
+                              },
+                            })
+                          }
+                        >
+                          {tr("notesAdd")}
+                        </button>
+                        <dl>
+                          <div>
+                            <dt>{tr("paOriginal")}</dt>
+                            <dd>{formatDate(d.purchase_date)}</dd>
+                          </div>
+                          <div>
+                            <dt>{tr("paDue")}</dt>
+                            <dd>{formatDate(d.due_date)}</dd>
+                          </div>
+                          <div>
+                            <dt>{tr("paOriginalAmount")}</dt>
+                            <dd>{M(d.original_minor)}</dd>
+                          </div>
+                          <div>
+                            <dt>{tr("paDueAmount")}</dt>
+                            <dd>{M(d.gross_minor)}</dd>
+                          </div>
+                          <div>
+                            <dt>{tr("paAllocated")}</dt>
+                            <dd>{M(d.paid_minor)}</dd>
+                          </div>
+                          <div>
+                            <dt>{tr("paRemaining")}</dt>
+                            <dd>
+                              <b>{M(d.remaining_minor)}</b>
+                            </dd>
+                          </div>
+                        </dl>
+                      </Disclosure>
                       {BigInt(d.remaining_minor) > 0n && (
                         <button
                           className="primary"
@@ -457,32 +530,42 @@ export function Cards({
                       )}
                     </article>
                   ))}
-                  {repaymentState && (
+                  <Disclosure>
+                    {repaymentState && (
+                      <p>
+                        {tr("paFutureTotal")}:{" "}
+                        <b>
+                          {M(
+                            repaymentState.targets
+                              .filter((d) => d.due_date > cairoDate())
+                              .reduce(
+                                (sum, d) => sum + BigInt(d.remaining_minor),
+                                0n,
+                              ),
+                          )}
+                        </b>
+                      </p>
+                    )}
+                    {repaymentState && (
+                      <p>
+                        {tr("paUnallocated")}:{" "}
+                        <strong>{M(repaymentState.unallocated_minor)}</strong>
+                      </p>
+                    )}
                     <p>
-                      {tr("paUnallocated")}:{" "}
-                      <strong>{M(repaymentState.unallocated_minor)}</strong>
+                      <button
+                        className="quiet"
+                        onClick={() =>
+                          onAdd({
+                            type: "credit_repay",
+                            accountId: card.card_id,
+                          })
+                        }
+                      >
+                        {tr("paAdvanced")}
+                      </button>
                     </p>
-                  )}
-                  <button
-                    onClick={() =>
-                      onAdd({
-                        type: "credit_allocate",
-                        accountId: card.card_id,
-                      })
-                    }
-                  >
-                    {tr("paTitle")}
-                  </button>
-                  <p>
-                    <button
-                      className="quiet"
-                      onClick={() =>
-                        onAdd({ type: "credit_repay", accountId: card.card_id })
-                      }
-                    >
-                      {tr("paAdvanced")}
-                    </button>
-                  </p>
+                  </Disclosure>
                 </section>
               ) : (
                 <p className="notice">{tr("paMigration")}</p>
@@ -543,49 +626,50 @@ export function Cards({
                     </div>
                   )}
                 </details>
-                <h3>{tr("m250")}</h3>
-                {data.credit_dues
-                  .filter((d) => d.card_id === card.card_id)
-                  .map((d, i) => (
-                    <div className="due-line" key={d.id ?? i}>
-                      <div>
-                        <strong>{d.title}</strong>
-                        <ItemNotes
-                          entity={
-                            d.source === "planned"
-                              ? "salary_rule"
-                              : "credit_event"
-                          }
-                          id={d.series_id ?? d.event_id ?? d.id!}
-                          month={d.plan_month?.slice(0, 7)}
-                        />
-                        <small>
-                          {formatDate(d.due_date)} ·{" "}
-                          {d.source === "planned" ? tr("m251") : tr("m143")}
-                        </small>
+                <Disclosure label={tr("m250")} open={!allocationReady}>
+                  {data.credit_dues
+                    .filter((d) => d.card_id === card.card_id)
+                    .map((d, i) => (
+                      <div className="due-line" key={d.id ?? i}>
+                        <div>
+                          <strong>{d.title}</strong>
+                          <ItemNotes
+                            entity={
+                              d.source === "planned"
+                                ? "salary_rule"
+                                : "credit_event"
+                            }
+                            id={d.series_id ?? d.event_id ?? d.id!}
+                            month={d.plan_month?.slice(0, 7)}
+                          />
+                          <small>
+                            {formatDate(d.due_date)} ·{" "}
+                            {d.source === "planned" ? tr("m251") : tr("m143")}
+                          </small>
+                        </div>
+                        {!enhanced && d.source === "posted" && d.id && (
+                          <button
+                            className="quiet danger"
+                            disabled={command.busy}
+                            onClick={() => {
+                              if (window.confirm(tr("m252")))
+                                void command.run("credit_due_cancel", {
+                                  due_id: d.id,
+                                });
+                            }}
+                          >
+                            {tr("m253")}
+                          </button>
+                        )}
+                        <div>
+                          <b>{M(d.gross_minor)}</b>
+                          <small>
+                            {tr("m254")} {M(d.remaining_minor)}
+                          </small>
+                        </div>
                       </div>
-                      {!enhanced && d.source === "posted" && d.id && (
-                        <button
-                          className="quiet danger"
-                          disabled={command.busy}
-                          onClick={() => {
-                            if (window.confirm(tr("m252")))
-                              void command.run("credit_due_cancel", {
-                                due_id: d.id,
-                              });
-                          }}
-                        >
-                          {tr("m253")}
-                        </button>
-                      )}
-                      <div>
-                        <b>{M(d.gross_minor)}</b>
-                        <small>
-                          {tr("m254")} {M(d.remaining_minor)}
-                        </small>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                </Disclosure>
               </section>
               <section className="panel">
                 <h2>{tr("m255")}</h2>

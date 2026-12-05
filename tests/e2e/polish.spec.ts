@@ -1,3 +1,4 @@
+import { revealControl, openFormOptions } from "./disclosure-helpers";
 import { test, expect } from "@playwright/test";
 import { salaryFixture, login } from "./salary-fixture";
 import { iconId } from "../../src/lib/financial/icons";
@@ -13,6 +14,7 @@ test("168 icons search in both languages, template prefills, recent choices and 
     .selectOption("extra-large");
   await page.getByRole("button", { name: "إضافة ذكية", exact: true }).click();
   const modal = page.getByRole("dialog");
+  await openFormOptions(modal);
   await modal.getByLabel("ابدأ بقالب جاهز").selectOption("rent");
   await expect(modal.getByLabel("اسم البند")).toHaveValue("إيجار");
   await expect(modal.getByLabel("يتكرر كل شهر")).toBeChecked();
@@ -64,6 +66,7 @@ test("168 icons search in both languages, template prefills, recent choices and 
   await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
   await page.getByLabel("اللغة", { exact: true }).selectOption("en");
   await page.getByRole("button", { name: "Smart Add", exact: true }).click();
+  await revealControl(modal.getByLabel("Search icons"));
   await modal.getByLabel("Search icons").fill("health");
   await expect(
     modal.getByRole("button", { name: "Heart Pulse", exact: true }),
@@ -77,8 +80,10 @@ test("duplicate advice never writes until explicitly acknowledged and respects e
   await login(page);
   await page.getByRole("button", { name: "إضافة ذكية", exact: true }).click();
   const modal = page.getByRole("dialog");
+  await openFormOptions(modal);
   await modal.getByLabel("اسم البند").fill("Notes obligation");
   await modal.getByLabel("المبلغ · ج.م", { exact: true }).fill("2000");
+  await revealControl(modal.getByLabel("يتكرر كل شهر"));
   await modal.getByLabel("يتكرر كل شهر").check();
   await modal.getByRole("button", { name: "حفظ ومزامنة", exact: true }).click();
   await expect(modal.getByText(/فيه بند مشابه/)).toBeVisible();
@@ -90,6 +95,7 @@ test("duplicate advice never writes until explicitly acknowledged and respects e
   await page.getByRole("button", { name: "إضافة ذكية", exact: true }).click();
   await modal.getByLabel("اسم البند").fill("Notes obligation");
   await modal.getByLabel("المبلغ · ج.م", { exact: true }).fill("2000");
+  await revealControl(modal.getByLabel("يتكرر كل شهر"));
   await modal.getByLabel("يتكرر كل شهر").check();
   await modal.getByRole("button", { name: "حفظ ومزامنة", exact: true }).click();
   await expect(modal.getByText(/فيه بند مشابه/)).toBeVisible();
@@ -107,7 +113,9 @@ test("monthly review renders the post-reset empty snapshot without writing demo 
   const review = page.getByRole("region", {
     name: "مراجعة الشهر",
     exact: true,
+    includeHidden: true,
   });
+  await revealControl(review);
   await expect(review).toBeVisible();
   await expect(review).toContainText("المخطط منفصل عن الدفع المؤكد");
   for (const value of await review.locator("dd").allTextContents())

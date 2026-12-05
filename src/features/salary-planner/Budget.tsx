@@ -1,3 +1,4 @@
+import { Disclosure } from "../../components/ui/Disclosure";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatNumber, formatDate } from "../../lib/i18n";
@@ -35,7 +36,6 @@ export function Budget({
       <div className="section-intro">
         <div>
           <h1>{tr("m190")}</h1>
-          <p>{tr("m191")}</p>
         </div>
         <button onClick={() => onAdd({ type: "obligation" })}>
           {tr("m192")}
@@ -72,23 +72,19 @@ export function Budget({
                     {methodName(item.method, item.payment_channel)} ·{" "}
                     {item.recurring ? tr("m196") : tr("m197")}
                   </p>
-                  <div className="chips">
-                    <span className="badge">
-                      {item.kind === "income"
-                        ? tr("m093")
-                        : item.essential && item.kind !== "optional"
-                          ? tr("m198")
-                          : tr("m199")}
-                    </span>
-                    {BigInt(item.settled_minor) > 0n && (
-                      <span className="badge">
-                        {tr("m200")} {M(item.remaining_minor)}
-                      </span>
+                  <span className="badge">
+                    {item.cancelled
+                      ? tr("m204")
+                      : BigInt(item.remaining_minor) > 0n
+                        ? tr("paUnpaid")
+                        : tr("m195")}
+                  </span>
+                  {BigInt(item.settled_minor) > 0n &&
+                    BigInt(item.remaining_minor) > 0n && (
+                      <small>
+                        {tr("paRemaining")}: {M(item.remaining_minor)}
+                      </small>
                     )}
-                    {item.method !== "cash" && (
-                      <span className="badge credit">{tr("m201")}</span>
-                    )}
-                  </div>
                   <div className="row-actions">
                     {BigInt(item.remaining_minor) > 0n && !item.cancelled ? (
                       <button
@@ -115,106 +111,120 @@ export function Budget({
           ) : (
             <Empty>{tr("m205")}</Empty>
           )}
-          {data.legacy_schedules
-            ?.filter(
-              (s) => s.direction === "pay" && BigInt(s.remaining_minor) > 0n,
-            )
-            .map((s) => (
-              <article className="budget-tile" key={s.id}>
-                <div className="item-emoji">
-                  <Icon name="budget" />
-                </div>
-                <div className="grow">
-                  <h2>{s.title}</h2>
-                  {s.obligation_id && (
-                    <ItemNotes entity="obligation" id={s.obligation_id} />
-                  )}
-                  <ItemNotes entity="schedule" id={s.id} />
-                  <p>
-                    {formatDate(s.due_date)} {tr("m206")}
-                  </p>
-                  <strong>{M(s.remaining_minor)}</strong>
-                  <LegacyMethod
-                    obligationId={s.obligation_id!}
-                    month={month}
-                    channel={s.payment_channel ?? "bank"}
-                    onDone={onDone}
-                  />
-                  <ManagementActions
-                    busy={command.busy}
-                    onEdit={() => {
-                      const contract = data.legacy_contracts?.find(
-                        (c) => c.id === s.obligation_id,
-                      );
-                      if (contract)
-                        onAdd({ type: "legacy_contract_edit", contract });
-                    }}
-                    onDelete={() => {
-                      if (window.confirm(tr("m207")))
-                        void command.run("legacy_due_cancel", {
-                          schedule_id: s.id,
-                        });
-                    }}
-                    onCancel={() => {
-                      if (window.confirm(tr("m208")))
-                        void command.run("legacy_due_cancel", {
-                          schedule_id: s.id,
-                        });
-                    }}
-                    onStop={() => {
-                      if (window.confirm(tr("m209")))
-                        void command.run("legacy_contract_stop", {
-                          id: s.obligation_id,
-                          month: month + "-01",
-                        });
-                    }}
-                    stopLabel={tr("m210")}
-                  />
-                  <button
-                    onClick={() =>
-                      onAdd({ type: "legacy_settle", schedule: s })
-                    }
-                  >
-                    {tr("m211")}
-                  </button>
-                </div>
-              </article>
-            ))}
-          {data.credit_dues
-            .filter((d) => BigInt(d.remaining_minor) > 0n)
-            .map((d, i) => (
-              <article className="budget-tile" key={d.id ?? i}>
-                <div className="item-emoji">
-                  <Icon name="card" />
-                </div>
-                <div className="grow">
-                  <h2>{d.title}</h2>
-                  <ItemNotes
-                    entity={d.series_id ? "salary_rule" : "credit_event"}
-                    id={d.series_id ?? d.event_id!}
-                    month={d.plan_month?.slice(0, 7)}
-                  />
-                  <p>
-                    {formatDate(d.due_date)} {tr("m212")}{" "}
-                    {d.source === "planned" ? tr("m213") : ""}
-                  </p>
-                  <strong>{M(d.remaining_minor)}</strong>
-                  {d.source === "planned" ? (
-                    <button onClick={() => onMonth(d.plan_month!.slice(0, 7))}>
-                      {tr("m214")}
-                    </button>
-                  ) : (
+          <Disclosure label={tr("uxMore")}>
+            {data.legacy_schedules
+              ?.filter(
+                (s) => s.direction === "pay" && BigInt(s.remaining_minor) > 0n,
+              )
+              .map((s) => (
+                <article className="budget-tile" key={s.id}>
+                  <div className="item-emoji">
+                    <Icon name="budget" />
+                  </div>
+                  <div className="grow">
+                    <h2>{s.title}</h2>
+                    {s.obligation_id && (
+                      <ItemNotes entity="obligation" id={s.obligation_id} />
+                    )}
+                    <ItemNotes entity="schedule" id={s.id} allowEmpty />
+                    <p>
+                      {formatDate(s.due_date)} {tr("m206")}
+                    </p>
+                    <strong>{M(s.remaining_minor)}</strong>
+                    <LegacyMethod
+                      obligationId={s.obligation_id!}
+                      month={month}
+                      channel={s.payment_channel ?? "bank"}
+                      onDone={onDone}
+                    />
+                    <ManagementActions
+                      busy={command.busy}
+                      onEdit={() => {
+                        const contract = data.legacy_contracts?.find(
+                          (c) => c.id === s.obligation_id,
+                        );
+                        if (contract)
+                          onAdd({ type: "legacy_contract_edit", contract });
+                      }}
+                      onDelete={() => {
+                        if (window.confirm(tr("m207")))
+                          void command.run("legacy_due_cancel", {
+                            schedule_id: s.id,
+                          });
+                      }}
+                      onCancel={() => {
+                        if (window.confirm(tr("m208")))
+                          void command.run("legacy_due_cancel", {
+                            schedule_id: s.id,
+                          });
+                      }}
+                      onStop={() => {
+                        if (window.confirm(tr("m209")))
+                          void command.run("legacy_contract_stop", {
+                            id: s.obligation_id,
+                            month: month + "-01",
+                          });
+                      }}
+                      stopLabel={tr("m210")}
+                    />
                     <button
                       onClick={() =>
-                        onAdd({ type: "credit_repay", accountId: d.card_id })
+                        onAdd({ type: "legacy_settle", schedule: s })
                       }
                     >
-                      {tr("m215")}
+                      {tr("m211")}
                     </button>
-                  )}
-                </div>
-              </article>
-            ))}
+                  </div>
+                </article>
+              ))}
+            {data.credit_dues
+              .filter((d) => BigInt(d.remaining_minor) > 0n)
+              .map((d, i) => (
+                <article className="budget-tile" key={d.id ?? i}>
+                  <div className="item-emoji">
+                    <Icon name="card" />
+                  </div>
+                  <div className="grow">
+                    <h2>{d.title}</h2>
+                    <ItemNotes
+                      entity={d.series_id ? "salary_rule" : "credit_event"}
+                      id={d.series_id ?? d.event_id!}
+                      month={d.plan_month?.slice(0, 7)}
+                    />
+                    <p>
+                      {formatDate(d.due_date)} {tr("m212")}{" "}
+                      {d.source === "planned" ? tr("m213") : ""}
+                    </p>
+                    <strong>{M(d.remaining_minor)}</strong>
+                    {d.source === "planned" ? (
+                      <button
+                        onClick={() => onMonth(d.plan_month!.slice(0, 7))}
+                      >
+                        {tr("m214")}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() =>
+                          onAdd({
+                            type:
+                              data.repayment_version === 14
+                                ? "credit_allocate"
+                                : "credit_repay",
+                            accountId: d.card_id,
+                            dueIds:
+                              d.source === "posted" && d.id
+                                ? [d.id]
+                                : undefined,
+                          })
+                        }
+                      >
+                        {tr("m215")}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
+          </Disclosure>
         </>
       ) : (
         <section className="panel">
@@ -226,10 +236,6 @@ export function Budget({
           />
         </section>
       )}
-      <p className="footnote">
-        {tr("m217")} {M(data.remaining_minor)}
-        {tr("m218")}
-      </p>
     </>
   );
 }

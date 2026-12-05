@@ -1,3 +1,4 @@
+import { revealControl } from "./disclosure-helpers";
 import { test, expect } from "@playwright/test";
 import { salaryFixture, login } from "./salary-fixture";
 test("Smart Add displays only relevant fields and does not save a cancelled operation", async ({
@@ -48,6 +49,12 @@ test("legacy browser forecasts stay intact and are not used as synced salary tru
     ),
   ).toEqual(old);
   await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
+  await revealControl(
+    page.getByRole("button", {
+      includeHidden: true,
+      name: "تنزيل بيانات المتصفح للمراجعة",
+    }),
+  );
   await expect(
     page.getByRole("button", { name: "تنزيل بيانات المتصفح للمراجعة" }),
   ).toBeVisible();

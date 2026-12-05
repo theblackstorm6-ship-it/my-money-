@@ -1,3 +1,4 @@
+import { revealControl } from "./disclosure-helpers";
 import { test, expect } from "@playwright/test";
 import { salaryFixture, login } from "./salary-fixture";
 import { currentMonth } from "../../src/lib/financial/dates";
@@ -7,9 +8,7 @@ test("salary landing, four tabs, independent months, settings and Arabic mobile 
 }) => {
   await salaryFixture(page);
   await login(page);
-  await expect(
-    page.getByText("هيتبقّى كام من الراتب؟", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("فاضل من الدخل", { exact: true })).toBeVisible();
   await expect(page.getByLabel("شهر الخطة")).toHaveValue(
     nextMonth(currentMonth()),
   );
@@ -71,10 +70,16 @@ test("bilingual Settings persist direction, black dark mode and payment defaults
       .locator("html")
       .evaluate((el) => getComputedStyle(el).backgroundColor),
   ).toBe("rgb(9, 9, 11)");
+  await revealControl(
+    page.getByLabel("Default payment method", { exact: true }),
+  );
   await page
     .getByLabel("Default payment method", { exact: true })
     .selectOption("debit");
   await page.reload();
+  await revealControl(
+    page.getByLabel("Default payment method", { exact: true }),
+  );
   await expect(page.getByLabel("Language", { exact: true })).toHaveValue("en");
   await expect(
     page.getByLabel("Default payment method", { exact: true }),

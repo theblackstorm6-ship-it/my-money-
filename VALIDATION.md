@@ -1,3 +1,13 @@
+# Release 3.10.1 — extreme simplicity and progressive disclosure
+
+[Full screen audit, preserved tools and limits of the credit-number investigation](docs/UX-SIMPLICITY.md).
+
+Local TypeScript and production build pass. **61 unit tests**, **25 browser/PWA contract tests**, and **4 real local PostgreSQL/PostgREST browser scenarios** pass. New contracts verify four Home decisions, primary date/Save fields, optional templates/icons/recurrence/notes, three distinct Credit metrics, one primary repayment amount, advanced tools, AR/EN, Light/Dark, reload and 320px Extra Large layouts. Existing workflows explicitly open the optional UI controls before using them. Native browser scenarios continue to verify obligation creation/edit/payment, recurring scopes, notes, credit purchase/refund/correction, partial/full/bulk and installment repayments, stored-payment matching, lost-response retry, exact balances and reload persistence.
+
+The existing native PostgreSQL repayment suite (**39 assertions**, **11 readiness checks**) and credit/planner regression suite also pass. There are **no SQL migration or backend changes** in this release, and no hosted financial records were accessed, deleted or modified. The owner reported all hosted 014 readiness checks true before this work; that is user-reported evidence, not an independent financial-data inspection. The production EGP 154 difference remains unverified without its actual dated owner snapshot; formulas and labels are traced in the audit document and a read-only diagnostic is linked there. Browser screenshots use synthetic data only. Physical iPhone/Safari acceptance remains manual.
+
+---
+
 # Migration 014 source-format recovery
 
 The owner-supplied production catalog diagnostic was verified against its SHA-256. Its 13,622-byte forecast body differs from the approved 13,532-byte body only by 90 CR bytes in Windows CRLF pairs. Removing only those paired CR bytes yields the original approved source exactly; no financial logic differs. The original preflight, migration input guard and readiness hash predicates remain unchanged.

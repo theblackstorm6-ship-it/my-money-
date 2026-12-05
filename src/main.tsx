@@ -7,6 +7,7 @@ import { App } from "./app/App";
 import "./styles/index.css";
 import "./styles/typography.css";
 import "./styles/pwa.css";
+import "./styles/simplicity.css";
 initializePwaExperience();
 applyTextSize();
 setLanguage(getLanguage());

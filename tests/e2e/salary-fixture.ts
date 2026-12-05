@@ -7,6 +7,7 @@ export async function salaryFixture(
     notesEnabled = false,
     empty = false,
     recurringEnabled = false,
+    creditEnabled = false,
   } = {},
 ) {
   const writes: { action: string; data: unknown }[] = [];
@@ -116,27 +117,28 @@ export async function salaryFixture(
             ]
           : [],
         credit_dues: [],
-        profiles: withCard
-          ? [
-              {
-                card_id: "test-card",
-                name: "بطاقة اختبار",
-                limit_minor: 100000,
-                available_minor: "100000",
-                balance_minor: "0",
-                statement_day: 20,
-                due_day: 10,
-                due_offset: 1,
-                opening_minor: 0,
-                opening_due: p.p_month,
-                unallocated_remaining_minor: "0",
-                unallocated_gross_minor: "0",
-                advance_fee_minor: 0,
-                advance_fee_bps: 0,
-                advance_interest_minor: 0,
-              },
-            ]
-          : [],
+        profiles:
+          withCard || creditEnabled
+            ? [
+                {
+                  card_id: "test-card",
+                  name: "بطاقة اختبار",
+                  limit_minor: 100000,
+                  available_minor: "100000",
+                  balance_minor: "0",
+                  statement_day: 20,
+                  due_day: 10,
+                  due_offset: 1,
+                  opening_minor: 0,
+                  opening_due: p.p_month,
+                  unallocated_remaining_minor: "0",
+                  unallocated_gross_minor: "0",
+                  advance_fee_minor: 0,
+                  advance_fee_bps: 0,
+                  advance_interest_minor: 0,
+                },
+              ]
+            : [],
         payments: [],
         overdue: [],
         notifications: [],
@@ -144,6 +146,42 @@ export async function salaryFixture(
         legacy_schedules: [],
         existing_installments: [],
       };
+      if (creditEnabled) {
+        Object.assign(snapshot, {
+          credit_workflow_version: 11,
+          repayment_version: 14,
+          planner_version: 12,
+          card_commitment_minor: "30000",
+          card_outstanding_minor: "25000",
+          remaining_minor: "770000",
+          credit_dues: [
+            {
+              id: "purchase-due",
+              event_id: "purchase-event",
+              card_id: "test-card",
+              title: "شراء اختبار",
+              due_date: p.p_month,
+              gross_minor: "15000",
+              remaining_minor: "10000",
+              source: "posted",
+            },
+            {
+              id: "installment-due",
+              event_id: "installment-event",
+              card_id: "test-card",
+              title: "قسط اختبار",
+              due_date: p.p_month,
+              gross_minor: "15000",
+              remaining_minor: "15000",
+              source: "posted",
+            },
+          ],
+        });
+        Object.assign(snapshot.profiles[0], {
+          balance_minor: "-25000",
+          available_minor: "75000",
+        });
+      }
       if (empty)
         return reply({
           ...snapshot,
@@ -185,6 +223,56 @@ export async function salaryFixture(
         });
       return reply(snapshot);
     }
+    if (creditEnabled && path.endsWith("/credit_repayment_state"))
+      return reply({
+        version: 11,
+        repayment_version: 14,
+        as_of: "2026-12-05",
+        record_count: 0,
+        unallocated_minor: "0",
+        unallocated_payments: [],
+        events: [],
+        statement: null,
+        next_closing: "2027-01-20",
+        next_due: "2027-01-01",
+        profile: {
+          card_id: "test-card",
+          name: "بطاقة اختبار",
+          balance_minor: "-25000",
+          available_minor: "75000",
+          limit_minor: "100000",
+        },
+        targets: [
+          {
+            id: "purchase-due",
+            event_id: "purchase-event",
+            title: "شراء اختبار",
+            kind: "purchase",
+            due_date: "2027-01-01",
+            purchase_date: "2026-12-01",
+            original_minor: "15000",
+            gross_minor: "15000",
+            remaining_minor: "10000",
+            paid_minor: "5000",
+            sequence: 1,
+            periods: 1,
+          },
+          {
+            id: "installment-due",
+            event_id: "installment-event",
+            title: "قسط اختبار",
+            kind: "installment",
+            due_date: "2027-01-01",
+            purchase_date: "2026-12-01",
+            original_minor: "45000",
+            gross_minor: "15000",
+            remaining_minor: "15000",
+            paid_minor: "0",
+            sequence: 1,
+            periods: 3,
+          },
+        ],
+      });
     if (path.endsWith("/salary_command")) {
       const p = route.request().postDataJSON();
       writes.push({ action: p.p_action, data: p.p_data });

@@ -1,3 +1,4 @@
+import { revealControl } from "./disclosure-helpers";
 import { test, expect } from "@playwright/test";
 import { createHmac } from "node:crypto";
 import { cairoDate } from "../../src/lib/financial/dates";
@@ -129,6 +130,9 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
     .getByLabel("اسم المشتريات / الخدمة", { exact: true })
     .fill("شراء بسيط");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("300");
+  await revealControl(
+    dialog().getByLabel("ملاحظات (اختياري)", { exact: true }),
+  );
   await dialog()
     .getByLabel("ملاحظات (اختياري)", { exact: true })
     .fill("ملاحظة شراء");
@@ -160,6 +164,13 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
     .fill("شراء كشف");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("300");
   await save();
+  await revealControl(
+    page.getByRole("button", {
+      includeHidden: true,
+      name: "تسجيل كشف البنك",
+      exact: true,
+    }),
+  );
   await page
     .getByRole("button", { name: "تسجيل كشف البنك", exact: true })
     .click();
@@ -187,6 +198,13 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("100");
   await save();
   expect((await details()).profile.balance_minor).toBe("-25000");
+  await revealControl(
+    page.getByRole("button", {
+      includeHidden: true,
+      name: "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
+      exact: true,
+    }),
+  );
   await page
     .getByRole("button", {
       name: "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
@@ -202,6 +220,13 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
     .selectOption("debit");
   await save();
   expect((await details()).profile.balance_minor).toBe("-20000");
+  await revealControl(
+    page.getByRole("button", {
+      includeHidden: true,
+      name: "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
+      exact: true,
+    }),
+  );
   await page
     .getByRole("button", {
       name: "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
@@ -280,6 +305,13 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
     .fill("اختبار تكرار السداد");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("200");
   await save();
+  await revealControl(
+    page.getByRole("button", {
+      includeHidden: true,
+      name: "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
+      exact: true,
+    }),
+  );
   await page
     .getByRole("button", {
       name: "سداد عام للبطاقة · توزيع تلقائي على الأقدم",

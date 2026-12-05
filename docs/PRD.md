@@ -101,3 +101,7 @@ Simple card purchases and actual payments, audited edits/refunds/reversals, inst
 ## Credit repayment refinement (3.10)
 
 Confirmed card payments can be internally allocated to selected purchases/individual installment dues, partially or in bulk. One real payment posts one journal; allocations never post money. Existing unallocated repayments can be explicitly allocated without another payment. The backend protects payment and due caps, owner identity, closed statements, original purchase dates and immutable recorded timestamps. History defaults to collapsed with server-side filtering and recorded/effective date sorting. The dashboard separates scheduled credit dues, due allocations, remaining plan, actual payment-month repayments and total card debt. See [precise rules and limitations](PURCHASE-REPAYMENTS.md).
+
+## Simplified planner UI (3.10.1)
+
+The primary Home screen shows income, commitments, remaining income and the next unpaid obligation. Cards show debt, remaining monthly dues and simple per-due repayment controls. Secondary accounting, statement, audit and legacy information stays in native disclosures. Smart Add keeps basic fields primary and retains mounted optional icon/recurrence/category/notes controls. Settings keeps appearance/language/text size and backup/restore primary. All existing financial commands and schema remain unchanged. See [screen audit and production reconciliation boundary](UX-SIMPLICITY.md).

@@ -35,6 +35,7 @@ export default defineConfig({
         "workflow.spec.ts",
         "modules.spec.ts",
         "polish.spec.ts",
+        "simplicity.spec.ts",
         "recurring-scopes.spec.ts",
         "typography.spec.ts",
         "notes.spec.ts",

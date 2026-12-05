@@ -1,3 +1,4 @@
+import { revealControl } from "./disclosure-helpers";
 import { test, expect } from "@playwright/test";
 import { createHmac } from "node:crypto";
 import { cairoDate } from "../../src/lib/financial/dates";
@@ -141,13 +142,14 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await due("الشراء الثاني")
     .getByRole("button", { name: "سداد", exact: true })
     .click();
-  await expect(
-    dialog().getByLabel("مبلغ السداد الفعلي", { exact: true }),
-  ).toHaveValue("200.00");
+  await expect(dialog().getByLabel("مبلغ السداد", { exact: true })).toHaveValue(
+    "200.00",
+  );
   await expect(dialog().getByLabel("طريقة الدفع", { exact: true })).toHaveValue(
     "debit",
   );
-  await dialog().getByLabel("المبلغ المخصص", { exact: true }).fill("50");
+  await dialog().getByLabel("مبلغ السداد", { exact: true }).fill("50");
+  await revealControl(dialog().getByLabel("ملاحظات (اختياري)"));
   await dialog()
     .getByLabel("ملاحظات (اختياري)")
     .fill("سداد جزئي\nPurchase allocation");
@@ -173,7 +175,7 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await expect(due("الشراء الثاني")).toContainText("مسدد جزئيًا");
   // Two purchases, one actual repayment. The first item's amount is not the card debt.
   await page
-    .getByRole("button", { name: "سداد مشتريات وأقساط", exact: true })
+    .getByRole("button", { name: "سداد أكتر من بند", exact: true })
     .first()
     .click();
   await dialog()
@@ -182,9 +184,9 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await dialog()
     .getByRole("checkbox", { name: /الشراء الثاني/ })
     .check();
-  await expect(
-    dialog().getByLabel("مبلغ السداد الفعلي", { exact: true }),
-  ).toHaveValue("250.00");
+  await expect(dialog().getByLabel("مبلغ السداد", { exact: true })).toHaveValue(
+    "250.00",
+  );
   await preview();
   await confirm();
   await expect(dialog()).not.toBeVisible();
@@ -193,12 +195,12 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await due("تقسيط الهاتف")
     .getByRole("button", { name: "سداد", exact: true })
     .click();
-  await expect(
-    dialog().getByLabel("مبلغ السداد الفعلي", { exact: true }),
-  ).toHaveValue("42.00");
-  await expect(dialog().getByRole("checkbox", { checked: true })).toHaveCount(
-    1,
+  await expect(dialog().getByLabel("مبلغ السداد", { exact: true })).toHaveValue(
+    "42.00",
   );
+  await expect(
+    dialog().getByRole("checkbox", { checked: true, includeHidden: true }),
+  ).toHaveCount(1);
   await preview();
   await confirm();
   await expect(dialog()).not.toBeVisible();
@@ -214,10 +216,10 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await expect(due("تقسيط الهاتف", 2)).toContainText("قادم · ليس مستحقًا الآن");
   // Explicit unallocated actual payment, then allocation without a second bank posting.
   await page
-    .getByRole("button", { name: "سداد مشتريات وأقساط", exact: true })
+    .getByRole("button", { name: "سداد أكتر من بند", exact: true })
     .first()
     .click();
-  await dialog().getByLabel("مبلغ السداد الفعلي", { exact: true }).fill("10");
+  await dialog().getByLabel("مبلغ السداد", { exact: true }).fill("10");
   await preview();
   await confirm();
   await expect(dialog()).not.toBeVisible();
@@ -227,13 +229,12 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await due("تقسيط الهاتف", 2)
     .getByRole("button", { name: "سداد", exact: true })
     .click();
-  await dialog()
-    .getByLabel("تخصيص سداد مسجّل سابقًا · بدون سداد جديد")
-    .selectOption(payment);
-  await dialog().getByLabel("المبلغ المخصص", { exact: true }).fill("5");
+  await revealControl(dialog().getByLabel("استخدام سداد مسجّل قبل كده"));
+  await dialog().getByLabel("استخدام سداد مسجّل قبل كده").selectOption(payment);
+  await dialog().getByLabel("مبلغ السداد للبند", { exact: true }).fill("5");
   await preview();
   await dialog()
-    .getByRole("button", { name: "تأكيد التخصيص فقط", exact: true })
+    .getByRole("button", { name: "استخدام السداد المسجّل", exact: true })
     .click();
   await expect(dialog()).not.toBeVisible();
   result = await state();
@@ -289,7 +290,7 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
     .getByRole("button", { name: "Repay", exact: true })
     .click();
   await expect(
-    dialog().getByLabel("Actual repayment amount", { exact: true }),
+    dialog().getByLabel("Repayment amount", { exact: true }),
   ).toBeVisible();
   expect(
     await dialog().evaluate((el) => el.scrollWidth <= el.clientWidth),

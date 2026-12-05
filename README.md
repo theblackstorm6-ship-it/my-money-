@@ -1,3 +1,7 @@
+## Release 3.10.1 — simpler planner UI
+
+[Screen-by-screen changes, preserved advanced tools and validation](docs/UX-SIMPLICITY.md). This UI update needs no new Supabase migration and preserves all existing financial records and formulas. The owner reported migration 014 and all eleven readiness checks successful; this was not an independent authenticated database verification.
+
 ## Release 3.10 — per-purchase repayments
 
 [Safe manual migration 014, allocation rules, reconciliation and testing](docs/PURCHASE-REPAYMENTS.md). No hosted migration or production financial-data verification is claimed. The new UI activates after database readiness; existing functionality remains available before migration.

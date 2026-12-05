@@ -1,3 +1,4 @@
+import { Disclosure } from "../../components/ui/Disclosure";
 import { likelyDuplicates } from "../../lib/financial/duplicates";
 import { CalendarField } from "../../components/ui/CalendarField";
 import { useEffect, useRef, useState } from "react";
@@ -589,10 +590,14 @@ export function CreditWorkflowForm({
             </label>
           </details>
         )}
-        <NotesField
-          initialValue={event?.notes}
-          target={event ? { entity: "credit_event", id: event.id } : undefined}
-        />
+        <Disclosure label={tr("notesOptional")} open={!!event?.notes}>
+          <NotesField
+            initialValue={event?.notes}
+            target={
+              event ? { entity: "credit_event", id: event.id } : undefined
+            }
+          />
+        </Disclosure>
         {validationError && <ErrorMessage>{validationError}</ErrorMessage>}
         {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
         <button className="primary" disabled={busy || !navigator.onLine}>

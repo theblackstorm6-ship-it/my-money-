@@ -1,0 +1,156 @@
+import { test, expect } from "@playwright/test";
+import { salaryFixture, login } from "./salary-fixture";
+import { revealControl } from "./disclosure-helpers";
+test("four home decisions, optional details and clean forms/settings retain every secondary tool", async ({
+  page,
+}) => {
+  const writes = await salaryFixture(page, {
+    notesEnabled: true,
+    recurringEnabled: true,
+  });
+  await login(page);
+  await expect(page.locator(".salary-hero h1")).toBeVisible();
+  await expect(page.getByText("التزامات الشهر", { exact: true })).toBeVisible();
+  await expect(page.locator(".next-payment")).toBeVisible();
+  await expect(page.locator(".home-details")).not.toHaveAttribute("open");
+  await expect(page.locator(".allocation-panel")).not.toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "مراجعة الشهر", includeHidden: true }),
+  ).not.toBeVisible();
+  await page.getByRole("button", { name: "إضافة ذكية", exact: true }).click();
+  const form = page.getByRole("dialog");
+  await expect(form.getByLabel("اسم البند")).toBeVisible();
+  await expect(form.getByLabel("المبلغ · ج.م", { exact: true })).toBeVisible();
+  await expect(
+    form.getByLabel("تاريخ الاستحقاق", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    form.getByRole("button", { name: "حفظ ومزامنة", exact: true }),
+  ).toBeVisible();
+  await expect(form.getByLabel("يتكرر كل شهر")).not.toBeVisible();
+  await expect(form.getByLabel("ملاحظات (اختياري)")).not.toBeVisible();
+  await expect(form.locator(".financial-icon-picker")).not.toBeVisible();
+  await revealControl(form.getByLabel("ملاحظات (اختياري)"));
+  await form.getByLabel("ملاحظات (اختياري)").fill("ملاحظة اختيارية");
+  await form
+    .getByRole("button", { name: "إغلاق الإضافة", exact: true })
+    .click();
+  await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
+  await expect(page.getByLabel("المظهر")).toBeVisible();
+  await expect(page.getByLabel("حجم النص", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("اللغة", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "تنزيل نسخة JSON كاملة", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".settings-advanced")).not.toHaveAttribute("open");
+  await expect(
+    page.getByRole("heading", {
+      name: "مراجعة سجلات البطاقات الموجودة",
+      includeHidden: true,
+    }),
+  ).not.toBeVisible();
+  await revealControl(
+    page.getByLabel("طريقة الدفع الافتراضية", { exact: true }),
+  );
+  await expect(
+    page.getByLabel("طريقة الدفع الافتراضية", { exact: true }),
+  ).toBeVisible();
+  expect(writes).toEqual([]);
+});
+test("card primary shows three distinct decisions and one remaining amount per due, audit stays optional", async ({
+  page,
+}) => {
+  const writes = await salaryFixture(page, {
+    creditEnabled: true,
+    notesEnabled: true,
+  });
+  await login(page);
+  await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  await expect(
+    page.getByTestId("credit-primary").locator(":scope > div"),
+  ).toHaveCount(3);
+  await expect(page.getByTestId("credit-primary")).toContainText("عليا كام؟");
+  await expect(
+    page.locator(".credit-overview > .progressive-details"),
+  ).not.toHaveAttribute("open");
+  const item = page.locator(".purchase-due").first();
+  await expect(
+    item.getByRole("button", { name: "سداد", exact: true }),
+  ).toBeVisible();
+  await expect(item.locator("dl")).not.toBeVisible();
+  await expect(page.locator(".event-line")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /عرض سجل العمليات/ }),
+  ).toHaveAttribute("aria-expanded", "false");
+  await item.getByRole("button", { name: "سداد", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("مبلغ السداد", { exact: true })).toHaveValue(
+    "100.00",
+  );
+  await expect(
+    dialog.getByLabel("مبلغ السداد للبند", { exact: true }),
+  ).not.toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "معاينة السداد", exact: true }),
+  ).toBeVisible();
+  await dialog
+    .getByRole("button", { name: "إغلاق الإضافة", exact: true })
+    .click();
+  await item.locator("summary").click();
+  await expect(item.locator("dl")).toBeVisible();
+  expect(writes).toEqual([]);
+});
+for (const language of ["ar", "en"])
+  test(`all tabs at 320px Extra Large ${language} stay readable without financial writes`, async ({
+    page,
+  }) => {
+    const writes = await salaryFixture(page, {
+      creditEnabled: true,
+      notesEnabled: true,
+    });
+    await login(page);
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
+    await page
+      .getByLabel("حجم النص", { exact: true })
+      .selectOption("extra-large");
+    await page.getByLabel("اللغة", { exact: true }).selectOption(language);
+    for (const theme of ["light", "dark"]) {
+      await page
+        .getByLabel(language === "ar" ? "المظهر" : "Appearance", {
+          exact: true,
+        })
+        .selectOption(theme);
+      for (const name of language === "ar"
+        ? ["الرئيسية", "الميزانية", "البطاقات", "الرغبات"]
+        : ["Home", "Budget", "Cards", "Wishlist"]) {
+        await page.getByRole("button", { name, exact: true }).click();
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        for (const button of await page.locator('.salary-nav > button:not(.central-add)').all()) {
+        expect(await button.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+      }
+      if (theme === "light" && language === "ar")
+          await page.screenshot({
+            path: `/tmp/my-money-simple-${name}.png`,
+            fullPage: true,
+          });
+      }
+      await page
+        .getByRole("button", {
+          name: language === "ar" ? "الإعدادات" : "Settings",
+          exact: true,
+        })
+        .click();
+    }
+    await page.reload();
+    await expect(
+      page.getByLabel(language === "ar" ? "حجم النص" : "Text size", {
+        exact: true,
+      }),
+    ).toHaveValue("extra-large");
+    expect(writes).toEqual([]);
+  });

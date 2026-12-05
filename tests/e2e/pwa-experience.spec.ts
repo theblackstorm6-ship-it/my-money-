@@ -1,3 +1,4 @@
+import { revealControl } from "./disclosure-helpers";
 import { test, expect } from "@playwright/test";
 import { salaryFixture, login } from "./salary-fixture";
 test("Safari keeps page zoom and normal scrolling without installed-app restrictions", async ({
@@ -76,6 +77,7 @@ test("standalone gestures, optional pinch zoom, readable forms and narrow layout
   await page.getByRole("button", { name: "Smart Add", exact: true }).click();
   const dialog = page.getByRole("dialog");
   const notes = dialog.getByLabel("Notes (optional)", { exact: true });
+  await revealControl(notes);
   await notes.fill("Keyboard test\nسطر جديد");
   expect(
     await notes.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),

@@ -1,3 +1,4 @@
+import { Disclosure } from "../../components/ui/Disclosure";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import { useCommand } from "../../hooks/useRows";
@@ -208,8 +209,7 @@ export function PurchaseRepaymentForm({
   }
   return (
     <section className="purchase-repayment">
-      <h2>{tr("paTitle")}</h2>
-      <p className="notice">{tr("paExplanation")}</p>
+      <p className="small muted">{tr("uxFinanceNote")}</p>
       {error && <ErrorMessage>{error}</ErrorMessage>}
       {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
       {preview ? (
@@ -234,13 +234,17 @@ export function PurchaseRepaymentForm({
                 <b>{M(a.amount_minor)}</b>
               </div>
             ))}
-            <p>
-              {tr("paNotAllocated")}: {M(preview.unallocated_minor)}
-            </p>
-            <p>
-              {tr("paDebtAfter")}:{" "}
-              <strong>{M(preview.debt_after_minor)}</strong>
-            </p>
+            {BigInt(preview.unallocated_minor) > 0n && (
+              <p className="notice">
+                {tr("paNotAllocated")}: {M(preview.unallocated_minor)}
+              </p>
+            )}
+            <Disclosure>
+              <p>
+                {tr("paDebtAfter")}:{" "}
+                <strong>{M(preview.debt_after_minor)}</strong>
+              </p>
+            </Disclosure>
           </div>
           <button
             disabled={busy}
@@ -285,78 +289,102 @@ export function PurchaseRepaymentForm({
             </button>
           ) : (
             <>
-              <p className="small muted">{tr("paSelected")}</p>
+              {intent.dueIds?.length === 1 && (
+                <div className="form-context">
+                  {state.targets
+                    .filter((d) => intent.dueIds!.includes(d.id))
+                    .map((d) => (
+                      <div key={d.id}>
+                        <strong>{d.title}</strong>
+                        <small>{formatDate(d.due_date)}</small>
+                      </div>
+                    ))}
+                </div>
+              )}
               {BigInt(state.unallocated_minor) > 0n && (
                 <p className="notice">
-                  {tr("paUnallocated")}: <b>{M(state.unallocated_minor)}</b>
+                  {tr("uxRecordedAvailable")}:{" "}
+                  <b>{M(state.unallocated_minor)}</b>
                 </p>
               )}
-              {state.targets
-                .filter((d) => BigInt(d.remaining_minor) > 0n)
-                .map((d) => (
-                  <div className="repayment-choice" key={d.id}>
-                    <label className="check">
-                      <input
-                        type="checkbox"
-                        disabled={busy}
-                        checked={d.id in selected}
-                        onChange={(e) =>
-                          changeSelection(
-                            d.id,
-                            e.target.checked
-                              ? moneyInput(d.remaining_minor)
-                              : null,
-                          )
-                        }
-                      />
-                      <span>
-                        {d.title}
-                        {d.periods > 1 ? ` · ${d.sequence}/${d.periods}` : ""}
-                        <small>
-                          {tr("paDue")}: {formatDate(d.due_date)} ·{" "}
-                          {tr("paRemaining")}: {M(d.remaining_minor)}
-                        </small>
-                      </span>
-                    </label>
-                    {d.id in selected && (
-                      <label>
-                        {tr("paAllocationAmount")}
+              <Disclosure
+                label={tr("uxPaymentDetails")}
+                open={!intent.dueIds?.length || !!paymentId}
+              >
+                <p className="small muted">{tr("paSelected")}</p>
+                {state.targets
+                  .filter((d) => BigInt(d.remaining_minor) > 0n)
+                  .map((d) => (
+                    <div className="repayment-choice" key={d.id}>
+                      <label className="check">
                         <input
-                          inputMode="decimal"
-                          value={selected[d.id]}
+                          type="checkbox"
+                          disabled={busy}
+                          checked={d.id in selected}
                           onChange={(e) =>
-                            changeSelection(d.id, e.target.value)
+                            changeSelection(
+                              d.id,
+                              e.target.checked
+                                ? moneyInput(d.remaining_minor)
+                                : null,
+                            )
                           }
                         />
+                        <span>
+                          {d.title}
+                          {d.periods > 1 ? ` · ${d.sequence}/${d.periods}` : ""}
+                          <small>
+                            {tr("paDue")}: {formatDate(d.due_date)} ·{" "}
+                            {tr("paRemaining")}: {M(d.remaining_minor)}
+                          </small>
+                        </span>
                       </label>
-                    )}
-                  </div>
-                ))}
-              {state.targets.length === 0 && <p>{tr("paNoDues")}</p>}
-              {state.unallocated_payments.length > 0 && (
-                <label>
-                  {tr("paUseExisting")}
-                  <select
-                    aria-label={tr("paUseExisting")}
-                    value={paymentId}
-                    onChange={(e) => setPaymentId(e.target.value)}
-                  >
-                    <option value="">{tr("paNewPayment")}</option>
-                    {state.unallocated_payments.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {formatDate(p.event_date)} · {M(p.remaining_minor)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+                      {d.id in selected && (
+                        <label>
+                          {tr("paAllocationAmount")}
+                          <input
+                            inputMode="decimal"
+                            value={selected[d.id]}
+                            onChange={(e) =>
+                              changeSelection(d.id, e.target.value)
+                            }
+                          />
+                        </label>
+                      )}
+                    </div>
+                  ))}
+                {state.targets.length === 0 && <p>{tr("paNoDues")}</p>}
+                {state.unallocated_payments.length > 0 && (
+                  <label>
+                    {tr("paUseExisting")}
+                    <select
+                      aria-label={tr("paUseExisting")}
+                      value={paymentId}
+                      onChange={(e) => setPaymentId(e.target.value)}
+                    >
+                      <option value="">{tr("paNewPayment")}</option>
+                      {state.unallocated_payments.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {formatDate(p.event_date)} · {M(p.remaining_minor)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </Disclosure>
               <label>
                 {tr(paymentId ? "paTotalAllocation" : "paAmount")}
                 <input
                   required
                   inputMode="decimal"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => {
+                    setAmount(e.target.value);
+                    if (Object.keys(selected).length === 1)
+                      setSelected({
+                        [Object.keys(selected)[0]]: e.target.value,
+                      });
+                  }}
                 />
               </label>
               {!paymentId && (
@@ -385,15 +413,17 @@ export function PurchaseRepaymentForm({
                       max={cairoDate()}
                     />
                   </div>
-                  <div
-                    onChange={(e) =>
-                      setNotes(
-                        (e.target as unknown as HTMLTextAreaElement).value,
-                      )
-                    }
-                  >
-                    <NotesField initialValue={notes} />
-                  </div>
+                  <Disclosure label={tr("notesOptional")}>
+                    <div
+                      onChange={(e) =>
+                        setNotes(
+                          (e.target as unknown as HTMLTextAreaElement).value,
+                        )
+                      }
+                    >
+                      <NotesField initialValue={notes} />
+                    </div>
+                  </Disclosure>
                 </>
               )}
               <button disabled={busy} onClick={() => void getPreview()}>

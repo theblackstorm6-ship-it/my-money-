@@ -1,3 +1,4 @@
+import { Disclosure } from "../../components/ui/Disclosure";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr } from "../../lib/i18n";
@@ -85,7 +86,6 @@ export function Wishlist({
       <div className="section-intro">
         <div>
           <h1>{tr("m424")}</h1>
-          <p>{tr("m425")}</p>
         </div>
         <button onClick={() => onAdd({ type: "wish_create" })}>
           {tr("m426")}
@@ -138,12 +138,11 @@ export function Wishlist({
                 </>
               ) : (
                 <div className="row-actions">
-                  <button
-                    className="primary small-button"
-                    onClick={() => openScenario(w)}
-                  >
-                    {tr("m432")}
-                  </button>
+                  <Disclosure label={tr("uxMore")}>
+                    <button onClick={() => openScenario(w)}>
+                      {tr("m432")}
+                    </button>
+                  </Disclosure>
                   <button
                     disabled={command.busy || !navigator.onLine}
                     onClick={() =>
@@ -163,67 +162,75 @@ export function Wishlist({
                   </button>
                 </div>
               )}
-              <button
-                className="quiet danger"
-                disabled={command.busy}
-                onClick={() => {
-                  if (window.confirm(tr("m434")))
-                    void command.run("wish_cancel", { id: w.id });
-                }}
-              >
-                {tr("m435")}
-              </button>
-              <button
-                className="quiet danger"
-                disabled={command.busy}
-                onClick={() => {
-                  if (window.confirm(tr("m436")))
-                    void command.run("wish_delete", { id: w.id });
-                }}
-              >
-                {tr("m437")}
-              </button>
+              <Disclosure label={tr("uxItemActions")}>
+                <button
+                  className="quiet danger"
+                  disabled={command.busy}
+                  onClick={() => {
+                    if (window.confirm(tr("m434")))
+                      void command.run("wish_cancel", { id: w.id });
+                  }}
+                >
+                  {tr("m435")}
+                </button>
+                <button
+                  className="quiet danger"
+                  disabled={command.busy}
+                  onClick={() => {
+                    if (window.confirm(tr("m436")))
+                      void command.run("wish_delete", { id: w.id });
+                  }}
+                >
+                  {tr("m437")}
+                </button>
+              </Disclosure>
             </div>
           </article>
         ))
       )}
       {cancelled.length > 0 && (
-        <section className="panel">
-          <h2>{tr("m438")}</h2>
-          {cancelled.map((w) => (
-            <article className="wishlist-tile" key={w.id}>
-              <div className="grow">
-                <h3>{w.title}</h3>
-                <ItemNotes entity="wishlist" id={w.id} />
-                <span className="badge">{tr("m439")}</span>
-                <div className="row-actions">
-                  <button onClick={() => onAdd({ type: "wish_edit", wish: w })}>
-                    {tr("m303")}
-                  </button>
-                  <button
-                    className="quiet danger"
-                    disabled={command.busy}
-                    onClick={() => {
-                      if (window.confirm(tr("m440")))
-                        void command.run("wish_delete", { id: w.id });
-                    }}
-                  >
-                    {tr("m304")}
-                  </button>
-                  <button
-                    disabled={command.busy}
-                    onClick={() => {
-                      if (window.confirm(tr("m441")))
-                        void command.run("wish_restore", { id: w.id });
-                    }}
-                  >
-                    {tr("m442")}
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </section>
+        <Disclosure className="panel" label={tr("uxWishArchive")}>
+          {cancelled.length > 0 && (
+            <section className="panel">
+              <h2>{tr("m438")}</h2>
+              {cancelled.map((w) => (
+                <article className="wishlist-tile" key={w.id}>
+                  <div className="grow">
+                    <h3>{w.title}</h3>
+                    <ItemNotes entity="wishlist" id={w.id} />
+                    <span className="badge">{tr("m439")}</span>
+                    <div className="row-actions">
+                      <button
+                        onClick={() => onAdd({ type: "wish_edit", wish: w })}
+                      >
+                        {tr("m303")}
+                      </button>
+                      <button
+                        className="quiet danger"
+                        disabled={command.busy}
+                        onClick={() => {
+                          if (window.confirm(tr("m440")))
+                            void command.run("wish_delete", { id: w.id });
+                        }}
+                      >
+                        {tr("m304")}
+                      </button>
+                      <button
+                        disabled={command.busy}
+                        onClick={() => {
+                          if (window.confirm(tr("m441")))
+                            void command.run("wish_restore", { id: w.id });
+                        }}
+                      >
+                        {tr("m442")}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </section>
+          )}
+        </Disclosure>
       )}
       {scenario && (
         <section className="panel scenario-panel">

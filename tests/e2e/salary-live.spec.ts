@@ -1,3 +1,4 @@
+import { revealControl } from "./disclosure-helpers";
 import { iconId } from "../../src/lib/financial/icons";
 // Real database + PostgREST. Only Supabase's login HTTP response uses a synthetic local identity.
 import { test, expect } from "@playwright/test";
@@ -56,9 +57,7 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
   await page.getByLabel("البريد الإلكتروني").fill("local@example.test");
   await page.getByLabel("كلمة المرور").fill("synthetic-login");
   await page.getByRole("button", { name: "تسجيل الدخول", exact: true }).click();
-  await expect(
-    page.getByText("هيتبقّى كام من الراتب؟", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("فاضل من الدخل", { exact: true })).toBeVisible();
   const month = await page.getByLabel("شهر الخطة").inputValue();
   expect(month).toMatch(/^\d{4}-\d{2}$/);
   const dialog = () => page.getByRole("dialog");
@@ -99,6 +98,13 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
   };
   const snapshot = () => rpc("salary_snapshot", { p_month: month + "-01" });
   await expect(dialog()).toHaveCount(0);
+  await revealControl(
+    page.getByRole("button", {
+      includeHidden: true,
+      name: "ضبط الراتب",
+      exact: true,
+    }),
+  );
   await page.getByRole("button", { name: "ضبط الراتب", exact: true }).click();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("10000");
   await save();
@@ -121,9 +127,14 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
     await expect(
       dialog().locator(".calendar-field .muted").first(),
     ).not.toBeEmpty();
+    await revealControl(dialog().getByLabel("يتكرر كل شهر"));
     await dialog().getByLabel("يتكرر كل شهر").check();
+    await revealControl(dialog().getByLabel("ابحث عن أيقونة"));
     await dialog().getByLabel("ابحث عن أيقونة").fill("wifi");
     await dialog().getByRole("button", { name: "إنترنت", exact: true }).click();
+    await revealControl(
+      dialog().getByLabel("ملاحظات (اختياري)", { exact: true }),
+    );
     await dialog()
       .getByLabel("ملاحظات (اختياري)", { exact: true })
       .fill("Planner note " + method);
@@ -139,17 +150,19 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
   const tile = (name: string) =>
     page
       .locator(".budget-tile")
-      .filter({ has: page.getByRole("heading", { name, exact: true }) });
+      .filter({ has: page.getByRole("heading", { name, exact: true, includeHidden:true }) });
   await tile("Plan debit")
     .getByRole("button", { name: "تعديل", exact: true })
     .click();
+  await revealControl(dialog().getByLabel("ابحث عن أيقونة"));
   await expect(
     dialog().getByRole("button", { name: "إنترنت", exact: true }).first(),
   ).toHaveAttribute("aria-pressed", "true");
+  await revealControl(dialog().getByLabel("ابحث عن أيقونة"));
   await dialog().getByLabel("ابحث عن أيقونة").fill("car");
   await dialog().getByRole("button", { name: "سيارة", exact: true }).click();
   await dialog()
-    .getByRole("radio", { name: "هذا الشهر فقط", exact: true })
+    .getByRole("radio", { name: "الشهر ده بس", exact: true })
     .check();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("600");
   await save();
@@ -206,9 +219,13 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
   });
   await page.reload();
   await page.getByRole("button", { name: "الميزانية", exact: true }).click();
-  await tile("Legacy planner repayment")
-    .getByRole("button", { name: "تسجيل سداد", exact: true })
-    .click();
+  const legacyPay = tile("Legacy planner repayment").getByRole("button", {
+    name: "تسجيل سداد",
+    exact: true,
+    includeHidden: true,
+  });
+  await revealControl(legacyPay);
+  await legacyPay.click();
   await expect(
     dialog().getByLabel("الحساب النقدي / البنكي", { exact: true }),
   ).toHaveCount(0);

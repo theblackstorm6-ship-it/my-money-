@@ -1,3 +1,4 @@
+import { Disclosure } from "../../components/ui/Disclosure";
 import { t, formatMonth } from "../../lib/i18n";
 export type RecurringImpactData = {
   future_versions: number;
@@ -54,23 +55,27 @@ export function RecurringImpact({ preview }: { preview: RecurringImpactData }) {
             )
           : t("rsNoEligible")}
       </p>
-      <p>{t("rsHistory", { month: formatMonth(preview.historical_before) })}</p>
-      <p>{t("rsVersions", { count: preview.future_versions ?? 0 })}</p>
-      <p>
-        {t("rsFields")}:{" "}
-        {preview.changed_fields.length
-          ? preview.changed_fields
-              .map((f) => t(fieldNames[f] ?? "descriptionName"))
-              .join(" · ")
-          : t("rsNoChanges")}
-      </p>
-      <p>
-        {t(
-          preview.override_policy === "keep"
-            ? "rsKeepExplanation"
-            : "rsReplaceExplanation",
-        )}
-      </p>
+      <Disclosure>
+        <p>
+          {t("rsHistory", { month: formatMonth(preview.historical_before) })}
+        </p>
+        <p>{t("rsVersions", { count: preview.future_versions ?? 0 })}</p>
+        <p>
+          {t("rsFields")}:{" "}
+          {preview.changed_fields.length
+            ? preview.changed_fields
+                .map((f) => t(fieldNames[f] ?? "descriptionName"))
+                .join(" · ")
+            : t("rsNoChanges")}
+        </p>
+        <p>
+          {t(
+            preview.override_policy === "keep"
+              ? "rsKeepExplanation"
+              : "rsReplaceExplanation",
+          )}
+        </p>
+      </Disclosure>
       {!preview.eligible && <p>{t("rsNoEligible")}</p>}
       <details>
         <summary>

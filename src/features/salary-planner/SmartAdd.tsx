@@ -1,3 +1,4 @@
+import { Disclosure } from "../../components/ui/Disclosure";
 import { creditError } from "../../lib/financial/creditErrors";
 import { RecurringImpact, type RecurringImpactData } from "./RecurringImpact";
 import { iconCategories } from "../../lib/financial/icons";
@@ -753,58 +754,62 @@ export function SmartAdd({
         >
           <fieldset disabled={busy} className="smart-fields">
             {["obligation", "contribution", "optional"].includes(type) && (
-              <section className="template-panel">
-                <label>
-                  {tr("obligationTemplates")}
-                  <select
-                    aria-label={tr("obligationTemplates")}
-                    value={template}
-                    onChange={(e) => {
-                      const selected = obligationTemplates.find(
-                        (t) => t.id === e.target.value,
-                      );
-                      setTemplate(e.target.value);
-                      if (!selected) return;
-                      const form = e.currentTarget.form!;
-                      if (
-                        selected.id === "repayment" ||
-                        selected.id === "installment"
-                      ) {
-                        setType(
-                          data.profiles.length
-                            ? selected.id === "repayment"
-                              ? "credit_repay"
-                              : "credit_installment"
-                            : "credit_configure",
-                        );
-                        setChannel("debit");
-                        return;
-                      }
-                      (
-                        form.elements.namedItem("title") as HTMLInputElement
-                      ).value = selected[getLanguage()];
-                      const recurring = form.elements.namedItem(
-                        "recurring",
-                      ) as HTMLInputElement | null;
-                      if (recurring) recurring.checked = selected.recurring;
-                      setMethod("cash");
-                      setChannel(selected.channel);
-                      setEmoji(templateIcon(selected.id));
-                      setDuplicateSignature("");
-                      setDuplicateApproved(false);
-                    }}
-                  >
-                    <option value="">{tr("templateChoose")}</option>
-                    {obligationTemplates.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t[getLanguage()]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <p className="small muted">{tr("templateHelp")}</p>
-                <p className="small muted">{tr("templateCardHelp")}</p>
-              </section>
+              <Disclosure label={tr("obligationTemplates")}>
+                {["obligation", "contribution", "optional"].includes(type) && (
+                  <section className="template-panel">
+                    <label>
+                      {tr("obligationTemplates")}
+                      <select
+                        aria-label={tr("obligationTemplates")}
+                        value={template}
+                        onChange={(e) => {
+                          const selected = obligationTemplates.find(
+                            (t) => t.id === e.target.value,
+                          );
+                          setTemplate(e.target.value);
+                          if (!selected) return;
+                          const form = e.currentTarget.form!;
+                          if (
+                            selected.id === "repayment" ||
+                            selected.id === "installment"
+                          ) {
+                            setType(
+                              data.profiles.length
+                                ? selected.id === "repayment"
+                                  ? "credit_repay"
+                                  : "credit_installment"
+                                : "credit_configure",
+                            );
+                            setChannel("debit");
+                            return;
+                          }
+                          (
+                            form.elements.namedItem("title") as HTMLInputElement
+                          ).value = selected[getLanguage()];
+                          const recurring = form.elements.namedItem(
+                            "recurring",
+                          ) as HTMLInputElement | null;
+                          if (recurring) recurring.checked = selected.recurring;
+                          setMethod("cash");
+                          setChannel(selected.channel);
+                          setEmoji(templateIcon(selected.id));
+                          setDuplicateSignature("");
+                          setDuplicateApproved(false);
+                        }}
+                      >
+                        <option value="">{tr("templateChoose")}</option>
+                        {obligationTemplates.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t[getLanguage()]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p className="small muted">{tr("templateHelp")}</p>
+                    <p className="small muted">{tr("templateCardHelp")}</p>
+                  </section>
+                )}
+              </Disclosure>
             )}
             {duplicateSignature && (
               <div className="notice" role="status">
@@ -947,42 +952,43 @@ export function SmartAdd({
                 )}
                 {isRecurringEdit && (
                   <>
-                    <p className="small muted">{tr("rsDefaultHint")}</p>
                     {data.recurring_edit_version !== 13 && (
                       <p className="notice">{tr("rsMigration")}</p>
                     )}
-                    <label>
-                      {tr("rsOverridePolicy")}
-                      <select
-                        name="override_policy"
-                        defaultValue="replace_changed"
-                      >
-                        <option value="replace_changed">
-                          {tr("rsReplace")}
-                        </option>
-                        <option value="keep">{tr("rsKeep")}</option>
-                      </select>
-                    </label>
-                    <label>
-                      {tr("rsCategory")}
-                      <select
-                        name="category"
-                        defaultValue={item?.category ?? ""}
-                      >
-                        <option value="">{tr("rsNoCategory")}</option>
-                        {item?.category &&
-                          !(item.category in iconCategories) && (
-                            <option value={item.category}>
-                              {item.category}
-                            </option>
-                          )}
-                        {Object.entries(iconCategories).map(([id, label]) => (
-                          <option key={id} value={id}>
-                            {label[getLanguage()]}
+                    <Disclosure label={tr("uxOptions")}>
+                      <label>
+                        {tr("rsOverridePolicy")}
+                        <select
+                          name="override_policy"
+                          defaultValue="replace_changed"
+                        >
+                          <option value="replace_changed">
+                            {tr("rsReplace")}
                           </option>
-                        ))}
-                      </select>
-                    </label>
+                          <option value="keep">{tr("rsKeep")}</option>
+                        </select>
+                      </label>
+                      <label>
+                        {tr("rsCategory")}
+                        <select
+                          name="category"
+                          defaultValue={item?.category ?? ""}
+                        >
+                          <option value="">{tr("rsNoCategory")}</option>
+                          {item?.category &&
+                            !(item.category in iconCategories) && (
+                              <option value={item.category}>
+                                {item.category}
+                              </option>
+                            )}
+                          {Object.entries(iconCategories).map(([id, label]) => (
+                            <option key={id} value={id}>
+                              {label[getLanguage()]}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </Disclosure>
                   </>
                 )}
               </>
@@ -1124,61 +1130,67 @@ export function SmartAdd({
                 </select>
               </label>
             )}
-            {(isRule || isWish) && (
-              <FinancialIconPicker
-                value={emoji}
-                onChange={(v) => {
-                  setEmoji(v);
-                  setRecurringPreview(null);
-                }}
+            {isRule && (
+              <CalendarField
+                label={tr("dueDate")}
+                name="due_date"
+                key={existingIncome || item?.series_id || type}
+                defaultValue={
+                  item?.due_date ??
+                  data.items.find((i) => i.series_id === existingIncome)
+                    ?.due_date ??
+                  monthlyDate(month, 1)
+                }
+                nominalDay={
+                  item?.due_day ??
+                  data.items.find((i) => i.series_id === existingIncome)
+                    ?.due_day ??
+                  1
+                }
+                required
               />
             )}
-            {isRule && (
-              <>
-                <CalendarField
-                  label={tr("dueDate")}
-                  name="due_date"
-                  key={existingIncome || item?.series_id || type}
-                  defaultValue={
-                    item?.due_date ??
-                    data.items.find((i) => i.series_id === existingIncome)
-                      ?.due_date ??
-                    monthlyDate(month, 1)
-                  }
-                  nominalDay={
-                    item?.due_day ??
-                    data.items.find((i) => i.series_id === existingIncome)
-                      ?.due_day ??
-                    1
-                  }
-                  required
-                />
-                {!["salary", "contribution"].includes(type) && (
-                  <label className="check-label">
-                    <input
-                      name="recurring"
-                      type="checkbox"
-                      defaultChecked={item?.recurring ?? false}
-                    />
-                    {tr("m379")}
-                  </label>
+            {(isRule || isWish) && (
+              <Disclosure label={tr("uxOptions")}>
+                {(isRule || isWish) && (
+                  <FinancialIconPicker
+                    value={emoji}
+                    onChange={(v) => {
+                      setEmoji(v);
+                      setRecurringPreview(null);
+                    }}
+                  />
                 )}
-                {kind === "obligation" && (
-                  <label>
-                    {tr("m380")}
-                    <select
-                      aria-label={tr("m380")}
-                      name="essential"
-                      defaultValue={
-                        item?.essential === false ? "optional" : "essential"
-                      }
-                    >
-                      <option value="essential">{tr("m198")}</option>
-                      <option value="optional">{tr("m199")}</option>
-                    </select>
-                  </label>
+                {isRule && (
+                  <>
+                    {!["salary", "contribution"].includes(type) && (
+                      <label className="check-label">
+                        <input
+                          name="recurring"
+                          type="checkbox"
+                          defaultChecked={item?.recurring ?? false}
+                        />
+                        {tr("m379")}
+                      </label>
+                    )}
+                    {kind === "obligation" && (
+                      <label>
+                        {tr("m380")}
+                        <select
+                          aria-label={tr("m380")}
+                          name="essential"
+                          defaultValue={
+                            item?.essential === false ? "optional" : "essential"
+                          }
+                        >
+                          <option value="essential">{tr("m198")}</option>
+                          <option value="optional">{tr("m199")}</option>
+                        </select>
+                      </label>
+                    )}
+                  </>
                 )}
-              </>
+              </Disclosure>
             )}
             {(isWish || (isRule && kind !== "income")) && (
               <label>
@@ -1616,10 +1628,15 @@ export function SmartAdd({
                 </label>
               )
             )}
-            <NotesField
-              key={noteTarget?.entity + ":" + noteTarget?.id}
-              target={noteTarget}
-            />
+            <Disclosure
+              label={tr("notesOptional")}
+              open={!!notesContext.get(noteTarget)}
+            >
+              <NotesField
+                key={noteTarget?.entity + ":" + noteTarget?.id}
+                target={noteTarget}
+              />
+            </Disclosure>
             {error && (
               <p role="alert" className="error">
                 {error}
@@ -1662,7 +1679,6 @@ export function SmartAdd({
                       ? tr("m420")
                       : tr("m421")}
             </button>
-            <p className="footnote">{tr("m422")}</p>
           </fieldset>
         </form>
       )}

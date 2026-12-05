@@ -3172,16 +3172,16 @@
     "en": "Recurring obligation edit scope"
   },
   "rsMonth": {
-    "ar": "هذا الشهر فقط",
+    "ar": "الشهر ده بس",
     "en": "This month only"
   },
   "rsForward": {
-    "ar": "هذا الشهر وكل الشهور القادمة",
-    "en": "This month and all future months"
+    "ar": "الشهر ده والشهور الجاية",
+    "en": "This month and future months"
   },
   "rsSeries": {
-    "ar": "السلسلة كلها، مع حماية السجل السابق والمسدّد",
-    "en": "Entire series, protecting history and paid records"
+    "ar": "كل الشهور المتاحة للتعديل",
+    "en": "Entire eligible series"
   },
   "rsDefaultHint": {
     "ar": "الافتراضي يحدّث الشهر المختار وما بعده. الشهور السابقة والمسددة أو الملغاة لا تتغيّر.",
@@ -3404,8 +3404,8 @@
     "en": "Recorded repayment not allocated to items"
   },
   "paUseExisting": {
-    "ar": "تخصيص سداد مسجّل سابقًا · بدون سداد جديد",
-    "en": "Allocate a previously recorded repayment · no new payment"
+    "ar": "استخدام سداد مسجّل قبل كده",
+    "en": "Use an existing repayment"
   },
   "paNewPayment": {
     "ar": "تسجيل سداد فعلي جديد",
@@ -3416,12 +3416,12 @@
     "en": "Recorded repayment"
   },
   "paAmount": {
-    "ar": "مبلغ السداد الفعلي",
-    "en": "Actual repayment amount"
+    "ar": "مبلغ السداد",
+    "en": "Repayment amount"
   },
   "paAllocationAmount": {
-    "ar": "المبلغ المخصص",
-    "en": "Allocated amount"
+    "ar": "مبلغ السداد للبند",
+    "en": "Amount for this item"
   },
   "paPreview": {
     "ar": "معاينة السداد",
@@ -3432,8 +3432,8 @@
     "en": "I confirm I actually paid this amount"
   },
   "paConfirmAllocation": {
-    "ar": "تأكيد التخصيص فقط",
-    "en": "Confirm allocation only"
+    "ar": "استخدام السداد المسجّل",
+    "en": "Use recorded repayment"
   },
   "paDebtAfter": {
     "ar": "إجمالي دين البطاقة بعد السداد",
@@ -3532,8 +3532,8 @@
     "en": "This repayment is allocated to selected purchases. To correct its amount or date, reverse it in history, then record the correct repayment and allocations. Notes can still be edited."
   },
   "paTotalAllocation": {
-    "ar": "إجمالي المبلغ المخصص",
-    "en": "Total allocation amount"
+    "ar": "إجمالي السداد المختار",
+    "en": "Selected repayment total"
   },
   "paNextPlannedDue": {
     "ar": "أقرب استحقاق في الجدول · ليس كشف بنك",
@@ -3546,5 +3546,125 @@
   "paEditAudit": {
     "ar": "سجل مراجعة التعديل · بدون قيد مالي إضافي",
     "en": "Edit audit · no additional financial posting"
+  },
+  "uxMore": {
+    "ar": "تفاصيل إضافية",
+    "en": "More details"
+  },
+  "uxOptions": {
+    "ar": "اختيارات إضافية",
+    "en": "Optional settings"
+  },
+  "uxHomeIncome": {
+    "ar": "الدخل المتوقع",
+    "en": "Expected income"
+  },
+  "uxHomeConfirmed": {
+    "ar": "استلمت بالفعل",
+    "en": "Actually received"
+  },
+  "uxHomeCommitments": {
+    "ar": "التزامات الشهر",
+    "en": "Monthly commitments"
+  },
+  "uxHomeRemaining": {
+    "ar": "فاضل من الدخل",
+    "en": "Income after commitments"
+  },
+  "uxNextPayment": {
+    "ar": "الدفعة الجاية",
+    "en": "Next payment"
+  },
+  "uxNoUpcoming": {
+    "ar": "مفيش دفعات متبقية للشهر ده",
+    "en": "No remaining payments this month"
+  },
+  "uxHomeDetails": {
+    "ar": "تفاصيل الخطة والحسابات",
+    "en": "Plan breakdown"
+  },
+  "uxCreditDebt": {
+    "ar": "عليا كام؟",
+    "en": "Total card debt"
+  },
+  "uxCreditMonth": {
+    "ar": "المطلوب الشهر ده · المتبقي",
+    "en": "Remaining planned this month"
+  },
+  "uxCreditNext": {
+    "ar": "أقرب ميعاد دفع",
+    "en": "Next payment date"
+  },
+  "uxPurchaseRemaining": {
+    "ar": "فاضل",
+    "en": "Remaining"
+  },
+  "uxDetails": {
+    "ar": "تفاصيل",
+    "en": "Details"
+  },
+  "uxAdvancedSettings": {
+    "ar": "إعدادات متقدمة",
+    "en": "Advanced settings"
+  },
+  "uxMorePurchases": {
+    "ar": "اختيار مشتريات إضافية",
+    "en": "Choose other purchases"
+  },
+  "uxPaymentDetails": {
+    "ar": "تفاصيل السداد",
+    "en": "Payment details"
+  },
+  "uxMonthlyPlanned": {
+    "ar": "إجمالي الائتمان المخطط للشهر",
+    "en": "Credit scheduled this month"
+  },
+  "uxPlannedSource": {
+    "ar": "مخطط · لسه مش شراء مسجّل",
+    "en": "Planned · purchase not recorded yet"
+  },
+  "uxFinanceNote": {
+    "ar": "سجّل السداد بعد ما تدفع للبنك.",
+    "en": "Record repayment after paying your bank."
+  },
+  "uxIncomeDetails": {
+    "ar": "تفاصيل الدخل وسجله",
+    "en": "Income breakdown and history"
+  },
+  "uxItemActions": {
+    "ar": "إجراءات إضافية",
+    "en": "More actions"
+  },
+  "uxWishArchive": {
+    "ar": "رغبات ملغية",
+    "en": "Cancelled wishes"
+  },
+  "uxHistory": {
+    "ar": "سجل المدفوعات",
+    "en": "Payment history"
+  },
+  "uxConfirmedIncome": {
+    "ar": "الدخل المؤكد",
+    "en": "Confirmed income"
+  },
+  "uxIncomeUsed": {
+    "ar": "الدخل المعتمد للخطة",
+    "en": "Income used in this plan"
+  },
+  "uxUnconfirmedIncome": {
+    "ar": "لسه ما سجلتش استلام",
+    "en": "Receipt not recorded yet"
+  },
+  "uxBackup": {
+    "ar": "النسخ الاحتياطي والاستعادة",
+    "en": "Backup and restore"
+  },
+  "uxPaySeveral": {
+    "ar": "سداد أكتر من بند",
+    "en": "Pay several items"
+  },
+  "uxRecordedAvailable": {
+    "ar": "سداد مسجّل متاح",
+    "en": "Recorded repayment available"
   }
 }

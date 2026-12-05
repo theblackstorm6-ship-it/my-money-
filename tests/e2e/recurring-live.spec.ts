@@ -1,3 +1,4 @@
+import { revealControl } from "./disclosure-helpers";
 // Real disposable PostgreSQL/PostgREST; no hosted credentials or financial data.
 import { test, expect } from "@playwright/test";
 import { createHmac } from "node:crypto";
@@ -148,12 +149,12 @@ test("existing series: month, forward and whole edits preserve paid/history, fut
   await open(mo);
   await expect(
     dialog().getByRole("radio", {
-      name: "هذا الشهر وكل الشهور القادمة",
+      name: "الشهر ده والشهور الجاية",
       exact: true,
     }),
   ).toBeChecked();
   await dialog()
-    .getByRole("radio", { name: "هذا الشهر فقط", exact: true })
+    .getByRole("radio", { name: "الشهر ده بس", exact: true })
     .check();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("200");
   await confirm();
@@ -172,7 +173,7 @@ test("existing series: month, forward and whole edits preserve paid/history, fut
   await open(plus(4));
   await dialog()
     .getByRole("radio", {
-      name: "السلسلة كلها، مع حماية السجل السابق والمسدّد",
+      name: "كل الشهور المتاحة للتعديل",
       exact: true,
     })
     .check();
@@ -183,7 +184,11 @@ test("existing series: month, forward and whole edits preserve paid/history, fut
   await dialog()
     .getByLabel("طريقة الدفع", { exact: true })
     .selectOption("debit");
+  await revealControl(dialog().getByLabel("تصنيف البند المالي"));
   await dialog().getByLabel("تصنيف البند المالي").selectOption("home");
+  await revealControl(
+    dialog().getByLabel("ملاحظات (اختياري)", { exact: true }),
+  );
   await dialog()
     .getByLabel("ملاحظات (اختياري)", { exact: true })
     .fill("New unpaid notes");
