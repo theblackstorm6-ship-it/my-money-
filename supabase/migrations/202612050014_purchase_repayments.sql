@@ -245,6 +245,26 @@ begin
  return jsonb_build_object('month',p_month,'estimated_income_minor',estimated::text,'effective_income_minor',income::text,'essential_minor',essential::text,'optional_minor',(optional+cash_sim)::text,'card_commitment_minor',cards::text,'card_outstanding_minor',outstanding::text,'remaining_minor',(income-essential-optional-cash_sim-cards)::text,'safe_minor',case when unconfigured>0 then null else (income-essential-optional-cash_sim-cards-buffer)::text end,'buffer_minor',buffer::text,'unconfigured_card_minor',unconfigured::text,'overdue_minor',overdue_total::text,'items',items,'credit_dues',rows,'profiles',profiles,'payments',payments,'overdue',overdue,'notifications',notifications,'scenario_effects',effects,'unlinked_credit_events',coalesce((select jsonb_agg(to_jsonb(ce)) from (select e.* from public.credit_events e where e.user_id=uid and e.kind in('purchase','installment') and not e.cancelled and not exists(select 1 from public.salary_payments sp where sp.card_event_id=e.id and not sp.voided) order by e.created_at desc limit 100) ce),'[]'::jsonb),'existing_installments',coalesce((select jsonb_agg(to_jsonb(o)) from public.obligation_balances o where o.user_id=uid and o.kind='installment' and o.outstanding_minor::numeric>0),'[]'::jsonb),'legacy_schedules',coalesce((select jsonb_agg(to_jsonb(s)) from public.schedule_balances s where s.user_id=uid and not exists(select 1 from public.credit_events ce where ce.user_id=uid and ce.legacy_obligation_id=s.obligation_id and not ce.cancelled) and date_trunc('month',s.due_date)::date=p_month),'[]'::jsonb));
 end$$;
 REVOKE ALL ON FUNCTION public.salary_snapshot_v6(date,jsonb) FROM public,anon,authenticated;
+-- Windows SQL Editor pastes can preserve CRLF inside dollar-quoted function bodies.
+-- Keep the exact original input guard above and the exact LF readiness hash below.
+-- Only the two byte-for-byte reviewed encodings of this new 014 body are permitted.
+DO $canonical$
+DECLARE target oid:=to_regprocedure('public.salary_snapshot_v6(date,jsonb)');body text;canonical text;definition text;digest text;metadata jsonb;after_metadata jsonb;
+BEGIN
+ SELECT prosrc,(to_jsonb(p)-ARRAY['prosrc','proargdefaults'])||jsonb_build_object('argument_defaults',pg_get_expr(proargdefaults,0)) INTO body,metadata FROM pg_proc p WHERE p.oid=target;
+ digest:=encode(sha256(convert_to(body,'UTF8')),'hex');
+ IF digest='3eb8de2333d999bde2279e5534a57ccf37ede920afbcbd10f1ac1d6f3bc11272' THEN RETURN;END IF;
+ IF digest<>'732501d887771069982d7d6b35814c28cb83d7e3b3e42b6ef38e157d03f3959d' THEN RAISE EXCEPTION 'Unexpected migration 014 forecast body; migration rolled back';END IF;
+ canonical:=replace(body,chr(13)||chr(10),chr(10));
+ IF encode(sha256(convert_to(canonical,'UTF8')),'hex')<>'3eb8de2333d999bde2279e5534a57ccf37ede920afbcbd10f1ac1d6f3bc11272' THEN RAISE EXCEPTION 'Exact forecast hash verification failed; migration rolled back';END IF;
+ definition:=pg_get_functiondef(target);
+ IF length(definition)-length(replace(definition,body,''))<>length(body) THEN RAISE EXCEPTION 'Cannot identify forecast body; migration rolled back';END IF;
+ EXECUTE replace(definition,body,canonical);
+ SELECT (to_jsonb(p)-ARRAY['prosrc','proargdefaults'])||jsonb_build_object('argument_defaults',pg_get_expr(proargdefaults,0)) INTO after_metadata FROM pg_proc p WHERE p.oid=target;
+ IF metadata IS DISTINCT FROM after_metadata OR (SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex') FROM pg_proc WHERE oid=target) IS DISTINCT FROM '3eb8de2333d999bde2279e5534a57ccf37ede920afbcbd10f1ac1d6f3bc11272' THEN RAISE EXCEPTION 'Forecast metadata or hash changed unexpectedly; migration rolled back';END IF;
+END
+$canonical$;
+
 
 ALTER FUNCTION public.salary_snapshot(date,jsonb) RENAME TO salary_snapshot_v13;
 REVOKE ALL ON FUNCTION public.salary_snapshot_v13(date,jsonb) FROM public,anon,authenticated;

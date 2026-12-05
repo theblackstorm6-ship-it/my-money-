@@ -1,3 +1,11 @@
+# Migration 014 source-format recovery
+
+The owner-supplied production catalog diagnostic was verified against its SHA-256. Its 13,622-byte forecast body differs from the approved 13,532-byte body only by 90 CR bytes in Windows CRLF pairs. Removing only those paired CR bytes yields the original approved source exactly; no financial logic differs. The original preflight, migration input guard and readiness hash predicates remain unchanged.
+
+[Guarded repair, exact hashes and manual instructions](docs/MIGRATION-014-LINE-ENDINGS.md). Native PostgreSQL 17 reproduces seven TRUE/one FALSE, validates the formatting-only repair without any financial/Auth/forecast/metadata change, rejects unreviewed source, confirms repeat no-op and eight TRUE, then executes a real CRLF-encoded 014 migration and obtains all eleven readiness checks plus all 39 repayment assertions. Normal LF migration tests, TypeScript and production build pass. Hosted repair and 014 application remain manual and are not claimed completed.
+
+---
+
 # Release 3.10.0 — per-purchase credit repayments
 
 [Root causes, definitions, safe manual migration 014 and limitations](docs/PURCHASE-REPAYMENTS.md).

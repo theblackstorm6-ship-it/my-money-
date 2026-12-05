@@ -20,7 +20,8 @@
     "test:notes": "bash scripts/test-notes.sh",
     "test:credit": "bash scripts/test-credit-workflow.sh",
     "test:recurring": "bash scripts/test-recurring-scopes.sh",
-    "test:repayments": "bash scripts/test-purchase-repayments.sh"
+    "test:repayments": "bash scripts/test-purchase-repayments.sh",
+    "test:forecast-source": "bash scripts/test-forecast-line-endings.sh"
   },
   "keywords": [],
   "author": "",
