@@ -256,6 +256,71 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await expect(page.locator(".event-line")).toHaveCount(4);
   await page.getByRole("button", { name: /إخفاء السجل/ }).click();
   await expect(page.locator(".event-line")).toHaveCount(0);
+  // A future installment switched the plan month; repayments belong to their
+  // actual financial month, independently of the due month they funded.
+  await page.getByLabel("شهر الخطة", { exact: true }).fill(today.slice(0, 7));
+  // Recorded repayments are actionable without searching the operations log.
+  const recorded = page.locator(
+    `.recorded-repayments article[data-payment-id="${payment}"]`,
+  );
+  await expect(recorded).toBeVisible();
+  const original = (await state()).events.find(
+    (e: { id: string }) => e.id === payment,
+  );
+  await recorded
+    .getByRole("button", { name: "تعديل السداد", exact: true })
+    .click();
+  await expect(
+    dialog().getByLabel("المبلغ · ج.م", { exact: true }),
+  ).toHaveAttribute("readonly", "");
+  await expect(dialog()).toContainText("يمكن تعديل الاسم والملاحظات");
+  await dialog().locator('input[name="title"]').fill("وصف السداد المصحح");
+  await revealControl(dialog().getByLabel("ملاحظات (اختياري)"));
+  await dialog().getByLabel("ملاحظات (اختياري)").fill("مراجعة سداد مسجل");
+  await dialog()
+    .getByRole("button", { name: "حفظ ومزامنة", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  expect(
+    (await state()).events.find((e: { id: string }) => e.id === payment).title,
+  ).toBe("وصف السداد المصحح");
+  await recorded
+    .getByRole("button", { name: "إلغاء السداد المسجّل", exact: true })
+    .click();
+  await expect(dialog()).toContainText("لا يلغي أي دفع لدى البنك");
+  const beforeCancel = await rpc("salary_snapshot", {
+    p_month: today.slice(0, 7) + "-01",
+  });
+  await dialog().getByLabel("راجعت السداد المختار وفاهم أثر إلغائه").check();
+  await dialog()
+    .getByRole("button", { name: "تأكيد العكس", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  result = await state();
+  const cancelled = result.events.find((e: { id: string }) => e.id === payment);
+  expect(cancelled.cancelled).toBe(true);
+  expect(cancelled.created_at).toBe(original.created_at);
+  expect(cancelled.event_date).toBe(original.event_date);
+  expect(
+    result.targets.find(
+      (d: { title: string; sequence: number }) =>
+        d.title === "تقسيط الهاتف" && d.sequence === 2,
+    ).paid_minor,
+  ).toBe("0");
+  expect(
+    (await rpc("salary_snapshot", { p_month: today.slice(0, 7) + "-01" }))
+      .remaining_minor,
+  ).toBe(beforeCancel.remaining_minor);
+  await expect(recorded).toContainText("السداد ملغي");
+  await expect(
+    recorded.getByRole("button", { name: "إلغاء السداد المسجّل", exact: true }),
+  ).toHaveCount(0);
+  await page.reload();
+  await page.getByLabel("شهر الخطة", { exact: true }).fill(today.slice(0, 7));
+  await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  await expect(
+    page.locator(`.recorded-repayments article[data-payment-id="${payment}"]`),
+  ).toContainText("السداد ملغي");
   await page.setViewportSize({ width: 320, height: 844 });
   expect(
     await page.evaluate(

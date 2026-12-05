@@ -1,3 +1,7 @@
+## Release 3.11.0 — simple Home and safe repayment corrections
+
+[Financial definitions, investigation limits and manual migration 015](docs/HOME-AND-REPAYMENT-CORRECTIONS.md). Home has Cash, Debit/Visa, monthly Credit dues and Remaining. Credit is included within funding totals, not added again. Cards exposes recorded repayments with explicit, audited cancellation. No production financial record has been changed by this release. Apply the read-only function migration 015 manually to populate the new Cash/Debit partition; the UI remains compatible with 014 while awaiting it.
+
 ## Release 3.10.1 — simpler planner UI
 
 [Screen-by-screen changes, preserved advanced tools and validation](docs/UX-SIMPLICITY.md). This UI update needs no new Supabase migration and preserves all existing financial records and formulas. The owner reported migration 014 and all eleven readiness checks successful; this was not an independent authenticated database verification.

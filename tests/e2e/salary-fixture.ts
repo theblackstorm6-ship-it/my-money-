@@ -8,6 +8,7 @@ export async function salaryFixture(
     empty = false,
     recurringEnabled = false,
     creditEnabled = false,
+    homeReady = true,
   } = {},
 ) {
   const writes: { action: string; data: unknown }[] = [];
@@ -185,6 +186,16 @@ export async function salaryFixture(
       if (empty)
         return reply({
           ...snapshot,
+          home_summary: {
+            version: 15,
+            cash_minor: "0",
+            debit_minor: "0",
+            credit_minor: "0",
+            credit_cash_minor: "0",
+            credit_debit_minor: "0",
+            commitments_minor: "0",
+            remaining_minor: "0",
+          },
           allocation: {
             cash_planned_minor: "0",
             cash_paid_minor: "0",
@@ -219,6 +230,21 @@ export async function salaryFixture(
             total_minor: "0",
             effective_total_minor: "0",
             components: [],
+          },
+        });
+      if (homeReady)
+        Object.assign(snapshot, {
+          home_summary: {
+            version: 15,
+            cash_minor: "200000",
+            debit_minor: snapshot.card_commitment_minor,
+            credit_minor: snapshot.card_commitment_minor,
+            credit_cash_minor: "0",
+            credit_debit_minor: snapshot.card_commitment_minor,
+            commitments_minor: (
+              200000n + BigInt(snapshot.card_commitment_minor)
+            ).toString(),
+            remaining_minor: snapshot.remaining_minor,
           },
         });
       return reply(snapshot);

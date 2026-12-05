@@ -24,8 +24,8 @@ export function MonthlyReview({ data }: { data: SalarySnapshot }) {
     [t("reviewExpected"), data.estimated_income_minor],
     [t("reviewEffective"), data.effective_income_minor],
     [t("reviewObligations"), commitments],
-    [t("reviewCash"), data.allocation?.cash_planned_minor ?? null],
-    [t("reviewDebit"), data.allocation?.debit_planned_minor ?? null],
+    [t("reviewCash"), data.home_summary?.cash_minor ?? null],
+    [t("reviewDebit"), data.home_summary?.debit_minor ?? null],
     [t("reviewCredit"), data.card_commitment_minor],
     [t("reviewRemaining"), data.remaining_minor],
   ] as const;

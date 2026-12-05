@@ -91,27 +91,30 @@ export function CreditWorkflowForm({
       data.profiles[0]?.card_id ??
       "",
   );
-  const mode = ["credit_correct", "credit_reschedule"].includes(type)
-    ? "edit"
-    : type === "credit_cancel"
-      ? "cancel"
-      : type === "credit_stop"
-        ? "stop"
-        : type === "credit_details"
-          ? "details"
-          : type === "credit_statement"
-            ? "statement"
-            : type === "credit_repay"
-              ? intent.event
-                ? "edit"
-                : "repay"
-              : type === "credit_refund"
-                ? intent.event?.kind === "refund"
+  const [cancelRequested, setCancelRequested] = useState(false);
+  const mode = cancelRequested
+    ? "cancel"
+    : ["credit_correct", "credit_reschedule"].includes(type)
+      ? "edit"
+      : type === "credit_cancel"
+        ? "cancel"
+        : type === "credit_stop"
+          ? "stop"
+          : type === "credit_details"
+            ? "details"
+            : type === "credit_statement"
+              ? "statement"
+              : type === "credit_repay"
+                ? intent.event
                   ? "edit"
-                  : "refund"
-                : type === "credit_installment"
-                  ? "installment"
-                  : "purchase";
+                  : "repay"
+                : type === "credit_refund"
+                  ? intent.event?.kind === "refund"
+                    ? "edit"
+                    : "refund"
+                  : type === "credit_installment"
+                    ? "installment"
+                    : "purchase";
   const command = useCommand("credit_workflow_command", async () => {
     try {
       await onDone();
@@ -154,7 +157,8 @@ export function CreditWorkflowForm({
           {tr("ccRecordedTotal")}: {M(event.amount_minor)}
         </p>
         <p>
-          {tr("ccNetTotal")}: {M(event.net_minor)}
+          {tr(event.kind === "repayment" ? "rpOriginal" : "ccNetTotal")}:{" "}
+          {M(event.net_minor)}
         </p>
         <p>
           {tr("ccPaid")}: {M(event.paid_minor)}
@@ -182,6 +186,15 @@ export function CreditWorkflowForm({
     );
   const reschedule = type === "credit_reschedule";
   const destructive = mode === "cancel" || mode === "stop";
+  const selectedPayment =
+    mode === "edit" &&
+    event?.kind === "repayment" &&
+    event.allocation_mode === "selected";
+  const fundingChannel =
+    event?.settlement_channel ??
+    (accounts.find((a) => a.id === event?.funding_account_id)?.kind === "cash"
+      ? "cash"
+      : "debit");
   const refundCancellation =
     mode === "stop" ||
     (!!event?.protected && ["purchase", "installment"].includes(event.kind));
@@ -320,10 +333,14 @@ export function CreditWorkflowForm({
         {event && (
           <div className="form-context">
             <strong>{event.title}</strong>
+            {event.kind === "repayment" && (
+              <small>{formatDate(event.event_date)}</small>
+            )}
             <p>
-              {tr("ccNetTotal")}: {M(event.net_minor)}
+              {tr(event.kind === "repayment" ? "rpOriginal" : "ccNetTotal")}:{" "}
+              {M(event.net_minor)}
             </p>
-            {event.protected && (
+            {event.protected && !destructive && !selectedPayment && (
               <p>
                 {tr(
                   ["purchase", "installment", "opening"].includes(event.kind)
@@ -334,25 +351,55 @@ export function CreditWorkflowForm({
             )}
           </div>
         )}
+        {selectedPayment && (
+          <div className="notice">
+            <p>{tr("rpSelectedEdit")}</p>
+            <input
+              type="hidden"
+              name="payment_channel"
+              value={fundingChannel}
+            />
+            <button
+              type="button"
+              className="quiet danger"
+              onClick={() => setCancelRequested(true)}
+            >
+              {tr("rpCancel")}
+            </button>
+          </div>
+        )}
         {destructive ? (
           <>
-            <p>
-              {tr(
-                mode === "stop"
-                  ? "ccStopExplanation"
-                  : refundCancellation
-                    ? "ccCancelProtected"
-                    : event?.kind === "repayment"
-                      ? "ccCancelPayment"
-                      : event?.kind === "refund"
-                        ? "ccCancelRefund"
-                        : "ccCancelUnpaid",
-              )}
-            </p>
+            {event?.kind === "repayment" ? (
+              <p>
+                {tr("rpEffect", {
+                  amount: M(event.amount_minor),
+                  date: formatDate(event.event_date),
+                })}
+              </p>
+            ) : (
+              <p>
+                {tr(
+                  mode === "stop"
+                    ? "ccStopExplanation"
+                    : refundCancellation
+                      ? "ccCancelProtected"
+                      : event?.kind === "repayment"
+                        ? "ccCancelPayment"
+                        : event?.kind === "refund"
+                          ? "ccCancelRefund"
+                          : "ccCancelUnpaid",
+                )}
+              </p>
+            )}
             <label className="check-label">
               <input name="confirmed" type="checkbox" required />
               {tr(
-                refundCancellation ? "ccRefundConfirmed" : "ccCancelConfirmed",
+                event?.kind === "repayment"
+                  ? "rpConfirm"
+                  : refundCancellation
+                    ? "ccRefundConfirmed"
+                    : "ccCancelConfirmed",
               )}
             </label>
           </>
@@ -422,8 +469,7 @@ export function CreditWorkflowForm({
                 <CalendarField
                   label={tr("m388")}
                   name="date"
-                  readOnly={reschedule}
-
+                  readOnly={reschedule || selectedPayment}
                   defaultValue={event?.event_date ?? cairoDate()}
                   max={cairoDate()}
                   required
@@ -434,7 +480,9 @@ export function CreditWorkflowForm({
               {tr("m052")} {tr("m368")}
               <input
                 name="amount"
-                readOnly={reschedule || event?.kind === "opening"}
+                readOnly={
+                  reschedule || selectedPayment || event?.kind === "opening"
+                }
                 inputMode="decimal"
                 dir="ltr"
                 defaultValue={
@@ -469,6 +517,7 @@ export function CreditWorkflowForm({
                 <label>
                   {tr("m381")}
                   <select
+                    disabled={selectedPayment}
                     name="payment_channel"
                     aria-label={tr("m381")}
                     defaultValue={

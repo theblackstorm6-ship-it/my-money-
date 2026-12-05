@@ -105,3 +105,9 @@ Confirmed card payments can be internally allocated to selected purchases/indivi
 ## Simplified planner UI (3.10.1)
 
 The primary Home screen shows income, commitments, remaining income and the next unpaid obligation. Cards show debt, remaining monthly dues and simple per-due repayment controls. Secondary accounting, statement, audit and legacy information stays in native disclosures. Smart Add keeps basic fields primary and retains mounted optional icon/recurrence/category/notes controls. Settings keeps appearance/language/text size and backup/restore primary. All existing financial commands and schema remain unchanged. See [screen audit and production reconciliation boundary](UX-SIMPLICITY.md).
+
+## Release 3.11 — funding-first Home and recorded repayments
+
+Home shows Cash, Debit/Visa including card funding, selected-month Credit dues (explicitly a subset of the funding methods) and the approved forecast's Remaining. Cash/Debit are a server-side read-only partition, including cross-month allocations; unpaid credit defaults to Debit. No extra expense is created by an actual repayment. Migration 015 is required for the new funding partition and must be reviewed/applied manually. Without it, only the two funding totals show dashes rather than guesses.
+
+Cards exposes the selected month's real recorded repayments with Edit/Cancel actions, confirmation of the selected amount/date, and preserved original history. Selected-allocation repayments retain the 014 safeguard: metadata is editable; monetary/date/funding correction uses explicit cancellation and re-entry. No payment is cancelled automatically, including the reported approximately EGP 155. Production classification requires bank evidence and the optional read-only diagnostic. Closed statement originals remain unchanged.

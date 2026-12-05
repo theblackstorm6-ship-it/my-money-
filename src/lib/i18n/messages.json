@@ -3666,5 +3666,81 @@
   "uxRecordedAvailable": {
     "ar": "سداد مسجّل متاح",
     "en": "Recorded repayment available"
+  },
+  "hpOverview": {
+    "ar": "خطة الشهر",
+    "en": "Monthly plan"
+  },
+  "hpCash": {
+    "ar": "كاش",
+    "en": "Cash"
+  },
+  "hpDebit": {
+    "ar": "ديبت / فيزا",
+    "en": "Debit / Visa"
+  },
+  "hpCredit": {
+    "ar": "كريديت",
+    "en": "Credit"
+  },
+  "hpRemaining": {
+    "ar": "المتبقي",
+    "en": "Remaining"
+  },
+  "hpMonthlyPlan": {
+    "ar": "مخطط الشهر",
+    "en": "Monthly plan"
+  },
+  "hpIncludesCredit": {
+    "ar": "شامل سداد الكريديت",
+    "en": "Includes credit repayments"
+  },
+  "hpCreditSubset": {
+    "ar": "استحقاقات الشهر · ضمن طرق الدفع",
+    "en": "Monthly dues · included in payment methods"
+  },
+  "hpAfterCommitments": {
+    "ar": "بعد التزامات الشهر",
+    "en": "After monthly commitments"
+  },
+  "hpMigration": {
+    "ar": "توزيع الكاش والديبت يحتاج تحديث قاعدة البيانات 015. باقي الأرقام متاحة.",
+    "en": "Cash and Debit breakdown requires database update 015. Other figures remain available."
+  },
+  "rpRecorded": {
+    "ar": "السداد المسجّل للشهر",
+    "en": "Recorded repayments this month"
+  },
+  "rpEdit": {
+    "ar": "تعديل السداد",
+    "en": "Edit repayment"
+  },
+  "rpCancel": {
+    "ar": "إلغاء السداد المسجّل",
+    "en": "Cancel recorded repayment"
+  },
+  "rpCancelled": {
+    "ar": "السداد ملغي · محفوظ في السجل",
+    "en": "Cancelled repayment · retained in history"
+  },
+  "rpEffect": {
+    "ar": "إلغاء {amount} المسجّل بتاريخ {date} يعكس أثر السداد داخل التطبيق، ويعيد فتح المبالغ المرتبطة به. قد يزيد دين البطاقة والمتبقي المطلوب. لا يلغي أي دفع لدى البنك، ولا يمسح السجل أو يغيّر أصل كشف مقفل.",
+    "en": "Cancelling {amount} recorded for {date} reverses its effect in the app and reopens linked unpaid amounts. Card debt and remaining dues may increase. It does not undo a bank payment, delete history or rewrite a closed statement."
+  },
+  "rpSelectedEdit": {
+    "ar": "يمكن تعديل الاسم والملاحظات. لتصحيح المبلغ أو التاريخ أو طريقة الدفع، ألغِ السداد ثم سجّله بالقيم الصحيحة؛ عشان نحافظ على توزيع السداد والسجل.",
+    "en": "You can edit the name and notes. To correct the amount, date or funding method, cancel this repayment and record the correct one, preserving allocations and history."
+  },
+  "rpConfirm": {
+    "ar": "راجعت السداد المختار وفاهم أثر إلغائه",
+    "en": "I reviewed this repayment and understand the cancellation"
+  },
+  "rpOriginal": {
+    "ar": "السداد المختار",
+    "en": "Selected repayment"
+  },
+  "hpCreditFunding": {
+    "ar": "سداد الكريديت",
+    "en": "Credit repayments"
   }
 }

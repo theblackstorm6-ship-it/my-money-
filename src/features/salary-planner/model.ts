@@ -58,6 +58,7 @@ export type CreditEvent = {
   created_at?: string | null;
   updated_at?: string | null;
   purchase_date?: string | null;
+  allocation_mode?: "selected" | null;
   audit_data?: unknown;
   category?: string | null;
   id: string;
@@ -88,6 +89,8 @@ export type DueRow = {
   amount_minor?: string;
 };
 export type PaidRow = {
+  card_id?: string;
+  created_at?: string | null;
   payment_date?: string;
   payment_channel?: "cash" | "debit" | "bank";
   id: string;
@@ -102,6 +105,16 @@ export type PaidRow = {
   transaction_id: string | null;
 };
 export type SalarySnapshot = {
+  home_summary?: {
+    version: number;
+    cash_minor: string;
+    debit_minor: string;
+    credit_minor: string;
+    credit_cash_minor: string;
+    credit_debit_minor: string;
+    commitments_minor: string;
+    remaining_minor: string;
+  };
   recurring_edit_version?: number;
   planner_version?: number;
   notes_version?: number;

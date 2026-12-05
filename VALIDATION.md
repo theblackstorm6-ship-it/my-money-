@@ -1,3 +1,13 @@
+# Release 3.11.0 — funding breakdown and recorded repayment corrections
+
+[Definitions, manual SQL and production investigation limits](docs/HOME-AND-REPAYMENT-CORRECTIONS.md).
+
+Local validation: TypeScript and production build; 61 unit tests; 26 browser/PWA contracts, including AR/EN 320px Extra Large, four compact Home metrics, empty state and safe pre-015 fallback; four PostgreSQL/PostgREST browser scenarios, extended with recorded-repayment metadata editing, explicit cancellation, reopened purchase allocations, unchanged salary availability, original timestamps and reload persistence. PostgreSQL repayment suite passes 55 assertions (39 existing + 16 new), 11 existing repayment readiness checks and six new home-summary readiness checks; five new preflight checks also pass before 015.
+
+New native SQL cases verify the exact funding partition; Debit repayment counted once; one real payment row; genuine event timestamps/card identity; confirmation required; retry/repeated cancellation protection; original timestamps and allocation audit rows preserved; debt/dues reopened; cross-month Cash allocations; explicit unallocated payment behavior; refunds; and closed statement originals/approved forecasts. The read-only wrapper does not change forecast data. Only disposable local databases were used. Hosted migration 015, the identity/reality of the owner's approximately EGP 155 and physical iPhone acceptance are not claimed verified.
+
+---
+
 # Release 3.10.1 — extreme simplicity and progressive disclosure
 
 [Full screen audit, preserved tools and limits of the credit-number investigation](docs/UX-SIMPLICITY.md).

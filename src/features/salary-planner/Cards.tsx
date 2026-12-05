@@ -1,3 +1,4 @@
+import { RecordedRepayments } from "./RecordedRepayments";
 import { Disclosure } from "../../components/ui/Disclosure";
 import type { RepaymentState } from "./PurchaseRepaymentForm";
 import { cairoDate } from "../../lib/financial/dates";
@@ -671,6 +672,7 @@ export function Cards({
                     ))}
                 </Disclosure>
               </section>
+              <RecordedRepayments data={data} onAdd={onAdd} />
               <section className="panel">
                 <h2>{tr("m255")}</h2>
                 <button

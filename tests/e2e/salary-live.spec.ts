@@ -57,7 +57,7 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
   await page.getByLabel("البريد الإلكتروني").fill("local@example.test");
   await page.getByLabel("كلمة المرور").fill("synthetic-login");
   await page.getByRole("button", { name: "تسجيل الدخول", exact: true }).click();
-  await expect(page.getByText("فاضل من الدخل", { exact: true })).toBeVisible();
+  await expect(page.getByText("المتبقي", { exact: true })).toBeVisible();
   const month = await page.getByLabel("شهر الخطة").inputValue();
   expect(month).toMatch(/^\d{4}-\d{2}$/);
   const dialog = () => page.getByRole("dialog");

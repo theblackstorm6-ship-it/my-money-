@@ -8,7 +8,7 @@ test("salary landing, four tabs, independent months, settings and Arabic mobile 
 }) => {
   await salaryFixture(page);
   await login(page);
-  await expect(page.getByText("فاضل من الدخل", { exact: true })).toBeVisible();
+  await expect(page.getByText("المتبقي", { exact: true })).toBeVisible();
   await expect(page.getByLabel("شهر الخطة")).toHaveValue(
     nextMonth(currentMonth()),
   );

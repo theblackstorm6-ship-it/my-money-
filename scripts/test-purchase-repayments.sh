@@ -14,6 +14,11 @@ for file in supabase/migrations/*.sql;do
   printf '%s\n' "$preflight"
   if [[ "$preflight" == *"|f"* ]];then exit 1;fi
  fi
+ if [[ "$file" == *"0015_home_funding_summary.sql" ]];then
+  home_preflight=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F '|' < supabase/checks/home-funding-preflight.sql)
+  printf '%s\n' "$home_preflight"
+  if [[ "$home_preflight" == *"|f"* ]];then exit 1;fi
+ fi
  sql < "$file"
 done
 guard_log=$(mktemp)
@@ -23,6 +28,10 @@ rm -f "$guard_log"
 echo 'PASS: repeat 014 is refused without partial schema changes'
 sql < supabase/tests/repayment-upgrade-after.sql
 sql < supabase/tests/purchase-repayments.sql
+sql < supabase/tests/home-funding-and-cancellation.sql
+home_checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F '|' < supabase/checks/home-funding-readiness.sql)
+printf '%s\n' "$home_checks"
+if [[ "$home_checks" == *"|f"* ]];then exit 1;fi
 checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F '|' < supabase/checks/purchase-repayments-readiness.sql)
 printf '%s\n' "$checks"
 if [[ "$checks" == *"|f"* ]];then exit 1;fi

@@ -18,20 +18,34 @@ export function Allocation({
     cardRemaining = BigInt(data.card_outstanding_minor);
   const legacyTotal = BigInt(a.bank_planned_minor) - cardTotal,
     legacyPaid = BigInt(a.bank_paid_minor) - (cardTotal - cardRemaining);
+  const home = data.home_summary;
+  const debitRequired =
+    BigInt(a.debit_required_minor) +
+    (home ? BigInt(a.bank_required_minor) : 0n);
+  const lineAmount = (line: (typeof a.lines)[number], channel: string) =>
+    channel === "cash"
+      ? BigInt(line.cash_minor)
+      : channel === "debit"
+        ? BigInt(line.debit_minor) + (home ? BigInt(line.bank_minor) : 0n)
+        : BigInt(line.bank_minor);
   const groups = [
     {
       channel: "cash",
       label: tr("cash"),
-      total: BigInt(a.cash_planned_minor),
-      paid: BigInt(a.cash_paid_minor),
+      total: BigInt(home?.cash_minor ?? a.cash_planned_minor),
+      paid: home
+        ? BigInt(home.cash_minor) - BigInt(a.cash_required_minor)
+        : BigInt(a.cash_paid_minor),
       remaining: BigInt(a.cash_required_minor),
     },
     {
       channel: "debit",
       label: tr("debit"),
-      total: BigInt(a.debit_planned_minor),
-      paid: BigInt(a.debit_paid_minor),
-      remaining: BigInt(a.debit_required_minor),
+      total: BigInt(home?.debit_minor ?? a.debit_planned_minor),
+      paid: home
+        ? BigInt(home.debit_minor) - debitRequired
+        : BigInt(a.debit_paid_minor),
+      remaining: debitRequired,
     },
     ...(data.profiles.length || cardTotal > 0n
       ? [
@@ -44,7 +58,7 @@ export function Allocation({
           },
         ]
       : []),
-    ...(legacyTotal > 0n
+    ...(!home && legacyTotal > 0n
       ? [
           {
             channel: "bank",
@@ -100,7 +114,10 @@ export function Allocation({
                 }
               />
               <span>{g.label}</span>
-              <strong>{M(g.remaining)}</strong>
+              <strong>
+                {M(g.remaining)}
+                <small>{tr("outstanding")}</small>
+              </strong>
             </summary>
             <dl>
               <div>
@@ -117,19 +134,10 @@ export function Allocation({
               </div>
             </dl>
             {g.channel === "credit" ? (
-              <p className="small">{tr("m122")}</p>
+              <p className="small">{tr(home ? "hpCreditSubset" : "m122")}</p>
             ) : (
               a.lines
-                .filter(
-                  (l) =>
-                    BigInt(
-                      g.channel === "cash"
-                        ? l.cash_minor
-                        : g.channel === "debit"
-                          ? l.debit_minor
-                          : l.bank_minor,
-                    ) > 0n,
-                )
+                .filter((l) => lineAmount(l, g.channel) > 0n)
                 .map((l) => (
                   <div className="due-line" key={l.series_id}>
                     <div className="grow">
@@ -143,18 +151,29 @@ export function Allocation({
                         id={l.series_id}
                       />
                     </div>
-                    <b>
-                      {M(
-                        g.channel === "cash"
-                          ? l.cash_minor
-                          : g.channel === "debit"
-                            ? l.debit_minor
-                            : l.bank_minor,
-                      )}
-                    </b>
+                    <b>{M(lineAmount(l, g.channel))}</b>
                   </div>
                 ))
             )}
+            {home &&
+              g.channel !== "credit" &&
+              g.channel !== "bank" &&
+              BigInt(
+                g.channel === "cash"
+                  ? home.credit_cash_minor
+                  : home.credit_debit_minor,
+              ) > 0n && (
+                <div className="due-line">
+                  <span>{tr("hpCreditFunding")}</span>
+                  <b>
+                    {M(
+                      g.channel === "cash"
+                        ? home.credit_cash_minor
+                        : home.credit_debit_minor,
+                    )}
+                  </b>
+                </div>
+              )}
           </details>
         ))}
       </div>

@@ -33,15 +33,40 @@ export function SalaryForecast({
     summary.received >= BigInt(data.effective_income_minor);
   return (
     <>
-      <section
-        className="salary-hero home-primary"
-        aria-label={tr("uxHomeRemaining")}
-      >
-        <p>{tr("uxHomeRemaining")}</p>
-        <h1 className={BigInt(data.remaining_minor) < 0n ? "negative" : ""}>
-          {M(data.remaining_minor)}
-        </h1>
+      <section className="home-methods" aria-label={tr("hpOverview")}>
+        {(
+          [
+            ["hpCash", data.home_summary?.cash_minor, "hpMonthlyPlan"],
+            ["hpDebit", data.home_summary?.debit_minor, "hpIncludesCredit"],
+            ["hpCredit", data.card_commitment_minor, "hpCreditSubset"],
+            ["hpRemaining", data.remaining_minor, "hpAfterCommitments"],
+          ] as const
+        ).map(([label, amount, hint]) => (
+          <div
+            className={
+              label === "hpRemaining"
+                ? "home-metric salary-hero home-primary"
+                : "home-metric panel"
+            }
+            key={label}
+          >
+            <span>{tr(label)}</span>
+            {label === "hpRemaining" ? (
+              <h1
+                className={
+                  amount != null && BigInt(amount) < 0n ? "negative" : ""
+                }
+              >
+                {M(amount)}
+              </h1>
+            ) : (
+              <strong>{M(amount)}</strong>
+            )}
+            <small>{tr(hint)}</small>
+          </div>
+        ))}
       </section>
+      {!data.home_summary && <p className="notice">{tr("hpMigration")}</p>}
       <section className="panel home-facts">
         <div className="due-line">
           <div>

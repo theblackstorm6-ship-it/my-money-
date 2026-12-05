@@ -10,6 +10,12 @@ test("four home decisions, optional details and clean forms/settings retain ever
   });
   await login(page);
   await expect(page.locator(".salary-hero h1")).toBeVisible();
+  await expect(page.locator(".home-methods > div")).toHaveCount(4);
+  await expect(page.locator(".home-methods")).toContainText("كاش");
+  await expect(page.locator(".home-methods")).toContainText("ديبت / فيزا");
+  await expect(page.locator(".home-methods")).toContainText(
+    "استحقاقات الشهر · ضمن طرق الدفع",
+  );
   await expect(page.getByText("التزامات الشهر", { exact: true })).toBeVisible();
   await expect(page.locator(".next-payment")).toBeVisible();
   await expect(page.locator(".home-details")).not.toHaveAttribute("open");
@@ -130,10 +136,14 @@ for (const language of ["ar", "en"])
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         ).toBe(true);
-        for (const button of await page.locator('.salary-nav > button:not(.central-add)').all()) {
-        expect(await button.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-      }
-      if (theme === "light" && language === "ar")
+        for (const button of await page
+          .locator(".salary-nav > button:not(.central-add)")
+          .all()) {
+          expect(
+            await button.evaluate((el) => el.scrollWidth <= el.clientWidth),
+          ).toBe(true);
+        }
+        if (theme === "light" && language === "ar")
           await page.screenshot({
             path: `/tmp/my-money-simple-${name}.png`,
             fullPage: true,
@@ -154,3 +164,28 @@ for (const language of ["ar", "en"])
     ).toHaveValue("extra-large");
     expect(writes).toEqual([]);
   });
+
+test("014 users keep real credit/remaining and correction tools without invented funding totals", async ({
+  page,
+}) => {
+  const writes = await salaryFixture(page, {
+    creditEnabled: true,
+    homeReady: false,
+  });
+  await login(page);
+  await expect(
+    page.locator(".home-methods > div").nth(0).locator("strong"),
+  ).toHaveText("—");
+  await expect(
+    page.locator(".home-methods > div").nth(1).locator("strong"),
+  ).toHaveText("—");
+  await expect(page.locator(".home-methods > div").nth(2)).toContainText(
+    "٣٠٠٫٠٠",
+  );
+  await expect(page.getByText(/توزيع الكاش والديبت يحتاج تحديث/)).toBeVisible();
+  await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: /عرض سجل العمليات/ }),
+  ).toBeVisible();
+  expect(writes).toEqual([]);
+});

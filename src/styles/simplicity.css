@@ -167,3 +167,46 @@
 .workspace-heading {
   margin-block: 0.6rem 1rem;
 }
+
+/* Funding methods partition the plan; Credit is an explicitly labelled subset. */
+.home-methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-block-end: 1rem;
+}
+.home-metric {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 1rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.home-metric strong,
+.home-metric.home-primary h1 {
+  font-size: clamp(1.25rem, 5.3vw, 1.9rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.home-metric small {
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.recorded-repayments .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.recorded-repayments article {
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--border);
+}
+.recorded-repayments article:last-child {
+  border: 0;
+}
+@media (min-width: 760px) {
+  .home-methods {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
