@@ -3,6 +3,7 @@ BEGIN;
 DO $$BEGIN
  IF to_regprocedure('public.recurring_edit_preview(jsonb)') IS NULL THEN RAISE EXCEPTION 'Apply migration 013 first';END IF;
  IF to_regprocedure('public.credit_repayment_state(uuid,integer,text,text)') IS NOT NULL THEN RAISE EXCEPTION 'Migration 014 already installed';END IF;
+ IF encode(sha256(convert_to(coalesce((SELECT prosrc FROM pg_proc WHERE oid=to_regprocedure('public.salary_snapshot_v6(date,jsonb)')),''),'UTF8')),'hex')<>'e5454827c67f9ffa775378d264120c029e80ad14d344b7f30d681cfee107a78a' THEN RAISE EXCEPTION 'Forecast engine differs from approved migration source; review required, no changes made';END IF;
  IF EXISTS(SELECT 1 FROM public.credit_due_state WHERE NOT cancelled AND paid_minor::numeric>gross_minor::numeric) THEN RAISE EXCEPTION 'Existing due allocations need review; no changes made';END IF;
  IF EXISTS(SELECT 1 FROM public.credit_applications a JOIN public.credit_events e ON e.id=a.event_id WHERE a.kind='payment' AND NOT e.cancelled GROUP BY e.id HAVING sum(a.amount_minor)>e.amount_minor) THEN RAISE EXCEPTION 'Existing repayment allocations need review; no changes made';END IF;
 END$$;
@@ -149,6 +150,101 @@ END$$;
 REVOKE ALL ON FUNCTION public.check_credit_allocations() FROM public,anon,authenticated;
 CREATE CONSTRAINT TRIGGER credit_allocation_cap AFTER INSERT OR UPDATE ON public.credit_applications DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.check_credit_allocations();
 CREATE CONSTRAINT TRIGGER credit_payment_cap AFTER INSERT OR UPDATE ON public.credit_events DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.check_credit_allocations();
+
+-- Keep the existing snapshot engine; only distinguish unallocated actual repayments
+-- from issuer refunds/credits. Unassigned money must not silently discount planned expenses.
+create or replace function public.salary_snapshot_v6(p_month date,p_scenario jsonb default null) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare uid uuid:=auth.uid();today date:=(now() at time zone 'Africa/Cairo')::date;items jsonb;item jsonb;allrows jsonb:='[]';rows jsonb:='[]';row jsonb;profiles jsonb;payments jsonb;notifications jsonb:='[]';overdue jsonb:='[]';effects jsonb:='[]';income numeric:=0;estimated numeric:=0;essential numeric:=0;optional numeric:=0;cards numeric:=0;outstanding numeric:=0;overdue_total numeric:=0;buffer numeric;legacy_due numeric:=0;legacy_receive numeric:=0;earliest date;m date;d date;first_due date;part bigint;amount bigint;periods int;i int;pool numeric;take numeric;gross numeric;remain numeric;cash_sim numeric:=0;profile public.credit_profiles%rowtype;w public.salary_wishlist%rowtype;sim jsonb;scenario_month date;unconfigured numeric;
+begin
+ if uid is null or not public.is_owner() then raise exception 'Access denied' using errcode='42501';end if;
+ items:=public.salary_occurrences(p_month);
+ for item in select * from jsonb_array_elements(items) loop
+  if item->>'kind'='income' then estimated:=estimated+(item->>'amount_minor')::numeric;income:=income+(item->>'effective_income_minor')::numeric;
+  elsif item->>'method'='cash' then
+   if (item->>'essential')::boolean and item->>'kind'<>'optional' then essential:=essential+(item->>'effective_cash_minor')::numeric;else optional:=optional+(item->>'effective_cash_minor')::numeric;end if;
+  end if;
+ end loop;
+ select coalesce(sum(s.amount_minor) filter(where direction='pay'),0),coalesce(sum(s.amount_minor) filter(where direction='receive'),0) into legacy_due,legacy_receive from public.schedule_balances s where s.user_id=uid and not exists(select 1 from public.credit_events ce where ce.user_id=uid and ce.legacy_obligation_id=s.obligation_id and not ce.cancelled) and date_trunc('month',s.due_date)::date=p_month;
+ essential:=essential+legacy_due;income:=income+legacy_receive;estimated:=estimated+legacy_receive;
+ select coalesce(buffer_minor,0) into buffer from public.salary_preferences where user_id=uid;buffer:=coalesce(buffer,0);
+ select coalesce(sum(greatest(-b.balance_minor::numeric,0)),0) into unconfigured from public.account_balances b where b.user_id=uid and b.kind='credit_card' and not exists(select 1 from public.credit_profiles cp where cp.card_id=b.id);
+ -- Actual due schedules + opening debt. Paid amounts remain commitments in their original month.
+ for profile in select * from public.credit_profiles where user_id=uid loop
+  for row in select jsonb_build_object('card_id',profile.card_id,'title',s.title,'due_date',s.due_date,'gross_minor',s.gross_minor,'remaining_minor',s.remaining_minor,'source','posted','id',s.id,'event_id',s.event_id) from public.credit_due_state s where s.user_id=uid and s.card_id=profile.card_id and not s.cancelled loop allrows:=allrows||jsonb_build_array(row);end loop;
+  select unallocated_remaining_minor::bigint into amount from public.credit_profile_state where card_id=profile.card_id;
+  if amount>0 then allrows:=allrows||jsonb_build_array(jsonb_build_object('card_id',profile.card_id,'title','دين افتتاحي غير موزع','due_date',profile.opening_due,'gross_minor',amount::text,'remaining_minor',amount::text,'source','opening'));end if;
+  for row in select jsonb_build_object('card_id',profile.card_id,'title','سداد دين افتتاحي','due_date',coalesce(a.due_month,profile.opening_due),'gross_minor',sum(a.amount_minor)::text,'remaining_minor','0','source','opening_paid') from public.credit_applications a join public.credit_events e on e.id=a.event_id where e.user_id=uid and e.card_id=profile.card_id and not e.cancelled and a.due_id is null and a.kind='payment' group by a.due_month loop allrows:=allrows||jsonb_build_array(row);end loop;
+ end loop;
+ -- Future planning is projected, never materialized with a New Month action.
+ select min(effective_from) into earliest from public.salary_rules where user_id=uid;
+ if earliest is not null then
+  for m in select generate_series(greatest(earliest,(p_month-interval '123 months')::date),p_month,'1 month')::date loop
+   for item in select * from jsonb_array_elements(public.salary_occurrences(m)) loop
+    if item->>'kind'='income' or item->>'method'='cash' or (item->>'remaining_minor')::numeric<=0 then continue;end if;
+    select * into profile from public.credit_profiles where card_id=(item->>'card_id')::uuid and user_id=uid;if not found then continue;end if;
+    first_due:=public.billing_date((item->>'due_date')::date,profile.statement_day,profile.due_day,profile.due_offset);
+    periods:=case when item->>'method'='credit' then (item->>'periods')::int else 1 end;amount:=(item->>'remaining_minor')::bigint;
+    for i in 1..periods loop
+     d:=(date_trunc('month',first_due)+make_interval(months=>i-1))::date;d:=d+least(extract(day from first_due)::int,extract(day from d+interval '1 month - 1 day')::int)-1;
+     part:=case when i=periods then amount-(amount/periods)*(periods-1) else amount/periods end;
+     if part>0 then allrows:=allrows||jsonb_build_array(jsonb_build_object('card_id',profile.card_id,'title',item->>'title','due_date',d,'gross_minor',part::text,'remaining_minor',part::text,'source','planned','plan_month',m,'series_id',item->>'series_id'));end if;
+    end loop;
+   end loop;
+  end loop;
+ end if;
+ if p_scenario is not null then
+  select * into w from public.salary_wishlist where id=(p_scenario->>'wishlist_id')::uuid and user_id=uid;
+  if not found or w.approved_series_id is not null then raise exception 'Choose an unapproved wishlist item';end if;
+  scenario_month:=coalesce((p_scenario->>'month')::date,p_month);amount:=coalesce((p_scenario->>'amount_minor')::bigint,w.amount_minor);periods:=coalesce((p_scenario->>'periods')::int,w.periods);
+  if amount not between 1 and 1000000000000 or periods not between 1 and 120 or amount<periods or extract(day from scenario_month)<>1 then raise exception 'Invalid scenario';end if;
+  if coalesce(p_scenario->>'method',w.method)='cash' then
+   if scenario_month=p_month then cash_sim:=amount;end if;
+   effects:=jsonb_build_array(jsonb_build_object('month',scenario_month,'amount_minor',amount::text));
+  else
+   select * into profile from public.credit_profiles where card_id=coalesce((p_scenario->>'card_id')::uuid,w.card_id) and user_id=uid;if not found then raise exception 'Card configuration required';end if;
+   first_due:=coalesce((p_scenario->>'first_due')::date,public.billing_date(scenario_month,profile.statement_day,profile.due_day,profile.due_offset));
+   if coalesce(p_scenario->>'method',w.method)='visa' then periods:=1;end if;
+   for i in 1..periods loop
+    d:=(date_trunc('month',first_due)+make_interval(months=>i-1))::date;d:=d+least(extract(day from first_due)::int,extract(day from d+interval '1 month - 1 day')::int)-1;part:=case when i=periods then amount-(amount/periods)*(periods-1) else amount/periods end;
+    allrows:=allrows||jsonb_build_array(jsonb_build_object('card_id',profile.card_id,'title',w.title,'due_date',d,'gross_minor',part::text,'remaining_minor',part::text,'source','scenario'));
+    effects:=effects||jsonb_build_array(jsonb_build_object('month',date_trunc('month',d)::date,'amount_minor',part::text));
+   end loop;
+  end if;
+ end if;
+ -- Issuer refunds/credits offset future unpaid card dues, not cash or salary income.
+ for profile in select * from public.credit_profiles where user_id=uid loop
+  select greatest(coalesce((select sum(remaining_minor::numeric) from public.credit_due_state where card_id=profile.card_id and not cancelled),0)+(select unallocated_remaining_minor::numeric from public.credit_profile_state where card_id=profile.card_id)+(select balance_minor::numeric from public.account_balances where id=profile.card_id)-coalesce((select sum(ce.amount_minor-coalesce((select sum(ca.amount_minor) from public.credit_applications ca where ca.event_id=ce.id and ca.kind='payment'),0)) from public.credit_events ce where ce.user_id=uid and ce.card_id=profile.card_id and ce.kind='repayment' and not ce.cancelled),0),0) into pool;
+  for row in select value from jsonb_array_elements(allrows) where value->>'card_id'=profile.card_id::text order by (value->>'due_date')::date,value->>'source',value->>'id' loop
+   gross:=(row->>'gross_minor')::numeric;remain:=(row->>'remaining_minor')::numeric;take:=least(pool,remain);pool:=pool-take;gross:=gross-take;remain:=remain-take;
+   row:=row||jsonb_build_object('gross_minor',gross::text,'remaining_minor',remain::text,'issuer_credit_minor',take::text);
+   if date_trunc('month',(row->>'due_date')::date)::date=p_month then cards:=cards+gross;outstanding:=outstanding+remain;rows:=rows||jsonb_build_array(row);end if;
+   if (row->>'due_date')::date<today and remain>0 then overdue:=overdue||jsonb_build_array(row||jsonb_build_object('type','credit'));overdue_total:=overdue_total+remain;end if;
+   if (row->>'due_date')::date between today and today+7 and remain>0 then notifications:=notifications||jsonb_build_array(row||jsonb_build_object('type','credit'));end if;
+  end loop;
+ end loop;
+ if earliest is not null then
+  for m in select generate_series(earliest,date_trunc('month',today),'1 month')::date loop
+   for item in select * from jsonb_array_elements(public.salary_occurrences(m)) loop
+    if item->>'kind'='income' or item->>'method'<>'cash' or (item->>'remaining_minor')::numeric<=0 then continue;end if;
+    if (item->>'due_date')::date<today then overdue:=overdue||jsonb_build_array(item||jsonb_build_object('type','budget'));overdue_total:=overdue_total+(item->>'remaining_minor')::numeric;
+    elsif (item->>'due_date')::date<=today+7 then notifications:=notifications||jsonb_build_array(item||jsonb_build_object('type','budget'));end if;
+   end loop;
+  end loop;
+ end if;
+ for row in select to_jsonb(s) from public.schedule_balances s where s.user_id=uid and not exists(select 1 from public.credit_events ce where ce.user_id=uid and ce.legacy_obligation_id=s.obligation_id and not ce.cancelled) and direction='pay' and remaining_minor::numeric>0 and due_date<=today+7 loop
+  if (row->>'due_date')::date<today then overdue:=overdue||jsonb_build_array(row||jsonb_build_object('type','legacy_schedule'));overdue_total:=overdue_total+(row->>'remaining_minor')::numeric;else notifications:=notifications||jsonb_build_array(row||jsonb_build_object('type','legacy_schedule'));end if;
+ end loop;
+ select coalesce(jsonb_agg(to_jsonb(s)),'[]') into profiles from public.credit_profile_state s where s.user_id=uid;
+ select coalesce(jsonb_agg(x),'[]') into payments from (
+  select to_jsonb(p)||jsonb_build_object('reversed',j.original_id is not null or p.voided or coalesce(c.cancelled,false),'title',p.snapshot->>'title','source','salary') x from public.salary_payments p left join public.journal_reversals j on j.original_id=p.transaction_id left join public.credit_events c on c.id=p.card_event_id where p.user_id=uid and p.month=p_month
+  union all select jsonb_build_object('id',e.id,'title',p.title,'amount_minor',e.amount_minor::text,'transaction_id',e.transaction_id,'reversed',j.original_id is not null,'source','legacy') from public.plan_events e join public.plan_items p on p.id=e.item_id left join public.journal_reversals j on j.original_id=e.transaction_id where e.user_id=uid and p.month=p_month and e.action in('spend','receive')
+  union all select jsonb_build_object('id',p.id,'title',o.title,'amount_minor',p.amount_minor::text,'transaction_id',p.transaction_id,'reversed',j.original_id is not null,'source','legacy') from public.obligation_payments p join public.payment_schedules s on s.id=p.schedule_id join public.obligations o on o.id=s.obligation_id left join public.journal_reversals j on j.original_id=p.transaction_id where p.user_id=uid and date_trunc('month',s.due_date)::date=p_month
+  union all select jsonb_build_object('id',e.id,'title','سداد بطاقة: '||a.name,'amount_minor',sum(ap.amount_minor)::text,'transaction_id',e.transaction_id,'reversed',e.cancelled,'source','credit')
+  from public.credit_events e join public.accounts a on a.id=e.card_id join public.credit_applications ap on ap.event_id=e.id left join public.credit_dues d on d.id=ap.due_id where e.user_id=uid and e.kind='repayment' and ap.kind='payment' and date_trunc('month',coalesce(d.due_date,ap.due_month))::date=p_month group by e.id,a.name
+ )x;
+ return jsonb_build_object('month',p_month,'estimated_income_minor',estimated::text,'effective_income_minor',income::text,'essential_minor',essential::text,'optional_minor',(optional+cash_sim)::text,'card_commitment_minor',cards::text,'card_outstanding_minor',outstanding::text,'remaining_minor',(income-essential-optional-cash_sim-cards)::text,'safe_minor',case when unconfigured>0 then null else (income-essential-optional-cash_sim-cards-buffer)::text end,'buffer_minor',buffer::text,'unconfigured_card_minor',unconfigured::text,'overdue_minor',overdue_total::text,'items',items,'credit_dues',rows,'profiles',profiles,'payments',payments,'overdue',overdue,'notifications',notifications,'scenario_effects',effects,'unlinked_credit_events',coalesce((select jsonb_agg(to_jsonb(ce)) from (select e.* from public.credit_events e where e.user_id=uid and e.kind in('purchase','installment') and not e.cancelled and not exists(select 1 from public.salary_payments sp where sp.card_event_id=e.id and not sp.voided) order by e.created_at desc limit 100) ce),'[]'::jsonb),'existing_installments',coalesce((select jsonb_agg(to_jsonb(o)) from public.obligation_balances o where o.user_id=uid and o.kind='installment' and o.outstanding_minor::numeric>0),'[]'::jsonb),'legacy_schedules',coalesce((select jsonb_agg(to_jsonb(s)) from public.schedule_balances s where s.user_id=uid and not exists(select 1 from public.credit_events ce where ce.user_id=uid and ce.legacy_obligation_id=s.obligation_id and not ce.cancelled) and date_trunc('month',s.due_date)::date=p_month),'[]'::jsonb));
+end$$;
+REVOKE ALL ON FUNCTION public.salary_snapshot_v6(date,jsonb) FROM public,anon,authenticated;
 
 ALTER FUNCTION public.salary_snapshot(date,jsonb) RENAME TO salary_snapshot_v13;
 REVOKE ALL ON FUNCTION public.salary_snapshot_v13(date,jsonb) FROM public,anon,authenticated;

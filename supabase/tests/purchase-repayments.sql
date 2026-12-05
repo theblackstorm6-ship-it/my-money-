@@ -58,6 +58,11 @@ DECLARE card uuid;a uuid;b uuid;inst uuid;due_a uuid;due_b uuid;due_i uuid;due_f
  PERFORM pg_temp.assert_pa(NOT EXISTS(SELECT 1 FROM public.credit_applications a JOIN public.credit_events e ON e.id=a.event_id WHERE a.kind='payment' AND NOT e.cancelled GROUP BY e.id HAVING sum(a.amount_minor)>e.amount_minor),'allocations never exceed real payment');
  r:=public.credit_repayment_state(card,0,'recorded','repayment');PERFORM pg_temp.assert_pa(jsonb_array_length(r->'events')=7 AND r->>'record_count'='7','history filtering applies before pagination');
  PERFORM pg_temp.assert_pa(NOT EXISTS(SELECT 1 FROM jsonb_array_elements(r->'events') WITH ORDINALITY x(value,n) JOIN jsonb_array_elements(r->'events') WITH ORDINALITY y(value,n) ON y.n=x.n+1 WHERE (x.value->>'created_at')::timestamptz<(y.value->>'created_at')::timestamptz),'history sorted by real creation time descending');
+ p:=public.salary_snapshot(date_trunc('month',(SELECT due_date FROM public.credit_dues WHERE id=due_future))::date);
+ payload:=public.credit_event_details(a);
+ PERFORM public.credit_workflow_command(gen_random_uuid(),'refund',jsonb_build_object('event_id',a,'expected',payload->>'fingerprint','amount_minor',1000,'date',today));
+ r:=public.salary_snapshot(date_trunc('month',(SELECT due_date FROM public.credit_dues WHERE id=due_future))::date);
+ PERFORM pg_temp.assert_pa((p->>'card_commitment_minor')::numeric-(r->>'card_commitment_minor')::numeric=1000 AND (p->>'card_outstanding_minor')::numeric-(r->>'card_outstanding_minor')::numeric=1000 AND public.credit_repayment_state(card)->>'unallocated_minor'='500','true issuer refund credits still offset future forecasts independently of unallocated repayments');
  exported:=public.export_finance();txt:=exported::text;PERFORM public.data_command(gen_random_uuid(),'restore',jsonb_build_object('payload_text',txt,'sha256',encode(sha256(convert_to(txt,'UTF8')),'hex')));
  PERFORM pg_temp.assert_pa(exported->>'schema_version'='14' AND public.credit_repayment_state(card)->>'unallocated_minor'='500' AND (SELECT created_at=original_created FROM public.credit_events WHERE id=b),'backup and reload retain allocations, original timestamps and unallocated money');
 END$$;
@@ -103,6 +108,11 @@ DO $$DECLARE card uuid;purchase uuid;due uuid;p jsonb;payload jsonb;before_snaps
  after_snapshot:=public.salary_snapshot(month);
  PERFORM pg_temp.assert_pa(after_snapshot->>'card_commitment_minor'='507733' AND after_snapshot->>'card_outstanding_minor'='492333' AND after_snapshot#>>'{credit_reconciliation,allocated_to_month_minor}'='15400' AND after_snapshot#>>'{allocation,total_planned_minor}'='2684733','synthetic 5077.33 = 154.00 allocated + 4923.33 remaining; 21770 + 5077.33 = 26847.33');
  PERFORM pg_temp.assert_pa(after_snapshot->>'remaining_minor'=before_snapshot->>'remaining_minor','actual repayment never reduces planned salary availability a second time');
+ payload:=jsonb_build_object('card_id',card,'amount_minor',1000,'date',today,'allocations','[]'::jsonb);
+ p:=public.credit_repayment_preview(payload);PERFORM public.credit_repayment_command(gen_random_uuid(),'repay',payload||jsonb_build_object('expected',p->>'token'));
+ after_snapshot:=public.salary_snapshot(month);
+ PERFORM pg_temp.assert_pa(after_snapshot->>'card_commitment_minor'='507733' AND after_snapshot->>'card_outstanding_minor'='492333' AND after_snapshot->>'remaining_minor'=before_snapshot->>'remaining_minor' AND after_snapshot#>>'{credit_reconciliation,unallocated_payment_minor}'='1000','unallocated actual repayment is not mistaken for issuer credit or a discount to planned salary expenses');
+
 END$$;
 RESET ROLE;
 -- Explicitly eligible second owner cannot read or allocate the first owner's card.
