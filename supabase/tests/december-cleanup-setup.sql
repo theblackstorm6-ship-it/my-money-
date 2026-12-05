@@ -12,4 +12,6 @@ select public.obligation_command(gen_random_uuid(),'create','{"title":"Cleanup r
 select public.salary_command(gen_random_uuid(),'credit_configure','{"name":"Cleanup retained raw card","limit_minor":10000,"available_minor":10000,"statement_day":20,"due_day":10,"due_offset":1,"opening_due":"2027-01-10"}')->>'id' as raw_card \gset
 select public.post_transaction(gen_random_uuid(),'expense',500,:'raw_card',null,'Old independent card charge');
 select public.salary_command(gen_random_uuid(),'item_create',jsonb_build_object('month','2026-12-01','title','Cleanup December card plan','kind','obligation','amount_minor',100,'recurring',false,'method','visa','card_id',:'raw_card','periods',1,'due_day',1));
+reset role;
+update public.transactions set created_at='2026-11-15T12:00:00Z' where destination_id in(select id from public.accounts where name in('Cleanup unrelated November','Cleanup unrelated old card'));
 commit;

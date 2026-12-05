@@ -1,7 +1,9 @@
+import type { RepaymentState } from "./PurchaseRepaymentForm";
+import { cairoDate } from "../../lib/financial/dates";
 import type { CardDetails, ReliableCreditEvent } from "./CreditWorkflowForm";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
-import { t as tr, formatDate } from "../../lib/i18n";
+import { t as tr, formatDate, formatRecordedTime } from "../../lib/i18n";
 import { ManagementActions } from "./RecordActions";
 import { useCommand } from "../../hooks/useRows";
 import { useEffect, useState } from "react";
@@ -46,6 +48,13 @@ export function Cards({
     [details, setDetails] = useState<CardDetails | null>(null),
     [loading, setLoading] = useState(false),
     [retry, setRetry] = useState(0);
+  const [logOpen, setLogOpen] = useState(false),
+    [sort, setSort] = useState("recorded"),
+    [filter, setFilter] = useState("all");
+  const [repaymentState, setRepaymentState] = useState<RepaymentState | null>(
+    null,
+  );
+  const allocationReady = data.repayment_version === 14;
   const enhanced = data.credit_workflow_version === 11;
   const card =
     data.profiles.find((c) => c.card_id === selected) ?? data.profiles[0];
@@ -64,7 +73,11 @@ export function Cards({
       const r = await supabase!
         .from("credit_events")
         .select("*")
-        .eq("id", e.reference_id!)
+        .eq(
+          "id",
+          (e.audit_data as { replacement_id?: string } | null)
+            ?.replacement_id ?? e.reference_id!,
+        )
         .single();
       if (r.error) setError(tr("m225"));
       else
@@ -94,6 +107,7 @@ export function Cards({
     let live = true;
     setEvents([]);
     setDetails(null);
+    setRepaymentState(null);
     setError("");
     if (!card) {
       setLoading(false);
@@ -101,18 +115,25 @@ export function Cards({
     }
     setLoading(true);
     void (async () => {
-      const r = enhanced
-        ? await supabase!.rpc("credit_card_details", {
+      const r = allocationReady
+        ? await supabase!.rpc("credit_repayment_state", {
             p_card_id: card.card_id,
             p_offset: offset,
+            p_sort: sort,
+            p_filter: filter,
           })
-        : await supabase!
-            .from("credit_events")
-            .select("*")
-            .eq("card_id", card.card_id)
-            .order("created_at", { ascending: false })
-            .order("id")
-            .range(offset, offset + 49);
+        : enhanced
+          ? await supabase!.rpc("credit_card_details", {
+              p_card_id: card.card_id,
+              p_offset: offset,
+            })
+          : await supabase!
+              .from("credit_events")
+              .select("*")
+              .eq("card_id", card.card_id)
+              .order("created_at", { ascending: false })
+              .order("id")
+              .range(offset, offset + 49);
       if (live) {
         setLoading(false);
         if (r.error) {
@@ -122,6 +143,7 @@ export function Cards({
         } else {
           if (enhanced) {
             setDetails(r.data as CardDetails);
+            if (allocationReady) setRepaymentState(r.data as RepaymentState);
             setEvents((r.data as CardDetails).events);
           } else setEvents(r.data ?? []);
           setError("");
@@ -131,7 +153,16 @@ export function Cards({
     return () => {
       live = false;
     };
-  }, [card?.card_id, offset, revision, enhanced, retry]);
+  }, [
+    card?.card_id,
+    offset,
+    revision,
+    enhanced,
+    retry,
+    allocationReady,
+    sort,
+    filter,
+  ]);
   return (
     <>
       <div className="section-intro">
@@ -211,10 +242,15 @@ export function Cards({
                 </button>
                 <button
                   onClick={() =>
-                    onAdd({ type: "credit_repay", accountId: card.card_id })
+                    onAdd({
+                      type: allocationReady
+                        ? "credit_allocate"
+                        : "credit_repay",
+                      accountId: card.card_id,
+                    })
                   }
                 >
-                  {tr("m071")}
+                  {tr(allocationReady ? "paTitle" : "m071")}
                 </button>
                 <button
                   aria-label={tr("m238")}
@@ -283,7 +319,13 @@ export function Cards({
                         </strong>
                       </div>
                       <div>
-                        <span>{tr("ccPaymentDue")}</span>
+                        <span>
+                          {tr(
+                            details.statement?.bank_reported
+                              ? "ccPaymentDue"
+                              : "paNextPlannedDue",
+                          )}
+                        </span>
                         <strong>
                           {details.statement?.due_date || details.next_due
                             ? formatDate(
@@ -316,6 +358,135 @@ export function Cards({
                     </button>
                   </section>
                 )}
+              {allocationReady ? (
+                <section className="panel purchase-dues">
+                  <h2>{tr("paSchedule")}</h2>
+                  <p className="small muted">{tr("paExplanation")}</p>
+                  {loading && <p role="status">{tr("ccLoading")}</p>}
+                  {error && (
+                    <>
+                      <ErrorMessage>{error}</ErrorMessage>
+                      <button onClick={() => setRetry((n) => n + 1)}>
+                        {tr("ccRetry")}
+                      </button>
+                    </>
+                  )}
+                  {repaymentState && (
+                    <p>
+                      {tr("paFutureTotal")}:{" "}
+                      <b>
+                        {M(
+                          repaymentState.targets
+                            .filter((d) => d.due_date > cairoDate())
+                            .reduce(
+                              (sum, d) => sum + BigInt(d.remaining_minor),
+                              0n,
+                            ),
+                        )}
+                      </b>
+                    </p>
+                  )}
+                  {repaymentState?.targets.length === 0 && (
+                    <p>{tr("paNoDues")}</p>
+                  )}
+                  {repaymentState?.targets.map((d) => (
+                    <article
+                      className="purchase-due"
+                      key={d.id}
+                      data-due-id={d.id}
+                    >
+                      <div>
+                        <h3>
+                          {d.title}
+                          {d.periods > 1 ? ` · ${d.sequence}/${d.periods}` : ""}
+                        </h3>
+                        <ItemNotes entity="credit_event" id={d.event_id} />
+                        <span className="badge">
+                          {tr(
+                            BigInt(d.remaining_minor) === 0n
+                              ? "paPaid"
+                              : BigInt(d.paid_minor) > 0n
+                                ? "paPartial"
+                                : d.due_date > cairoDate()
+                                  ? "paFuture"
+                                  : "paUnpaid",
+                          )}
+                        </span>
+                      </div>
+                      <dl>
+                        <div>
+                          <dt>{tr("paOriginal")}</dt>
+                          <dd>{formatDate(d.purchase_date)}</dd>
+                        </div>
+                        <div>
+                          <dt>{tr("paDue")}</dt>
+                          <dd>{formatDate(d.due_date)}</dd>
+                        </div>
+                        <div>
+                          <dt>{tr("paOriginalAmount")}</dt>
+                          <dd>{M(d.original_minor)}</dd>
+                        </div>
+                        <div>
+                          <dt>{tr("paDueAmount")}</dt>
+                          <dd>{M(d.gross_minor)}</dd>
+                        </div>
+                        <div>
+                          <dt>{tr("paAllocated")}</dt>
+                          <dd>{M(d.paid_minor)}</dd>
+                        </div>
+                        <div>
+                          <dt>{tr("paRemaining")}</dt>
+                          <dd>
+                            <b>{M(d.remaining_minor)}</b>
+                          </dd>
+                        </div>
+                      </dl>
+                      {BigInt(d.remaining_minor) > 0n && (
+                        <button
+                          className="primary"
+                          onClick={() =>
+                            onAdd({
+                              type: "credit_allocate",
+                              accountId: card.card_id,
+                              dueIds: [d.id],
+                            })
+                          }
+                        >
+                          {tr("paPay")}
+                        </button>
+                      )}
+                    </article>
+                  ))}
+                  {repaymentState && (
+                    <p>
+                      {tr("paUnallocated")}:{" "}
+                      <strong>{M(repaymentState.unallocated_minor)}</strong>
+                    </p>
+                  )}
+                  <button
+                    onClick={() =>
+                      onAdd({
+                        type: "credit_allocate",
+                        accountId: card.card_id,
+                      })
+                    }
+                  >
+                    {tr("paTitle")}
+                  </button>
+                  <p>
+                    <button
+                      className="quiet"
+                      onClick={() =>
+                        onAdd({ type: "credit_repay", accountId: card.card_id })
+                      }
+                    >
+                      {tr("paAdvanced")}
+                    </button>
+                  </p>
+                </section>
+              ) : (
+                <p className="notice">{tr("paMigration")}</p>
+              )}
               <section className="panel">
                 <details open={!enhanced}>
                   <summary>{tr("ccAdvancedCard")}</summary>
@@ -418,185 +589,272 @@ export function Cards({
               </section>
               <section className="panel">
                 <h2>{tr("m255")}</h2>
-                {error && (
-                  <>
-                    <ErrorMessage>{error}</ErrorMessage>
-                    <button onClick={() => setRetry((n) => n + 1)}>
-                      {tr("ccRetry")}
-                    </button>
-                  </>
-                )}
-                {loading && <p role="status">{tr("ccLoading")}</p>}
-                {visibleEvents.length ? (
-                  visibleEvents.map((e) => (
-                    <article
-                      className={
-                        "event-line " + (e.cancelled ? "cancelled" : "")
-                      }
-                      key={e.id}
-                      data-event-kind={e.kind}
-                      data-event-id={e.id}
-                    >
-                      <div>
-                        <strong>{e.title}</strong>
-                        <ItemNotes entity="credit_event" id={e.id} />
-                        {enhanced && (e as ReliableCreditEvent).category && (
-                          <small>
-                            {tr("ccCategory")}:{" "}
-                            {(e as ReliableCreditEvent).category}
-                          </small>
-                        )}
-                        {enhanced && e.kind === "installment" && (
-                          <InstallmentSummary
-                            event={e as ReliableCreditEvent}
-                          />
-                        )}
-                        {enhanced &&
-                          !e.cancelled &&
-                          ["purchase", "installment"].includes(e.kind) &&
-                          (BigInt((e as ReliableCreditEvent).refunded_minor) >
-                            0n ||
-                            BigInt((e as ReliableCreditEvent).paid_minor) >
-                              0n) && (
-                            <div className="chips">
-                              {BigInt(
+                <button
+                  aria-expanded={logOpen}
+                  aria-controls="credit-operation-history"
+                  onClick={() => setLogOpen((v) => !v)}
+                >
+                  {tr(logOpen ? "paHideLog" : "paShowLog")}
+                  {repaymentState ? ` · ${repaymentState.record_count}` : ""}
+                </button>
+                {logOpen && (
+                  <div id="credit-operation-history">
+                    {allocationReady && (
+                      <div className="history-controls">
+                        <label>
+                          {tr("paSort")}
+                          <select
+                            aria-label={tr("paSort")}
+                            value={sort}
+                            onChange={(e) => {
+                              setSort(e.target.value);
+                              setOffset(0);
+                            }}
+                          >
+                            <option value="recorded">{tr("paRecorded")}</option>
+                            <option value="effective">
+                              {tr("paEffective")}
+                            </option>
+                          </select>
+                        </label>
+                        <label>
+                          {tr("paFilter")}
+                          <select
+                            aria-label={tr("paFilter")}
+                            value={filter}
+                            onChange={(e) => {
+                              setFilter(e.target.value);
+                              setOffset(0);
+                            }}
+                          >
+                            {[
+                              "all",
+                              "purchase",
+                              "repayment",
+                              "refund",
+                              "correction",
+                            ].map((k) => (
+                              <option key={k} value={k}>
+                                {k === "all" ? tr("paAll") : names[k]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                    )}
+                    {error && (
+                      <>
+                        <ErrorMessage>{error}</ErrorMessage>
+                        <button onClick={() => setRetry((n) => n + 1)}>
+                          {tr("ccRetry")}
+                        </button>
+                      </>
+                    )}
+                    {loading && <p role="status">{tr("ccLoading")}</p>}
+                    {visibleEvents.length ? (
+                      visibleEvents.map((e) => (
+                        <article
+                          className={
+                            "event-line " + (e.cancelled ? "cancelled" : "")
+                          }
+                          key={e.id}
+                          data-event-kind={e.kind}
+                          data-event-id={e.id}
+                        >
+                          <div>
+                            <strong>{e.title}</strong>
+                            <ItemNotes entity="credit_event" id={e.id} />
+                            {enhanced &&
+                              (e as ReliableCreditEvent).category && (
+                                <small>
+                                  {tr("ccCategory")}:{" "}
+                                  {(e as ReliableCreditEvent).category}
+                                </small>
+                              )}
+                            {enhanced && e.kind === "installment" && (
+                              <InstallmentSummary
+                                event={e as ReliableCreditEvent}
+                              />
+                            )}
+                            {enhanced &&
+                              !e.cancelled &&
+                              ["purchase", "installment"].includes(e.kind) &&
+                              (BigInt(
                                 (e as ReliableCreditEvent).refunded_minor,
-                              ) > 0n && (
+                              ) > 0n ||
+                                BigInt((e as ReliableCreditEvent).paid_minor) >
+                                  0n) && (
+                                <div className="chips">
+                                  {BigInt(
+                                    (e as ReliableCreditEvent).refunded_minor,
+                                  ) > 0n && (
+                                    <>
+                                      <span className="badge">
+                                        {tr(
+                                          BigInt(
+                                            (e as ReliableCreditEvent)
+                                              .net_minor,
+                                          ) === 0n
+                                            ? "ccFullyRefunded"
+                                            : "ccPartiallyRefunded",
+                                        )}
+                                        :{" "}
+                                        {M(
+                                          (e as ReliableCreditEvent)
+                                            .refunded_minor,
+                                        )}
+                                      </span>
+                                      <small>
+                                        {tr("ccNetTotal")}:{" "}
+                                        {M(
+                                          (e as ReliableCreditEvent).net_minor,
+                                        )}
+                                      </small>
+                                    </>
+                                  )}
+                                  {BigInt(
+                                    (e as ReliableCreditEvent).paid_minor,
+                                  ) > 0n && (
+                                    <span className="badge">
+                                      {tr("ccAllocatedPayment")}:{" "}
+                                      {M((e as ReliableCreditEvent).paid_minor)}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                            <p>
+                              {names[e.kind]} · {formatDate(e.event_date)} ·{" "}
+                              {M(e.amount_minor)}
+                              {e.cancelled ? tr("m256") : ""}
+                            </p>
+                            <small>
+                              {tr("paRecorded")}:{" "}
+                              {formatRecordedTime(e.created_at)}
+                            </small>
+                            {e.updated_at && (
+                              <small>
+                                {tr("paUpdated")}:{" "}
+                                {formatRecordedTime(e.updated_at)}
+                              </small>
+                            )}
+                            {e.purchase_date && (
+                              <small>
+                                {tr("paOriginal")}:{" "}
+                                {formatDate(e.purchase_date)}
+                              </small>
+                            )}
+                          </div>
+                          {enhanced && (
+                            <button
+                              onClick={() =>
+                                onAdd({ type: "credit_details", event: e })
+                              }
+                            >
+                              {tr("ccDetails")}
+                            </button>
+                          )}
+                          {!e.cancelled && (
+                            <div className="row-actions">
+                              {["purchase", "installment"].includes(e.kind) && (
                                 <>
-                                  <span className="badge">
-                                    {tr(
-                                      BigInt(
-                                        (e as ReliableCreditEvent).net_minor,
-                                      ) === 0n
-                                        ? "ccFullyRefunded"
-                                        : "ccPartiallyRefunded",
-                                    )}
-                                    :{" "}
-                                    {M(
-                                      (e as ReliableCreditEvent).refunded_minor,
-                                    )}
-                                  </span>
-                                  <small>
-                                    {tr("ccNetTotal")}:{" "}
-                                    {M((e as ReliableCreditEvent).net_minor)}
-                                  </small>
+                                  <button
+                                    onClick={() =>
+                                      onAdd({ type: "credit_refund", event: e })
+                                    }
+                                  >
+                                    {tr("m222")}
+                                  </button>
                                 </>
                               )}
-                              {BigInt((e as ReliableCreditEvent).paid_minor) >
-                                0n && (
-                                <span className="badge">
-                                  {tr("ccAllocatedPayment")}:{" "}
-                                  {M((e as ReliableCreditEvent).paid_minor)}
-                                </span>
+                              {enhanced && e.kind === "correction" ? (
+                                <button onClick={() => void editEvent(e)}>
+                                  {tr("ccOpenOriginal")}
+                                </button>
+                              ) : enhanced ? (
+                                <>
+                                  <button onClick={() => void editEvent(e)}>
+                                    {tr("m303")}
+                                  </button>
+                                  <button
+                                    className="quiet danger"
+                                    onClick={() => cancelEvent(e)}
+                                  >
+                                    {tr("ccCancelAction")}
+                                  </button>
+                                  {["installment", "opening"].includes(
+                                    e.kind,
+                                  ) && (
+                                    <button
+                                      onClick={() =>
+                                        onAdd({
+                                          type: "credit_reschedule",
+                                          event: e,
+                                        })
+                                      }
+                                    >
+                                      {tr("ccReschedule")}
+                                    </button>
+                                  )}
+                                  {e.kind === "installment" && (
+                                    <button
+                                      onClick={() =>
+                                        onAdd({ type: "credit_stop", event: e })
+                                      }
+                                    >
+                                      {tr("ccStopPlan")}
+                                    </button>
+                                  )}
+                                </>
+                              ) : (
+                                <ManagementActions
+                                  busy={command.busy}
+                                  onEdit={() => void editEvent(e)}
+                                  onDelete={() => cancelEvent(e, true)}
+                                  onCancel={() => cancelEvent(e)}
+                                  onStop={
+                                    ["purchase", "installment"].includes(e.kind)
+                                      ? () => {
+                                          if (window.confirm(tr("m257")))
+                                            void command.run(
+                                              "credit_plan_stop",
+                                              {
+                                                event_id: e.id,
+                                                month: data.month,
+                                              },
+                                            );
+                                        }
+                                      : undefined
+                                  }
+                                  stopLabel={tr("m258")}
+                                />
                               )}
                             </div>
                           )}
-                        <p>
-                          {names[e.kind]} · {formatDate(e.event_date)} ·{" "}
-                          {M(e.amount_minor)}
-                          {e.cancelled ? tr("m256") : ""}
-                        </p>
-                      </div>
-                      {enhanced && (
-                        <button
-                          onClick={() =>
-                            onAdd({ type: "credit_details", event: e })
-                          }
-                        >
-                          {tr("ccDetails")}
-                        </button>
-                      )}
-                      {!e.cancelled && (
-                        <div className="row-actions">
-                          {["purchase", "installment"].includes(e.kind) && (
-                            <>
-                              <button
-                                onClick={() =>
-                                  onAdd({ type: "credit_refund", event: e })
-                                }
-                              >
-                                {tr("m222")}
-                              </button>
-                            </>
-                          )}
-                          {enhanced && e.kind === "correction" ? (
-                            <button onClick={() => void editEvent(e)}>
-                              {tr("ccOpenOriginal")}
-                            </button>
-                          ) : enhanced ? (
-                            <>
-                              <button onClick={() => void editEvent(e)}>
-                                {tr("m303")}
-                              </button>
-                              <button
-                                className="quiet danger"
-                                onClick={() => cancelEvent(e)}
-                              >
-                                {tr("ccCancelAction")}
-                              </button>
-                              {["installment", "opening"].includes(e.kind) && (
-                                <button
-                                  onClick={() =>
-                                    onAdd({
-                                      type: "credit_reschedule",
-                                      event: e,
-                                    })
-                                  }
-                                >
-                                  {tr("ccReschedule")}
-                                </button>
-                              )}
-                              {e.kind === "installment" && (
-                                <button
-                                  onClick={() =>
-                                    onAdd({ type: "credit_stop", event: e })
-                                  }
-                                >
-                                  {tr("ccStopPlan")}
-                                </button>
-                              )}
-                            </>
-                          ) : (
-                            <ManagementActions
-                              busy={command.busy}
-                              onEdit={() => void editEvent(e)}
-                              onDelete={() => cancelEvent(e, true)}
-                              onCancel={() => cancelEvent(e)}
-                              onStop={
-                                ["purchase", "installment"].includes(e.kind)
-                                  ? () => {
-                                      if (window.confirm(tr("m257")))
-                                        void command.run("credit_plan_stop", {
-                                          event_id: e.id,
-                                          month: data.month,
-                                        });
-                                    }
-                                  : undefined
-                              }
-                              stopLabel={tr("m258")}
-                            />
-                          )}
-                        </div>
-                      )}
-                    </article>
-                  ))
-                ) : !loading && !error ? (
-                  <Empty>{tr("m259")}</Empty>
-                ) : null}
-                <div className="actions">
-                  <button
-                    disabled={!offset}
-                    onClick={() => setOffset((n) => Math.max(0, n - 50))}
-                  >
-                    {tr("m260")}
-                  </button>
-                  <button
-                    disabled={visibleEvents.length < 50}
-                    onClick={() => setOffset((n) => n + 50)}
-                  >
-                    {tr("m261")}
-                  </button>
-                </div>
+                        </article>
+                      ))
+                    ) : !loading && !error ? (
+                      <Empty>{tr("m259")}</Empty>
+                    ) : null}
+                    <div className="actions">
+                      <button
+                        disabled={!offset}
+                        onClick={() => setOffset((n) => Math.max(0, n - 50))}
+                      >
+                        {tr("m260")}
+                      </button>
+                      <button
+                        disabled={
+                          repaymentState
+                            ? offset + 50 >= repaymentState.record_count
+                            : visibleEvents.length < 50
+                        }
+                        onClick={() => setOffset((n) => n + 50)}
+                      >
+                        {tr("m261")}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </section>
             </>
           )}

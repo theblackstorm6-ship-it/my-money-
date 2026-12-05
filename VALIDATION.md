@@ -1,3 +1,15 @@
+# Release 3.10.0 — per-purchase credit repayments
+
+[Root causes, definitions, safe manual migration 014 and limitations](docs/PURCHASE-REPAYMENTS.md).
+
+Local validation passes: TypeScript, production build, **58 unit tests**, **21 browser/PWA contract tests**, and **4 real local PostgreSQL/PostgREST browser scenarios**. New repayment coverage verifies partial/bulk/single-installment defaults, Debit, notes, one-posting retry after a lost response, explicit unallocated repayments, later internal allocation without another journal, reload persistence, collapsed history with filters/sorting, Arabic/English and narrow Extra Large layouts.
+
+The new **native PostgreSQL 17** allocation suite passes **36 assertions**, plus **10 read-only readiness checks**. It tests unchanged Auth/legacy financial rows on upgrade, genuine legacy timestamps and stable ID ties, creation-time immutability, correction audits, original-date preservation, cross-row deferred constraints, card/due caps, full/partial/multiple/bulk repayments, fees/refunds/closed statements, idempotency, failure rollback, owner isolation, backup/restore and the exact synthetic EGP 154 reconciliation. Foundation/concurrent idempotency, historical phase/salary/lifecycle, notes, credit, recurring and disposable full-reset regressions also pass. The December-cleanup fixture was corrected to explicitly date its synthetic November openings, independent of the machine's current month; production cleanup code is unchanged.
+
+**Hosted migration 014 and production financial balances are not verified or changed by this work.** Per-item repayment UI is capability-gated until manual application. Physical iPhone/Safari acceptance remains manual; automated mobile tests use Chromium. Public deployment verification is separate from authenticated database verification. No new dependency or Supabase configuration change is required. The build has a non-blocking bundle-size advisory; no lint command is configured.
+
+---
+
 # Release 3.9.0 — recurring edit scopes
 
 [Root cause, precise eligibility/override rules and migration 013](docs/RECURRING-EDIT-SCOPES.md).

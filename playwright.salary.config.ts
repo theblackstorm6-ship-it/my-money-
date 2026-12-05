@@ -4,6 +4,7 @@ export default defineConfig({
   testMatch: [
     "salary-live.spec.ts",
     "credit-live.spec.ts",
+    "repayment-live.spec.ts",
     "recurring-live.spec.ts",
   ],
   timeout: 90000,

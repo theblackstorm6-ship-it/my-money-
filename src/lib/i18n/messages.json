@@ -3314,5 +3314,237 @@
   "rsLoadingPreview": {
     "ar": "جارٍ إعداد المعاينة…",
     "en": "Preparing preview…"
+  },
+  "paTitle": {
+    "ar": "سداد مشتريات وأقساط",
+    "en": "Pay purchases and installments"
+  },
+  "paPay": {
+    "ar": "سداد",
+    "en": "Repay"
+  },
+  "paSchedule": {
+    "ar": "المشتريات والأقساط",
+    "en": "Purchases and installments"
+  },
+  "paShowLog": {
+    "ar": "عرض سجل العمليات",
+    "en": "Show operation history"
+  },
+  "paHideLog": {
+    "ar": "إخفاء السجل",
+    "en": "Hide history"
+  },
+  "paRecorded": {
+    "ar": "وقت التسجيل · القاهرة",
+    "en": "Recorded time · Cairo"
+  },
+  "paEffective": {
+    "ar": "التاريخ المالي",
+    "en": "Financial effective date"
+  },
+  "paUpdated": {
+    "ar": "آخر تعديل · القاهرة",
+    "en": "Last updated · Cairo"
+  },
+  "paAll": {
+    "ar": "كل العمليات",
+    "en": "All operations"
+  },
+  "paOriginal": {
+    "ar": "تاريخ الشراء المسجّل",
+    "en": "Recorded purchase date"
+  },
+  "paOriginalAmount": {
+    "ar": "إجمالي الشراء الأصلي",
+    "en": "Original purchase total"
+  },
+  "paDueAmount": {
+    "ar": "قيمة القسط / المستحق بعد التعديلات",
+    "en": "Installment / due after adjustments"
+  },
+  "paAllocated": {
+    "ar": "سداد مخصص لهذا المستحق",
+    "en": "Repayments allocated to this due"
+  },
+  "paRemaining": {
+    "ar": "المتبقي لهذا المستحق",
+    "en": "Remaining for this due"
+  },
+  "paDue": {
+    "ar": "تاريخ الاستحقاق",
+    "en": "Due date"
+  },
+  "paPaid": {
+    "ar": "مسدد",
+    "en": "Settled"
+  },
+  "paPartial": {
+    "ar": "مسدد جزئيًا",
+    "en": "Partially repaid"
+  },
+  "paFuture": {
+    "ar": "قادم · ليس مستحقًا الآن",
+    "en": "Upcoming · not due yet"
+  },
+  "paUnpaid": {
+    "ar": "غير مسدد",
+    "en": "Unpaid"
+  },
+  "paExplanation": {
+    "ar": "السداد الفعلي يُسجّل مرة واحدة للبطاقة. اختيار المشتريات يوزّع هذا السداد داخل التطبيق فقط؛ ولا يرسل أموالًا للبنك.",
+    "en": "One actual repayment is recorded for the card. Purchase allocations only organize that repayment inside My Money; no money is sent to your bank."
+  },
+  "paAdvanced": {
+    "ar": "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
+    "en": "General card repayment · oldest dues first"
+  },
+  "paUnallocated": {
+    "ar": "سداد فعلي مسجّل لم يُخصص لبنود",
+    "en": "Recorded repayment not allocated to items"
+  },
+  "paUseExisting": {
+    "ar": "تخصيص سداد مسجّل سابقًا · بدون سداد جديد",
+    "en": "Allocate a previously recorded repayment · no new payment"
+  },
+  "paNewPayment": {
+    "ar": "تسجيل سداد فعلي جديد",
+    "en": "Record a new actual repayment"
+  },
+  "paPayment": {
+    "ar": "السداد المسجّل",
+    "en": "Recorded repayment"
+  },
+  "paAmount": {
+    "ar": "مبلغ السداد الفعلي",
+    "en": "Actual repayment amount"
+  },
+  "paAllocationAmount": {
+    "ar": "المبلغ المخصص",
+    "en": "Allocated amount"
+  },
+  "paPreview": {
+    "ar": "معاينة السداد",
+    "en": "Preview repayment"
+  },
+  "paConfirm": {
+    "ar": "أؤكد أنني سددت هذا المبلغ بالفعل",
+    "en": "I confirm I actually paid this amount"
+  },
+  "paConfirmAllocation": {
+    "ar": "تأكيد التخصيص فقط",
+    "en": "Confirm allocation only"
+  },
+  "paDebtAfter": {
+    "ar": "إجمالي دين البطاقة بعد السداد",
+    "en": "Total card debt after repayment"
+  },
+  "paNotAllocated": {
+    "ar": "سيظل بدون تخصيص لبند",
+    "en": "Will remain unallocated to items"
+  },
+  "paSelected": {
+    "ar": "اختر المستحقات؛ الأقساط القادمة لا تُحدد تلقائيًا",
+    "en": "Choose dues; future installments are never selected automatically"
+  },
+  "paNoDues": {
+    "ar": "لا توجد مشتريات أو أقساط مسجلة. البنود المخططة فقط ليست ديونًا فعلية.",
+    "en": "No recorded purchases or installments. Planned items alone are not actual debt."
+  },
+  "paMigration": {
+    "ar": "سداد كل بند يحتاج تحديث قاعدة البيانات 014. السداد العام الحالي ما زال متاحًا.",
+    "en": "Per-item repayments require database migration 014. Existing general card repayments remain available."
+  },
+  "paBeforePurchase": {
+    "ar": "لا يمكن تخصيص سداد بتاريخ يسبق تاريخ الشراء.",
+    "en": "A repayment cannot be allocated before the purchase date."
+  },
+  "paReconciliation": {
+    "ar": "توضيح مبالغ الائتمان",
+    "en": "Credit reconciliation"
+  },
+  "paScheduled": {
+    "ar": "مستحقات الائتمان المخططة لهذا الشهر",
+    "en": "Credit obligations scheduled this month"
+  },
+  "paActualMonth": {
+    "ar": "سداد فعلي مسجل بتاريخ هذا الشهر",
+    "en": "Actual repayments dated this month"
+  },
+  "paMonthAllocated": {
+    "ar": "سداد مخصص لمستحقات هذا الشهر · بأي تاريخ سداد",
+    "en": "Repayments allocated to this month’s dues · any payment date"
+  },
+  "paMonthRemaining": {
+    "ar": "متبقي مستحقات الائتمان المخططة",
+    "en": "Remaining planned credit payments"
+  },
+  "paTotalDebt": {
+    "ar": "إجمالي دين كل البطاقات · كل الشهور",
+    "en": "Total debt on all cards · all months"
+  },
+  "paReconcileNote": {
+    "ar": "المخطط = المخصص للمستحقات + المتبقي. السداد الفعلي حسب تاريخ الدفع وقد يخص شهرًا آخر. لا نخصم السداد مرة ثانية من الراتب.",
+    "en": "Scheduled = allocated to dues + remaining. Actual payments follow payment dates and may cover other months. Repayments do not deduct salary a second time."
+  },
+  "paFutureTotal": {
+    "ar": "متبقي أقساط الشهور التالية",
+    "en": "Remaining installments in later months"
+  },
+  "paRecordCount": {
+    "ar": "عدد السجلات: {count}",
+    "en": "Records: {count}"
+  },
+  "paSelect": {
+    "ar": "اختيار",
+    "en": "Select"
+  },
+  "paPaymentDate": {
+    "ar": "تاريخ السداد الفعلي",
+    "en": "Actual payment date"
+  },
+  "paSort": {
+    "ar": "ترتيب السجل",
+    "en": "History order"
+  },
+  "paFilter": {
+    "ar": "نوع العملية",
+    "en": "Operation type"
+  },
+  "paRefresh": {
+    "ar": "إعادة تحميل المستحقات",
+    "en": "Reload dues"
+  },
+  "paChooseCard": {
+    "ar": "اختر البطاقة",
+    "en": "Choose card"
+  },
+  "paCardCredit": {
+    "ar": "الائتمان · متبقي المخطط",
+    "en": "Credit · remaining planned"
+  },
+  "paChangePreview": {
+    "ar": "تعديل الاختيارات",
+    "en": "Change selections"
+  },
+  "paPaymentCorrection": {
+    "ar": "هذا السداد موزّع على مشتريات محددة. لتصحيح المبلغ أو التاريخ، اعكس السداد من السجل ثم سجّل السداد الصحيح وحدّد التوزيع من جديد. تعديل الملاحظات متاح.",
+    "en": "This repayment is allocated to selected purchases. To correct its amount or date, reverse it in history, then record the correct repayment and allocations. Notes can still be edited."
+  },
+  "paTotalAllocation": {
+    "ar": "إجمالي المبلغ المخصص",
+    "en": "Total allocation amount"
+  },
+  "paNextPlannedDue": {
+    "ar": "أقرب استحقاق في الجدول · ليس كشف بنك",
+    "en": "Next scheduled due · not a bank statement"
+  },
+  "paAllocationAudit": {
+    "ar": "تخصيص داخلي لسداد مسجّل · بدون حركة مالية جديدة",
+    "en": "Internal allocation of a recorded repayment · no new money movement"
+  },
+  "paEditAudit": {
+    "ar": "سجل مراجعة التعديل · بدون قيد مالي إضافي",
+    "en": "Edit audit · no additional financial posting"
   }
 }

@@ -102,6 +102,7 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await page.getByLabel("كلمة المرور").fill("test-only");
   await page.getByRole("button", { name: "تسجيل الدخول", exact: true }).click();
   await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  await page.getByRole("button", { name: /عرض سجل العمليات/ }).click();
   const overview = page.getByRole("region", { name: "ملخص البطاقة" });
   const dialog = () => page.getByRole("dialog");
   const row = (title: string, kind = "purchase") =>
@@ -186,7 +187,12 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("100");
   await save();
   expect((await details()).profile.balance_minor).toBe("-25000");
-  await page.getByRole("button", { name: "سداد البطاقة", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
+      exact: true,
+    })
+    .click();
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("50");
   await expect(
     dialog().getByLabel("الحساب النقدي / البنكي", { exact: true }),
@@ -196,7 +202,12 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
     .selectOption("debit");
   await save();
   expect((await details()).profile.balance_minor).toBe("-20000");
-  await page.getByRole("button", { name: "سداد البطاقة", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
+      exact: true,
+    })
+    .click();
   await expect(
     dialog().getByLabel("المبلغ · ج.م", { exact: true }),
   ).toHaveValue("200.00");
@@ -269,7 +280,12 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
     .fill("اختبار تكرار السداد");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("200");
   await save();
-  await page.getByRole("button", { name: "سداد البطاقة", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
+      exact: true,
+    })
+    .click();
   await expect(
     dialog().getByLabel("الحساب النقدي / البنكي", { exact: true }),
   ).toHaveCount(0);

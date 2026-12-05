@@ -102,7 +102,7 @@ BEGIN
  BEGIN PERFORM public.recurring_edit_command(gen_random_uuid(),'edit',data||jsonb_build_object('expected',p->>'token'));RAISE EXCEPTION 'Expected protection failure';EXCEPTION WHEN OTHERS THEN IF sqlerrm='Expected protection failure' THEN RAISE;END IF;PERFORM pg_temp.rs_assert(sqlerrm='RS_PROTECTED','protected edit is rejected rather than partially applied');END;
  PERFORM pg_temp.rs_assert((public.export_finance()->'tables')=before,'failed protected edit leaves every financial row unchanged');
  payload:=public.export_finance();txt:=payload::text;PERFORM public.data_command(gen_random_uuid(),'restore',jsonb_build_object('payload_text',txt,'sha256',encode(sha256(convert_to(txt,'UTF8')),'hex')));
- PERFORM pg_temp.rs_assert(payload->>'schema_version'='13','version 13 backup supports category and all scoped overrides');
+ PERFORM pg_temp.rs_assert(payload->>'schema_version'='14','version 14 backup supports category and all scoped overrides');
 END$$;
 SELECT set_config('request.jwt.claim.sub','dddddddd-dddd-4ddd-8ddd-ddddddddddd2',false);
 DO $$BEGIN

@@ -65,7 +65,7 @@ begin
  r:=public.salary_command(gen_random_uuid(),'buffer','{"amount_minor":100,"notes":"Buffer note"}');
  perform pg_temp.check_note(exists(select 1 from public.financial_notes where entity='buffer' and target_id=auth.uid() and notes='Buffer note'),'safety buffer notes');
  payload:=public.export_finance();
- perform pg_temp.check_note(payload->>'schema_version' in('10','11','12','13') and jsonb_array_length(payload#>'{tables,financial_notes}')>0,'backup includes all note versions');
+ perform pg_temp.check_note(payload->>'schema_version' in('10','11','12','13','14') and jsonb_array_length(payload#>'{tables,financial_notes}')>0,'backup includes all note versions');
  txt:=payload::text;
  perform pg_temp.clear_own_note_fixture();
  perform public.data_command(gen_random_uuid(),'restore',jsonb_build_object('payload_text',txt,'sha256',encode(sha256(convert_to(txt,'UTF8')),'hex')));

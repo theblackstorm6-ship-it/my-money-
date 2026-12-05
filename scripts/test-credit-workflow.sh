@@ -14,8 +14,8 @@ for file in supabase/migrations/*.sql;do
  sql < "$file"
  if [[ "$file" == *"0011_credit_workflow.sql" ]];then sql < supabase/tests/credit-upgrade-after.sql;fi
  if [[ "$file" == *"0012_salary_planner_simplification.sql" ]];then sql < supabase/tests/planner-upgrade-after.sql;fi
+ if [[ "$file" == *"0013_recurring_edit_scopes.sql" ]];then sql < supabase/tests/recurring-upgrade-after.sql;fi
 done
-sql < supabase/tests/recurring-upgrade-after.sql
 sql < supabase/tests/credit-workflow.sql
 sql < supabase/tests/planner-methods.sql
 sql < supabase/checks/credit-workflow-readiness.sql

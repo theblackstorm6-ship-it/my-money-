@@ -12,6 +12,7 @@ import {
   monthlyDate,
   monthDistance,
 } from "../../components/ui/CalendarField";
+import { PurchaseRepaymentForm } from "./PurchaseRepaymentForm";
 import { CreditWorkflowForm } from "./CreditWorkflowForm";
 import {
   NotesField,
@@ -82,7 +83,10 @@ export function SmartAdd({
     ["optional", tr("m326")],
     ["credit_purchase", tr("m327")],
     ["credit_installment", tr("m328")],
-    ["credit_repay", tr("m330")],
+    ...(data.repayment_version === 14
+      ? [["credit_allocate", tr("paTitle")]]
+      : []),
+    ["credit_repay", tr(data.repayment_version === 14 ? "paAdvanced" : "m330")],
     ["credit_opening", tr("m331")],
     ["credit_configure", tr("m332")],
     ["wish_create", tr("m333")],
@@ -552,35 +556,37 @@ export function SmartAdd({
     }
   }
   const heading =
-    type === "credit_statement"
-      ? tr("ccRecordStatement")
-      : type === "credit_details"
-        ? tr("ccDetails")
-        : type === "credit_reschedule"
-          ? tr("ccReschedule")
-          : type === "journal_edit"
-            ? tr("m341")
-            : type === "legacy_contract_edit"
-              ? tr("m342")
-              : type === "payment_edit"
-                ? tr("m343")
-                : type === "pay"
-                  ? incomePay
-                    ? tr("m344")
-                    : tr("m345")
-                  : type === "item_edit"
-                    ? tr("m346")
-                    : type === "credit_refund"
-                      ? tr("m347")
-                      : type === "credit_correct"
-                        ? tr("m348")
-                        : type === "credit_cancel"
-                          ? tr("m349")
-                          : type === "buffer"
-                            ? tr("m128")
-                            : type === "legacy_settle"
-                              ? tr("m350")
-                              : tr("m026");
+    type === "credit_allocate"
+      ? tr("paTitle")
+      : type === "credit_statement"
+        ? tr("ccRecordStatement")
+        : type === "credit_details"
+          ? tr("ccDetails")
+          : type === "credit_reschedule"
+            ? tr("ccReschedule")
+            : type === "journal_edit"
+              ? tr("m341")
+              : type === "legacy_contract_edit"
+                ? tr("m342")
+                : type === "payment_edit"
+                  ? tr("m343")
+                  : type === "pay"
+                    ? incomePay
+                      ? tr("m344")
+                      : tr("m345")
+                    : type === "item_edit"
+                      ? tr("m346")
+                      : type === "credit_refund"
+                        ? tr("m347")
+                        : type === "credit_correct"
+                          ? tr("m348")
+                          : type === "credit_cancel"
+                            ? tr("m349")
+                            : type === "buffer"
+                              ? tr("m128")
+                              : type === "legacy_settle"
+                                ? tr("m350")
+                                : tr("m026");
   if (intent.type === "notes_edit" && intent.noteTarget)
     return (
       <NotesEditor
@@ -694,19 +700,27 @@ export function SmartAdd({
             </select>
           </label>
         )}
-      {data.credit_workflow_version === 11 &&
-      [
-        "credit_purchase",
-        "credit_installment",
-        "credit_correct",
-        "credit_reschedule",
-        "credit_cancel",
-        "credit_repay",
-        "credit_refund",
-        "credit_stop",
-        "credit_details",
-        "credit_statement",
-      ].includes(type) ? (
+      {type === "credit_allocate" ? (
+        <PurchaseRepaymentForm
+          intent={intent}
+          data={data}
+          onDone={onDone}
+          onClose={onClose}
+          onBusyChange={setCreditBusy}
+        />
+      ) : data.credit_workflow_version === 11 &&
+        [
+          "credit_purchase",
+          "credit_installment",
+          "credit_correct",
+          "credit_reschedule",
+          "credit_cancel",
+          "credit_repay",
+          "credit_refund",
+          "credit_stop",
+          "credit_details",
+          "credit_statement",
+        ].includes(type) ? (
         <CreditWorkflowForm
           key={type}
           intent={intent}
@@ -1581,7 +1595,16 @@ export function SmartAdd({
                 {tr("m417")}
               </label>
             )}
-            {data.credit_workflow_version === 11 &&
+            {type === "credit_allocate" ? (
+              <PurchaseRepaymentForm
+                intent={intent}
+                data={data}
+                onDone={onDone}
+                onClose={onClose}
+                onBusyChange={setCreditBusy}
+              />
+            ) : (
+              data.credit_workflow_version === 11 &&
               type === "credit_advance" && (
                 <label>
                   {tr("ccCategory")}
@@ -1591,7 +1614,8 @@ export function SmartAdd({
                     maxLength={80}
                   />
                 </label>
-              )}
+              )
+            )}
             <NotesField
               key={noteTarget?.entity + ":" + noteTarget?.id}
               target={noteTarget}

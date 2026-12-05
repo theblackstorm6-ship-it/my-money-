@@ -13,6 +13,8 @@ export function creditError(
     RS_UNAVAILABLE: "rsNoEligible",
     RS_NO_CHANGES: "rsNoChanges",
     RS_CARD: "ccUnavailable",
+    PA_PAYMENT_CORRECTION: "paPaymentCorrection",
+    PA_BEFORE_PURCHASE: "paBeforePurchase",
     CW_STALE: "ccStale",
     CW_UNAVAILABLE: "ccUnavailable",
     CW_FUTURE: "ccFuture",

@@ -55,6 +55,10 @@ export type CreditProfile = {
   advance_interest_minor: number;
 };
 export type CreditEvent = {
+  created_at?: string | null;
+  updated_at?: string | null;
+  purchase_date?: string | null;
+  audit_data?: unknown;
   category?: string | null;
   id: string;
   card_id: string;
@@ -180,6 +184,15 @@ export type SalarySnapshot = {
   effective_income_minor: string;
   essential_minor: string;
   optional_minor: string;
+  repayment_version?: number;
+  credit_reconciliation?: {
+    scheduled_minor: string;
+    allocated_to_month_minor: string;
+    remaining_planned_minor: string;
+    actual_paid_this_month_minor: string;
+    total_debt_minor: string;
+    unallocated_payment_minor: string;
+  };
   card_commitment_minor: string;
   card_outstanding_minor: string;
   remaining_minor: string;
@@ -237,6 +250,7 @@ export type LegacyContract = {
   payout_period?: number;
 };
 export type SmartIntent = {
+  dueIds?: string[];
   noteTarget?: NoteTarget;
   contract?: LegacyContract;
   transaction?: Transaction;

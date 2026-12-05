@@ -64,3 +64,17 @@ export function formatMonth(value: string) {
     timeZone: "Africa/Cairo",
   }).format(new Date(value.slice(0, 7) + "-15T12:00:00Z"));
 }
+
+// A date-only legacy value has no known time: never synthesize one for display.
+export function formatRecordedTime(value?: string | null) {
+  if (!value) return "—";
+  if (!value.includes("T") && !value.includes(" ")) return formatDate(value);
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : new Intl.DateTimeFormat(locale(), {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Africa/Cairo",
+      }).format(date);
+}

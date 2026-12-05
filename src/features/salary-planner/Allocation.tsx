@@ -37,7 +37,7 @@ export function Allocation({
       ? [
           {
             channel: "credit",
-            label: "Credit",
+            label: tr("paCardCredit"),
             total: cardTotal,
             paid: cardTotal - cardRemaining,
             remaining: cardRemaining,
@@ -63,6 +63,29 @@ export function Allocation({
         <Icon name="allocation" size={26} />
       </div>
       <p className="muted small">{tr("plannerMethodNote")}</p>
+      {data.credit_reconciliation && (
+        <div className="credit-reconciliation">
+          <h3>{tr("paReconciliation")}</h3>
+          <dl>
+            {(
+              [
+                ["paScheduled", "scheduled_minor"],
+                ["paMonthAllocated", "allocated_to_month_minor"],
+                ["paMonthRemaining", "remaining_planned_minor"],
+                ["paActualMonth", "actual_paid_this_month_minor"],
+                ["paTotalDebt", "total_debt_minor"],
+                ["paUnallocated", "unallocated_payment_minor"],
+              ] as const
+            ).map(([label, key]) => (
+              <div key={key}>
+                <dt>{tr(label)}</dt>
+                <dd>{M(data.credit_reconciliation![key])}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="small muted">{tr("paReconcileNote")}</p>
+        </div>
+      )}
       <div className="allocation-grid">
         {groups.map((g) => (
           <details key={g.channel} className="allocation-card">

@@ -97,3 +97,7 @@ All supported financial entry forms include optional multiline notes. Cards and 
 ### Credit reliability (3.6.0)
 
 Simple card purchases and actual payments, audited edits/refunds/reversals, installment progress and merchant-confirmed termination, explicit bank statements and optional minimums, translated errors, stale-write protection and immediate data refresh. No automatic bank connection or inferred bank charges. Migration 011 adds backward-compatible APIs and nullable metadata; see [CREDIT-WORKFLOW.md](CREDIT-WORKFLOW.md) for safeguards, exact installation order, tested workflows and hosted verification limits.
+
+## Credit repayment refinement (3.10)
+
+Confirmed card payments can be internally allocated to selected purchases/individual installment dues, partially or in bulk. One real payment posts one journal; allocations never post money. Existing unallocated repayments can be explicitly allocated without another payment. The backend protects payment and due caps, owner identity, closed statements, original purchase dates and immutable recorded timestamps. History defaults to collapsed with server-side filtering and recorded/effective date sorting. The dashboard separates scheduled credit dues, due allocations, remaining plan, actual payment-month repayments and total card debt. See [precise rules and limitations](PURCHASE-REPAYMENTS.md).

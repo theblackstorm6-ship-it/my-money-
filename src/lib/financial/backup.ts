@@ -31,7 +31,7 @@ export async function verifyBackup(value: unknown) {
     throw Error(tr("m595"));
   const p = JSON.parse(b.payload_text);
   if (
-    ![5, 6, 7, 8, 9, 10, 11, 12, 13].includes(p.schema_version) ||
+    ![5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(p.schema_version) ||
     !p.tables ||
     !p.user_id
   )

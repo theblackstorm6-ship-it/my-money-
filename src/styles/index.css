@@ -1696,3 +1696,62 @@ summary {
 .recurring-scope-option input { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; margin-top: .25rem; }
 .recurring-scope-option:has(input:checked) { border-color: var(--accent); background: var(--surface); }
 .recurring-scope-option span,.recurring-impact p { min-width: 0; overflow-wrap: anywhere; }
+
+/* Credit allocations keep controls and long Arabic/English titles inside small screens. */
+.purchase-due,
+.repayment-choice {
+  padding: 1rem 0;
+  border-block-end: 1px solid var(--line);
+  min-inline-size: 0;
+}
+.purchase-due h3,
+.purchase-repayment small {
+  overflow-wrap: anywhere;
+}
+.purchase-dues dl > div,
+.credit-reconciliation dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.4rem;
+}
+.purchase-dues dt,
+.credit-reconciliation dt {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.purchase-dues dd,
+.credit-reconciliation dd {
+  margin: 0;
+  flex-shrink: 0;
+}
+.history-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.repayment-choice .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.repayment-choice input[type="checkbox"] {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex-shrink: 0;
+}
+.purchase-repayment small {
+  display: block;
+}
+.purchase-repayment button {
+  margin-block: 0.4rem;
+}
+@media (max-width: 400px) {
+  .purchase-dues dl > div,
+  .credit-reconciliation dl > div {
+    flex-wrap: wrap;
+  }
+}
+.repayment-choice .check span { min-inline-size: 0; overflow-wrap: anywhere; }
+.purchase-dues dd, .credit-reconciliation dd { max-inline-size: 100%; overflow-wrap: anywhere; }

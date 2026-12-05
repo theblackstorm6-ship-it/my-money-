@@ -16,6 +16,7 @@ jobs:
       - run: npm run test:salary
       - run: npm run test:notes
       - run: npm run test:credit
+      - run: npm run test:repayments
       - run: npm run test:recurring
       - run: bash scripts/test-full-reset.sh
       - run: npx playwright install --with-deps chromium

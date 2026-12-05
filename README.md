@@ -1,3 +1,7 @@
+## Release 3.10 — per-purchase repayments
+
+[Safe manual migration 014, allocation rules, reconciliation and testing](docs/PURCHASE-REPAYMENTS.md). No hosted migration or production financial-data verification is claimed. The new UI activates after database readiness; existing functionality remains available before migration.
+
 # My Money — Salary Forecast & Credit Card Planner
 
 The existing private Arabic RTL PWA, redesigned around **“How much of next month's salary will remain?”** React/TypeScript/Vite, Supabase Auth/PostgreSQL/RLS, EGP integer minor units and Africa/Cairo dates remain unchanged. The existing owner, database, environment settings, deployment and PWA infrastructure are retained.
