@@ -3,10 +3,11 @@ import { ItemNotes, useNotes } from "../../components/ui/ItemNotes";
 import { Allocation } from "../salary-planner/Allocation";
 import { Disclosure } from "../../components/ui/Disclosure";
 import {
+  completedCommitments,
   reviewSummary,
   upcomingCommitments,
 } from "../../lib/financial/monthly-review";
-import { t as tr, formatDate } from "../../lib/i18n";
+import { t as tr, formatDate, formatNumber } from "../../lib/i18n";
 import type { SalarySnapshot, SmartIntent } from "../salary-planner/model";
 import { displayMoney as M } from "../salary-planner/model";
 export function SalaryForecast({
@@ -18,7 +19,7 @@ export function SalaryForecast({
 }: {
   data: SalarySnapshot;
   onAdd: (intent: SmartIntent) => void;
-  onBudget: () => void;
+  onBudget: (month?: string) => void;
   onIncome: () => void;
   onSettings: () => void;
 }) {
@@ -28,6 +29,7 @@ export function SalaryForecast({
   );
   const summary = reviewSummary(data);
   const next = upcomingCommitments(data)[0];
+  const completed = completedCommitments(data);
   const fullyReceived =
     summary.received > 0n &&
     summary.received >= BigInt(data.effective_income_minor);
@@ -95,7 +97,7 @@ export function SalaryForecast({
         <div className="due-line">
           <span>{tr("uxHomeCommitments")}</span>
           <strong>{M(summary.commitments)}</strong>
-          <button className="quiet" onClick={onBudget}>
+          <button className="quiet" onClick={() => onBudget()}>
             {tr("uxDetails")}
           </button>
         </div>
@@ -103,7 +105,10 @@ export function SalaryForecast({
       <section className="panel next-payment" aria-label={tr("uxNextPayment")}>
         <h2>{tr("uxNextPayment")}</h2>
         {next ? (
-          <button className="notification-line" onClick={onBudget}>
+          <button
+            className="notification-line"
+            onClick={() => onBudget(next.date.slice(0, 7))}
+          >
             <span>
               <strong>{next.title}</strong>
               <small>{formatDate(next.date)}</small>
@@ -114,6 +119,24 @@ export function SalaryForecast({
           <p>{tr("uxNoUpcoming")}</p>
         )}
       </section>
+      <Disclosure
+        className="completed-payments panel"
+        label={`${tr("completedPayments")} (${formatNumber(completed.length)})`}
+      >
+        {completed.map((item) => (
+          <button
+            className="notification-line"
+            key={item.id}
+            onClick={() => onBudget()}
+          >
+            <span>
+              <strong>{item.title}</strong>
+              <small>{formatDate(item.date)}</small>
+            </span>
+            <b>{M(item.amount)}</b>
+          </button>
+        ))}
+      </Disclosure>
       {BigInt(data.unconfigured_card_minor) > 0n && (
         <p className="notice">
           {tr("m130")}

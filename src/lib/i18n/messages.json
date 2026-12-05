@@ -3742,5 +3742,13 @@
   "hpCreditFunding": {
     "ar": "سداد الكريديت",
     "en": "Credit repayments"
+  },
+  "completedPayments": {
+    "ar": "المدفوعات المكتملة",
+    "en": "Completed Payments"
+  },
+  "inactivePayments": {
+    "ar": "البنود الملغاة والموقوفة",
+    "en": "Cancelled and stopped items"
   }
 }

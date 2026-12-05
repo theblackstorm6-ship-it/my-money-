@@ -1,3 +1,4 @@
+import { UnpaidFirstList } from "../../components/ui/UnpaidFirstList";
 import { RecordedRepayments } from "./RecordedRepayments";
 import { Disclosure } from "../../components/ui/Disclosure";
 import type { RepaymentState } from "./PurchaseRepaymentForm";
@@ -430,107 +431,122 @@ export function Cards({
                   {repaymentState?.targets.length === 0 && (
                     <p>{tr("paNoDues")}</p>
                   )}
-                  {repaymentState?.targets.map((d) => (
-                    <article
-                      className="purchase-due"
-                      key={d.id}
-                      data-due-id={d.id}
-                    >
-                      <div>
-                        <h3>
-                          {d.title}
-                          {d.periods > 1 ? ` · ${d.sequence}/${d.periods}` : ""}
-                        </h3>
-                        <ItemNotes entity="credit_event" id={d.event_id} />
-                        <span className="badge">
-                          {tr(
-                            BigInt(d.remaining_minor) === 0n
-                              ? "paPaid"
-                              : BigInt(d.paid_minor) > 0n
-                                ? "paPartial"
-                                : d.due_date > cairoDate()
-                                  ? "paFuture"
-                                  : "paUnpaid",
-                          )}
-                        </span>
-                      </div>
-                      <div className="due-line">
-                        <strong>{M(d.remaining_minor)}</strong>
-                        <small>{formatDate(d.due_date)}</small>
-                      </div>
-                      <Disclosure label={tr("uxDetails")}>
-                        <div className="row-actions">
-                          <button onClick={() => void openPurchase(d.event_id)}>
-                            {tr("m303")}
-                          </button>
-                          {["purchase", "installment"].includes(d.kind) && (
+                  {repaymentState && (
+                    <UnpaidFirstList
+                      items={repaymentState.targets}
+                      remaining={(d) => d.remaining_minor}
+                      date={(d) => d.due_date}
+                      id={(d) => d.id}
+                      renderItem={(d) => (
+                        <article
+                          className="purchase-due"
+                          key={d.id}
+                          data-due-id={d.id}
+                        >
+                          <div>
+                            <h3>
+                              {d.title}
+                              {d.periods > 1
+                                ? ` · ${d.sequence}/${d.periods}`
+                                : ""}
+                            </h3>
+                            <ItemNotes entity="credit_event" id={d.event_id} />
+                            <span className="badge">
+                              {tr(
+                                BigInt(d.remaining_minor) === 0n
+                                  ? "paPaid"
+                                  : BigInt(d.paid_minor) > 0n
+                                    ? "paPartial"
+                                    : d.due_date > cairoDate()
+                                      ? "paFuture"
+                                      : "paUnpaid",
+                              )}
+                            </span>
+                          </div>
+                          <div className="due-line">
+                            <strong>{M(d.remaining_minor)}</strong>
+                            <small>{formatDate(d.due_date)}</small>
+                          </div>
+                          <Disclosure label={tr("uxDetails")}>
+                            <div className="row-actions">
+                              <button
+                                onClick={() => void openPurchase(d.event_id)}
+                              >
+                                {tr("m303")}
+                              </button>
+                              {["purchase", "installment"].includes(d.kind) && (
+                                <button
+                                  onClick={() =>
+                                    void openPurchase(
+                                      d.event_id,
+                                      "credit_refund",
+                                    )
+                                  }
+                                >
+                                  {tr("m222")}
+                                </button>
+                              )}
+                            </div>
                             <button
                               onClick={() =>
-                                void openPurchase(d.event_id, "credit_refund")
+                                onAdd({
+                                  type: "notes_edit",
+                                  noteTarget: {
+                                    entity: "credit_event",
+                                    id: d.event_id,
+                                  },
+                                })
                               }
                             >
-                              {tr("m222")}
+                              {tr("notesAdd")}
+                            </button>
+                            <dl>
+                              <div>
+                                <dt>{tr("paOriginal")}</dt>
+                                <dd>{formatDate(d.purchase_date)}</dd>
+                              </div>
+                              <div>
+                                <dt>{tr("paDue")}</dt>
+                                <dd>{formatDate(d.due_date)}</dd>
+                              </div>
+                              <div>
+                                <dt>{tr("paOriginalAmount")}</dt>
+                                <dd>{M(d.original_minor)}</dd>
+                              </div>
+                              <div>
+                                <dt>{tr("paDueAmount")}</dt>
+                                <dd>{M(d.gross_minor)}</dd>
+                              </div>
+                              <div>
+                                <dt>{tr("paAllocated")}</dt>
+                                <dd>{M(d.paid_minor)}</dd>
+                              </div>
+                              <div>
+                                <dt>{tr("paRemaining")}</dt>
+                                <dd>
+                                  <b>{M(d.remaining_minor)}</b>
+                                </dd>
+                              </div>
+                            </dl>
+                          </Disclosure>
+                          {BigInt(d.remaining_minor) > 0n && (
+                            <button
+                              className="primary"
+                              onClick={() =>
+                                onAdd({
+                                  type: "credit_allocate",
+                                  accountId: card.card_id,
+                                  dueIds: [d.id],
+                                })
+                              }
+                            >
+                              {tr("paPay")}
                             </button>
                           )}
-                        </div>
-                        <button
-                          onClick={() =>
-                            onAdd({
-                              type: "notes_edit",
-                              noteTarget: {
-                                entity: "credit_event",
-                                id: d.event_id,
-                              },
-                            })
-                          }
-                        >
-                          {tr("notesAdd")}
-                        </button>
-                        <dl>
-                          <div>
-                            <dt>{tr("paOriginal")}</dt>
-                            <dd>{formatDate(d.purchase_date)}</dd>
-                          </div>
-                          <div>
-                            <dt>{tr("paDue")}</dt>
-                            <dd>{formatDate(d.due_date)}</dd>
-                          </div>
-                          <div>
-                            <dt>{tr("paOriginalAmount")}</dt>
-                            <dd>{M(d.original_minor)}</dd>
-                          </div>
-                          <div>
-                            <dt>{tr("paDueAmount")}</dt>
-                            <dd>{M(d.gross_minor)}</dd>
-                          </div>
-                          <div>
-                            <dt>{tr("paAllocated")}</dt>
-                            <dd>{M(d.paid_minor)}</dd>
-                          </div>
-                          <div>
-                            <dt>{tr("paRemaining")}</dt>
-                            <dd>
-                              <b>{M(d.remaining_minor)}</b>
-                            </dd>
-                          </div>
-                        </dl>
-                      </Disclosure>
-                      {BigInt(d.remaining_minor) > 0n && (
-                        <button
-                          className="primary"
-                          onClick={() =>
-                            onAdd({
-                              type: "credit_allocate",
-                              accountId: card.card_id,
-                              dueIds: [d.id],
-                            })
-                          }
-                        >
-                          {tr("paPay")}
-                        </button>
+                        </article>
                       )}
-                    </article>
-                  ))}
+                    />
+                  )}
                   <Disclosure>
                     {repaymentState && (
                       <p>

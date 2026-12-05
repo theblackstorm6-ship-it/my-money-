@@ -1,3 +1,9 @@
+# Release 3.11.1 — unpaid-first presentation
+
+67 unit tests cover stable due ordering, large integer outstanding amounts, partial/completed/inactive partitioning, immutable inputs, independent installments/months and Home overdue/completed selection. Browser contracts cover bilingual collapsed/count labels and narrow Extra Large layout across Home/Budget/Cards. Real local PostgreSQL/PostgREST browser scenarios verify immediate completion/reversal transitions, independent future installments/recurring months, history/notes and reload persistence. TypeScript and the production build are required. No backend code, migration, financial allocation or historical-date changes are included. Production financial records and physical iPhone behavior are not independently verified by these tests.
+
+---
+
 # Release 3.11.0 — funding breakdown and recorded repayment corrections
 
 [Definitions, manual SQL and production investigation limits](docs/HOME-AND-REPAYMENT-CORRECTIONS.md).

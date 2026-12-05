@@ -1,3 +1,4 @@
+import { UnpaidFirstList } from "../../components/ui/UnpaidFirstList";
 import { Disclosure } from "../../components/ui/Disclosure";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
@@ -47,41 +48,58 @@ export function Income({
       </div>
       <section className="panel">
         <h2>{tr("m280")}</h2>
-        {items.map((item) => (
-          <article className="budget-tile" key={item.series_id}>
-            <div className="item-emoji">
-              <Icon name={item.emoji} />
-            </div>
-            <div className="grow">
-              <h3>{item.title}</h3>
-              <strong>{M(item.amount_minor)}</strong>
-              <ItemNotes entity="salary_rule" id={item.series_id} />
-              <p>
-                {formatDate(item.due_date)} ·{" "}
-                {item.recurring ? tr("m281") : tr("m197")}
-                {item.legacy_plan_id ? tr("m282") : ""}
-              </p>
-              {BigInt(item.remaining_minor) > 0n && !item.cancelled ? (
-                <button
-                  className="primary small-button"
-                  onClick={() => onAdd({ type: "pay", item })}
-                >
-                  {tr("m202")}
-                </button>
-              ) : (
-                <span className="badge">
-                  {item.cancelled ? tr("m283") : tr("m284")}
-                </span>
-              )}
-              <RecordActions
-                item={item}
-                month={month}
-                onAdd={onAdd}
-                onDone={onDone}
-              />
-            </div>
-          </article>
-        ))}
+        {
+          <UnpaidFirstList
+            items={items}
+            remaining={(i) => i.remaining_minor}
+            date={(i) => i.due_date}
+            id={(i) => i.series_id}
+            inactive={(i) =>
+              !!i.cancelled || (!!i.closed && BigInt(i.remaining_minor) > 0n)
+            }
+            renderItem={(item) => (
+              <article className="budget-tile" key={item.series_id}>
+                <div className="item-emoji">
+                  <Icon name={item.emoji} />
+                </div>
+                <div className="grow">
+                  <h3>{item.title}</h3>
+                  <strong>
+                    {M(
+                      BigInt(item.remaining_minor) > 0n
+                        ? item.remaining_minor
+                        : item.amount_minor,
+                    )}
+                  </strong>
+                  <ItemNotes entity="salary_rule" id={item.series_id} />
+                  <p>
+                    {formatDate(item.due_date)} ·{" "}
+                    {item.recurring ? tr("m281") : tr("m197")}
+                    {item.legacy_plan_id ? tr("m282") : ""}
+                  </p>
+                  {BigInt(item.remaining_minor) > 0n && !item.cancelled ? (
+                    <button
+                      className="primary small-button"
+                      onClick={() => onAdd({ type: "pay", item })}
+                    >
+                      {tr("m202")}
+                    </button>
+                  ) : (
+                    <span className="badge">
+                      {item.cancelled ? tr("m283") : tr("m284")}
+                    </span>
+                  )}
+                  <RecordActions
+                    item={item}
+                    month={month}
+                    onAdd={onAdd}
+                    onDone={onDone}
+                  />
+                </div>
+              </article>
+            )}
+          />
+        }
         {!items.length && (
           <button onClick={() => onAdd({ type: "salary" })}>
             {tr("m285")}

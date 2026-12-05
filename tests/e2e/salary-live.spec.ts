@@ -148,9 +148,13 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
   ).toBe(true);
   await page.getByRole("button", { name: "الميزانية", exact: true }).click();
   const tile = (name: string) =>
-    page
-      .locator(".budget-tile")
-      .filter({ has: page.getByRole("heading", { name, exact: true, includeHidden:true }) });
+    page.locator(".budget-tile").filter({
+      has: page.getByRole("heading", {
+        name,
+        exact: true,
+        includeHidden: true,
+      }),
+    });
   await tile("Plan debit")
     .getByRole("button", { name: "تعديل", exact: true })
     .click();
@@ -255,6 +259,58 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  // Complete one recurring occurrence, then reverse only its final payment.
+  await page.getByRole("button", { name: "الميزانية", exact: true }).click();
+  const unpaidBefore = (await snapshot()).items.find(
+    (i: { title: string }) => i.title === "Plan debit",
+  );
+  await tile("Plan debit")
+    .getByRole("button", { name: "تسجيل الدفع", exact: true })
+    .click();
+  await dialog()
+    .getByRole("button", { name: "تأكيد الدفع / الاستلام", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  await expect(tile("Plan debit")).not.toBeVisible();
+  const completedSection = page.locator(".completed-payments");
+  await expect(completedSection).not.toHaveAttribute("open");
+  await completedSection.locator(":scope > summary").click();
+  await expect(tile("Plan debit")).toBeVisible();
+  const nextData = await rpc("salary_snapshot", {
+    p_month: futureMonth,
+  });
+  expect(
+    nextData.items.find((i: { title: string }) => i.title === "Plan debit")
+      .remaining_minor,
+  ).not.toBe("0");
+  await page
+    .getByRole("button", { name: "سجل مدفوعات الشهر", exact: true })
+    .click();
+  const paymentRows = page
+    .locator(".paid-line")
+    .filter({ hasText: "Plan debit" });
+  const finalRow = paymentRows.filter({
+    hasText: new Intl.NumberFormat("ar-EG", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(unpaidBefore.remaining_minor) / 100),
+  });
+  const reverseButton = finalRow.getByRole("button", {
+    name: "عكس الدفع",
+    exact: true,
+    includeHidden: true,
+  });
+  await revealControl(reverseButton);
+  await reverseButton.click();
+  await page.getByRole("button", { name: /المطلوب دفعه/ }).click();
+  await expect(
+    page.locator(".unpaid-items").filter({ has: tile("Plan debit") }),
+  ).toBeVisible();
+  expect(
+    (await snapshot()).items.find(
+      (i: { title: string }) => i.title === "Plan debit",
+    ).remaining_minor,
+  ).toBe(unpaidBefore.remaining_minor);
   await page.getByRole("button", { name: "الإعدادات", exact: true }).click();
   await page.getByLabel("اللغة", { exact: true }).selectOption("en");
   await page.getByRole("button", { name: "Smart Add", exact: true }).click();

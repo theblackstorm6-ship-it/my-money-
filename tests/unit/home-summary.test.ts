@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  completedCommitments,
   upcomingCommitments,
   reviewSummary,
 } from "../../src/lib/financial/monthly-review";
@@ -70,4 +71,20 @@ describe("simple home uses existing financial definitions", () => {
     reviewSummary(data);
     expect(JSON.stringify(data)).toBe(before);
   });
+});
+
+it("Home prioritizes prior-month overdue payments and keeps completed occurrences separate", () => {
+  const data = fixture();
+  data.overdue = [
+    {
+      id: "older",
+      title: "Overdue",
+      due_date: "2026-11-01",
+      remaining_minor: "100",
+      gross_minor: "100",
+      source: "posted",
+    },
+  ];
+  expect(upcomingCommitments(data)[0].id).toBe("older");
+  expect(completedCommitments(data).map((i) => i.id)).toEqual(["item:paid"]);
 });

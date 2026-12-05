@@ -118,6 +118,7 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
           sequence > 1
             ? `${title} · ${sequence}/3`
             : new RegExp(`^${title}( · 1/3)?$`),
+        includeHidden: true,
       }),
     });
   const preview = () =>
@@ -190,6 +191,10 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await preview();
   await confirm();
   await expect(dialog()).not.toBeVisible();
+  await expect(due("الشراء الأول")).not.toBeVisible();
+  await expect(
+    page.locator(".completed-payments").filter({ has: due("الشراء الأول") }),
+  ).not.toHaveAttribute("open");
   await expect(due("الشراء الأول")).toContainText("مسدد");
   await expect(due("الشراء الثاني")).toContainText("مسدد");
   await due("تقسيط الهاتف")
@@ -321,6 +326,26 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await expect(
     page.locator(`.recorded-repayments article[data-payment-id="${payment}"]`),
   ).toContainText("السداد ملغي");
+  // A fully settled installment returns immediately after its real repayment is reversed.
+  const installmentPayment = (await state()).events.find(
+    (e: { kind: string; amount_minor: number; cancelled: boolean }) =>
+      e.kind === "repayment" && Number(e.amount_minor) === 4200 && !e.cancelled,
+  );
+  await expect(due("تقسيط الهاتف")).not.toBeVisible();
+  await page
+    .locator(
+      `.recorded-repayments article[data-payment-id="${installmentPayment.id}"]`,
+    )
+    .getByRole("button", { name: "إلغاء السداد المسجّل", exact: true })
+    .click();
+  await dialog().getByLabel("راجعت السداد المختار وفاهم أثر إلغائه").check();
+  await dialog()
+    .getByRole("button", { name: "تأكيد العكس", exact: true })
+    .click();
+  await expect(dialog()).not.toBeVisible();
+  await expect(due("تقسيط الهاتف")).toBeVisible();
+  await expect(due("تقسيط الهاتف", 2)).toBeVisible();
+  await expect(due("تقسيط الهاتف", 3)).toBeVisible();
   await page.setViewportSize({ width: 320, height: 844 });
   expect(
     await page.evaluate(

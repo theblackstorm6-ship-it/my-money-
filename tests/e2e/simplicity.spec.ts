@@ -80,6 +80,7 @@ test("card primary shows three distinct decisions and one remaining amount per d
     page.locator(".credit-overview > .progressive-details"),
   ).not.toHaveAttribute("open");
   const item = page.locator(".purchase-due").first();
+  await expect(item).toHaveAttribute("data-due-id", "installment-due");
   await expect(
     item.getByRole("button", { name: "سداد", exact: true }),
   ).toBeVisible();
@@ -91,7 +92,7 @@ test("card primary shows three distinct decisions and one remaining amount per d
   await item.getByRole("button", { name: "سداد", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByLabel("مبلغ السداد", { exact: true })).toHaveValue(
-    "100.00",
+    "150.00",
   );
   await expect(
     dialog.getByLabel("مبلغ السداد للبند", { exact: true }),
@@ -136,6 +137,17 @@ for (const language of ["ar", "en"])
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         ).toBe(true);
+        if (!["الرغبات", "Wishlist"].includes(name)) {
+          await expect(page.locator(".completed-payments")).toHaveCount(1);
+          await expect(page.locator(".completed-payments")).not.toHaveAttribute(
+            "open",
+          );
+          await expect(
+            page.locator(".completed-payments > summary"),
+          ).toContainText(
+            language === "ar" ? "المدفوعات المكتملة" : "Completed Payments",
+          );
+        }
         for (const button of await page
           .locator(".salary-nav > button:not(.central-add)")
           .all()) {

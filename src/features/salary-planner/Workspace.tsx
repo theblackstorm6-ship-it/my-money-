@@ -477,7 +477,10 @@ export function Workspace({
                 <SalaryForecast
                   data={salary.data}
                   onAdd={setIntent}
-                  onBudget={() => setTab("budget")}
+                  onBudget={(targetMonth) => {
+                    if (targetMonth) setMonth(targetMonth);
+                    setTab("budget");
+                  }}
                   onIncome={() => setTab("income")}
                   onSettings={() => setTab("settings")}
                 />
