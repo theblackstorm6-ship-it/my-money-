@@ -96,7 +96,7 @@ INSERT INTO auth.users(id) VALUES('ffffffff-ffff-4fff-8fff-ffffffffffff');
 INSERT INTO public.authorized_users VALUES('ffffffff-ffff-4fff-8fff-ffffffffffff');
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','ffffffff-ffff-4fff-8fff-ffffffffffff',false);
-DO $$DECLARE card uuid;purchase uuid;due uuid;p jsonb;payload jsonb;before_snapshot jsonb;after_snapshot jsonb;today date:=(now() AT TIME ZONE 'Africa/Cairo')::date;month date:=date_trunc('month',today)::date;BEGIN
+DO $$DECLARE card uuid;purchase uuid;due uuid;p jsonb;payload jsonb;before_snapshot jsonb;after_snapshot jsonb;recorded_payment uuid;postings bigint;today date:=(now() AT TIME ZONE 'Africa/Cairo')::date;month date:=date_trunc('month',today)::date;BEGIN
  card:=(public.salary_command(gen_random_uuid(),'credit_configure',jsonb_build_object('name','154 reconciliation fixture','limit_minor',1000000,'available_minor',1000000,'statement_day',31,'due_day',10,'due_offset',1,'opening_due',today))->>'id')::uuid;
  purchase:=(public.credit_workflow_command(gen_random_uuid(),'purchase',jsonb_build_object('card_id',card,'amount_minor',507733,'title','Monthly dues fixture','date',today,'first_due',today))->>'id')::uuid;
  SELECT id INTO due FROM public.credit_dues WHERE event_id=purchase;
@@ -112,6 +112,13 @@ DO $$DECLARE card uuid;purchase uuid;due uuid;p jsonb;payload jsonb;before_snaps
  p:=public.credit_repayment_preview(payload);PERFORM public.credit_repayment_command(gen_random_uuid(),'repay',payload||jsonb_build_object('expected',p->>'token'));
  after_snapshot:=public.salary_snapshot(month);
  PERFORM pg_temp.assert_pa(after_snapshot->>'card_commitment_minor'='507733' AND after_snapshot->>'card_outstanding_minor'='492333' AND after_snapshot->>'remaining_minor'=before_snapshot->>'remaining_minor' AND after_snapshot#>>'{credit_reconciliation,unallocated_payment_minor}'='1000','unallocated actual repayment is not mistaken for issuer credit or a discount to planned salary expenses');
+ -- An already-recorded card prepayment may be allocated to a later purchase.
+ payload:=jsonb_build_object('card_id',card,'amount_minor',1000,'date',today-1,'allocations','[]'::jsonb);p:=public.credit_repayment_preview(payload);
+ recorded_payment:=(public.credit_repayment_command(gen_random_uuid(),'repay',payload||jsonb_build_object('expected',p->>'token'))->>'id')::uuid;
+ payload:=jsonb_build_object('card_id',card,'payment_id',recorded_payment,'amount_minor',1000,'allocations',jsonb_build_array(jsonb_build_object('due_id',due,'amount_minor',1000)));
+ p:=public.credit_repayment_preview(payload);SELECT count(*) INTO postings FROM public.transactions;PERFORM public.credit_repayment_command(gen_random_uuid(),'allocate',payload||jsonb_build_object('expected',p->>'token'));
+ PERFORM pg_temp.assert_pa((SELECT count(*) FROM public.transactions)=postings AND (SELECT event_date FROM public.credit_events WHERE id=recorded_payment)=today-1,'recorded card prepayment can fund a later purchase without changing its genuine date or posting money again');
+
 
 END$$;
 RESET ROLE;

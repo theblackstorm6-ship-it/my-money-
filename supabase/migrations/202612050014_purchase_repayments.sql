@@ -101,7 +101,7 @@ DECLARE uid uuid:=auth.uid();card uuid;amount bigint;total bigint:=0;part bigint
   part:=(allocation->>'amount_minor')::bigint;
   SELECT ds.*,ce.event_date INTO d FROM public.credit_due_state ds JOIN public.credit_events ce ON ce.id=ds.event_id WHERE ds.id=(allocation->>'due_id')::uuid AND ds.user_id=uid AND ds.card_id=card AND NOT ds.cancelled;
   IF NOT FOUND OR part IS NULL OR part<=0 OR part>d.remaining_minor::numeric OR d.id=ANY(seen) THEN RAISE EXCEPTION 'CW_ALLOCATION';END IF;
-  IF day<d.event_date THEN RAISE EXCEPTION 'PA_BEFORE_PURCHASE';END IF;
+  IF e.id IS NULL AND day<d.event_date THEN RAISE EXCEPTION 'PA_BEFORE_PURCHASE';END IF;
   seen:=array_append(seen,d.id);total:=total+part;
   rows:=rows||jsonb_build_array(jsonb_build_object('due_id',d.id,'title',d.title,'due_date',d.due_date,'amount_minor',part::text,'remaining_before_minor',d.remaining_minor,'remaining_after_minor',(d.remaining_minor::numeric-part)::text));
  END LOOP;
