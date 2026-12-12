@@ -123,9 +123,9 @@ export function PurchaseRepaymentForm({
             : 0n;
         // Already-recorded money is allocated, never recorded as another bank payment.
         if (
-          available === 0n &&
-          intent.dueIds?.length &&
-          next.unallocated_payments.length
+          next.unallocated_payments.length &&
+          (intent.allocateExisting ||
+            (available === 0n && intent.dueIds?.length))
         ) {
           const payment = next.unallocated_payments[0];
           setPaymentId(payment.id);
@@ -157,7 +157,7 @@ export function PurchaseRepaymentForm({
     return () => {
       live = false;
     };
-  }, [card, retry, intent.dueIds]);
+  }, [card, retry, intent.dueIds, intent.allocateExisting]);
   function changeSelection(id: string, value: string | null) {
     const next = { ...selected };
     if (value === null) delete next[id];

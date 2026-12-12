@@ -210,3 +210,40 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* Credit dues are a labelled subset of Cash + Debit, shown as one quiet line. */
+.home-credit-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  margin: -0.4rem 0 1rem;
+  padding-inline: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--muted, inherit);
+}
+.home-credit-line strong {
+  color: var(--text, inherit);
+}
+.home-credit-line small {
+  font-size: 0.8rem;
+}
+.home-methods > .home-primary {
+  grid-column: 1 / -1;
+}
+@media (min-width: 760px) {
+  .home-methods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-methods > .home-primary {
+    grid-column: auto;
+  }
+}
+.credit-unallocated {
+  margin-block: 0.75rem;
+}
+.credit-unallocated .due-line {
+  align-items: center;
+}
+.budget-warning {
+  margin-block: 0.5rem;
+}

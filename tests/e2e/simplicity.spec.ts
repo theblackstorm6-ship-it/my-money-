@@ -10,12 +10,10 @@ test("four home decisions, optional details and clean forms/settings retain ever
   });
   await login(page);
   await expect(page.locator(".salary-hero h1")).toBeVisible();
-  await expect(page.locator(".home-methods > div")).toHaveCount(4);
+  // Credit is a subset of Cash + Debit, so it is never a fourth equal card.
+  await expect(page.locator(".home-methods > div")).toHaveCount(3);
   await expect(page.locator(".home-methods")).toContainText("كاش");
   await expect(page.locator(".home-methods")).toContainText("ديبت / فيزا");
-  await expect(page.locator(".home-methods")).toContainText(
-    "استحقاقات الشهر · ضمن طرق الدفع",
-  );
   await expect(page.getByText("التزامات الشهر", { exact: true })).toBeVisible();
   await expect(page.locator(".next-payment")).toBeVisible();
   await expect(page.locator(".home-details")).not.toHaveAttribute("open");
@@ -75,7 +73,9 @@ test("card primary shows three distinct decisions and one remaining amount per d
   await expect(
     page.getByTestId("credit-primary").locator(":scope > div"),
   ).toHaveCount(3);
-  await expect(page.getByTestId("credit-primary")).toContainText("عليا كام؟");
+  await expect(page.getByTestId("credit-primary")).toContainText(
+    "إجمالي الدين",
+  );
   await expect(
     page.locator(".credit-overview > .progressive-details"),
   ).not.toHaveAttribute("open");
@@ -191,13 +191,35 @@ test("014 users keep real credit/remaining and correction tools without invented
   await expect(
     page.locator(".home-methods > div").nth(1).locator("strong"),
   ).toHaveText("—");
-  await expect(page.locator(".home-methods > div").nth(2)).toContainText(
-    "٣٠٠٫٠٠",
+  await expect(page.getByTestId("home-credit-line")).toContainText(
+    "منها مستحقات كريديت",
   );
+  await expect(page.getByTestId("home-credit-line")).toContainText("٣٠٠٫٠٠");
+  await expect(page.getByTestId("home-credit-line")).toContainText("٢٥٠٫٠٠");
   await expect(page.getByText(/توزيع الكاش والديبت يحتاج تحديث/)).toBeVisible();
   await page.getByRole("button", { name: "البطاقات", exact: true }).click();
   await expect(
     page.getByRole("button", { name: /عرض سجل العمليات/ }),
   ).toBeVisible();
+  expect(writes).toEqual([]);
+});
+
+test("an unallocated recorded repayment is explained and allocated, never re-recorded", async ({
+  page,
+}) => {
+  const writes = await salaryFixture(page, {
+    creditEnabled: true,
+    unallocated: true,
+  });
+  await login(page);
+  await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  const notice = page.getByTestId("credit-unallocated");
+  await expect(notice).toContainText("سداد مسجّل لسه ما اتوزعش");
+  await expect(notice).toContainText("١٥٤٫٠٠");
+  await notice.getByRole("button", { name: "وزّعه", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByLabel("استخدام سداد مسجّل قبل كده", { exact: true }),
+  ).toHaveValue("pay-154");
   expect(writes).toEqual([]);
 });

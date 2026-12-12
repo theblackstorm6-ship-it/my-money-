@@ -264,6 +264,8 @@ export type LegacyContract = {
 };
 export type SmartIntent = {
   dueIds?: string[];
+  /** Open the allocation form on an already-recorded, unallocated repayment. */
+  allocateExisting?: boolean;
   noteTarget?: NoteTarget;
   contract?: LegacyContract;
   transaction?: Transaction;

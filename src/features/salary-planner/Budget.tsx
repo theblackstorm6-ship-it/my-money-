@@ -9,6 +9,7 @@ import { useState } from "react";
 import type { SalarySnapshot, SmartIntent, PaidRow } from "./model";
 import { displayMoney as M, methodName } from "./model";
 import { Empty } from "../../components/ui/State";
+import { looksLikeCardRepayment } from "../../lib/financial/card-repayment-hint";
 export function Budget({
   data,
   onAdd,
@@ -74,6 +75,11 @@ export function Budget({
           </strong>
         </div>
         <ItemNotes entity="salary_rule" id={item.series_id} />
+        {looksLikeCardRepayment(item, data) && (
+          <p className="notice budget-warning" role="note">
+            {tr("bgCardRepaymentWarning")}
+          </p>
+        )}
         <p>
           {formatDate(item.due_date)} ·{" "}
           {methodName(item.method, item.payment_channel)} ·{" "}

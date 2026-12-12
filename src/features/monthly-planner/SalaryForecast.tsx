@@ -40,7 +40,6 @@ export function SalaryForecast({
           [
             ["hpCash", data.home_summary?.cash_minor, "hpMonthlyPlan"],
             ["hpDebit", data.home_summary?.debit_minor, "hpIncludesCredit"],
-            ["hpCredit", data.card_commitment_minor, "hpCreditSubset"],
             ["hpRemaining", data.remaining_minor, "hpAfterCommitments"],
           ] as const
         ).map(([label, amount, hint]) => (
@@ -68,6 +67,19 @@ export function SalaryForecast({
           </div>
         ))}
       </section>
+      {/* Credit is already inside Cash + Debit: a sub-line, never a fourth addend. */}
+      {(data.profiles.length > 0 ||
+        BigInt(data.card_commitment_minor) > 0n) && (
+        <p className="home-credit-line" data-testid="home-credit-line">
+          <span>{tr("hpCreditLine")}</span>
+          <strong>{M(data.card_commitment_minor)}</strong>
+          {BigInt(data.card_outstanding_minor) > 0n && (
+            <small>
+              {tr("hpCreditRemaining")}: {M(data.card_outstanding_minor)}
+            </small>
+          )}
+        </p>
+      )}
       {!data.home_summary && <p className="notice">{tr("hpMigration")}</p>}
       <section className="panel home-facts">
         <div className="due-line">
