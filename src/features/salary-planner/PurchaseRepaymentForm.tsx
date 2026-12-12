@@ -145,6 +145,15 @@ export function PurchaseRepaymentForm({
             available -= part;
           }
         }
+        // Partial repayment: keep the due selected but let the user type the amount.
+        if (intent.partial && intent.dueIds?.length === 1) {
+          const only = intent.dueIds[0];
+          if (only in init) {
+            setSelected({ [only]: "" });
+            setAmount("");
+            return;
+          }
+        }
         setSelected(init);
         setAmount(
           moneyInput(
@@ -157,7 +166,7 @@ export function PurchaseRepaymentForm({
     return () => {
       live = false;
     };
-  }, [card, retry, intent.dueIds, intent.allocateExisting]);
+  }, [card, retry, intent.dueIds, intent.allocateExisting, intent.partial]);
   function changeSelection(id: string, value: string | null) {
     const next = { ...selected };
     if (value === null) delete next[id];
@@ -297,6 +306,9 @@ export function PurchaseRepaymentForm({
                       <div key={d.id}>
                         <strong>{d.title}</strong>
                         <small>{formatDate(d.due_date)}</small>
+                        <small>
+                          {tr("paLeft")}: <b>{M(d.remaining_minor)}</b>
+                        </small>
                       </div>
                     ))}
                 </div>
@@ -377,6 +389,8 @@ export function PurchaseRepaymentForm({
                 <input
                   required
                   inputMode="decimal"
+                  autoFocus={!!intent.partial}
+                  placeholder={intent.partial ? "0.00" : undefined}
                   value={amount}
                   onChange={(e) => {
                     setAmount(e.target.value);

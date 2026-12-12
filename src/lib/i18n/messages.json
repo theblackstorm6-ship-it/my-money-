@@ -3774,5 +3774,25 @@
   "bgCardRepaymentWarning": {
     "ar": "البند ده شكله سداد كارت، وأقساط الكارت محسوبة لوحدها في الكريديت. لو هو نفس السداد، ألغيه عشان مايتخصمش مرتين.",
     "en": "This item looks like a card repayment, and card dues are already counted under Credit. If it's the same payment, cancel it so it isn't deducted twice."
+  },
+  "paPayPart": {
+    "ar": "سداد جزء",
+    "en": "Pay part"
+  },
+  "paPaidOf": {
+    "ar": "اتدفع",
+    "en": "Paid"
+  },
+  "paLeft": {
+    "ar": "الباقي",
+    "en": "Left"
+  },
+  "paPurchaseLeft": {
+    "ar": "الباقي من العملية كلها",
+    "en": "Left on the whole purchase"
+  },
+  "ccMoreActions": {
+    "ar": "إجراءات (استرداد، تعديل، إلغاء)",
+    "en": "Actions (refund, edit, cancel)"
   }
 }
