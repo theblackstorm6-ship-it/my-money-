@@ -28,7 +28,7 @@ export function SalaryForecast({
     (i) => i.kind === "income" && i.income_type === "salary",
   );
   const summary = reviewSummary(data);
-  const next = upcomingCommitments(data)[0];
+  const upcoming = upcomingCommitments(data).slice(0, 3);
   const completed = completedCommitments(data);
   const fullyReceived =
     summary.received > 0n &&
@@ -38,9 +38,9 @@ export function SalaryForecast({
       <section className="home-methods" aria-label={tr("hpOverview")}>
         {(
           [
+            ["hpRemaining", data.remaining_minor, "hpAfterCommitments"],
             ["hpCash", data.home_summary?.cash_minor, "hpMonthlyPlan"],
             ["hpDebit", data.home_summary?.debit_minor, "hpIncludesCredit"],
-            ["hpRemaining", data.remaining_minor, "hpAfterCommitments"],
           ] as const
         ).map(([label, amount, hint]) => (
           <div
@@ -116,17 +116,20 @@ export function SalaryForecast({
       </section>
       <section className="panel next-payment" aria-label={tr("uxNextPayment")}>
         <h2>{tr("uxNextPayment")}</h2>
-        {next ? (
-          <button
-            className="notification-line"
-            onClick={() => onBudget(next.date.slice(0, 7))}
-          >
-            <span>
-              <strong>{next.title}</strong>
-              <small>{formatDate(next.date)}</small>
-            </span>
-            <b>{M(next.amount)}</b>
-          </button>
+        {upcoming.length ? (
+          upcoming.map((next) => (
+            <button
+              key={`${next.id}:${next.date}`}
+              className="notification-line"
+              onClick={() => onBudget(next.date.slice(0, 7))}
+            >
+              <span>
+                <strong>{next.title}</strong>
+                <small>{formatDate(next.date)}</small>
+              </span>
+              <b>{M(next.amount)}</b>
+            </button>
+          ))
         ) : (
           <p>{tr("uxNoUpcoming")}</p>
         )}

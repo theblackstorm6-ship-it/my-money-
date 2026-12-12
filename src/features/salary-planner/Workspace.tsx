@@ -525,7 +525,6 @@ export function Workspace({
             </>
           ) : null}
         </main>
-        <footer>{tr("m019")}</footer>
         <BottomNav
           cardsHidden={cardsHidden}
           active={tab}

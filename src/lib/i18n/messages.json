@@ -3572,8 +3572,8 @@
     "en": "Income after commitments"
   },
   "uxNextPayment": {
-    "ar": "الدفعة الجاية",
-    "en": "Next payment"
+    "ar": "الجاي عليك",
+    "en": "Coming up"
   },
   "uxNoUpcoming": {
     "ar": "مفيش دفعات متبقية للشهر ده",
@@ -3794,5 +3794,33 @@
   "ccMoreActions": {
     "ar": "إجراءات (استرداد، تعديل، إلغاء)",
     "en": "Actions (refund, edit, cancel)"
+  },
+  "ccMoreSections": {
+    "ar": "المزيد · الإعدادات والسجل والتسوية",
+    "en": "More · settings, history, reconciliation"
+  },
+  "qtObligation": {
+    "ar": "التزام",
+    "en": "Commitment"
+  },
+  "qtIncome": {
+    "ar": "دخل",
+    "en": "Income"
+  },
+  "qtCreditPurchase": {
+    "ar": "شراء كريدت",
+    "en": "Credit purchase"
+  },
+  "qtCardRepay": {
+    "ar": "سداد كارت",
+    "en": "Card repayment"
+  },
+  "qtGroup": {
+    "ar": "اختيار سريع",
+    "en": "Quick choice"
+  },
+  "qtTemplates": {
+    "ar": "قوالب سريعة",
+    "en": "Quick templates"
   }
 }

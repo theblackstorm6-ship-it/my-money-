@@ -1,5 +1,6 @@
 import { t as tr, formatMonth } from "../../lib/i18n";
 import { nextMonth } from "../../lib/financial/forecast";
+/** One localized month line; tapping it opens the native month picker. */
 export function MonthPicker({
   month,
   onChange,
@@ -9,15 +10,16 @@ export function MonthPicker({
 }) {
   return (
     <div className="month-switch">
-      <span className="month-name">{formatMonth(month)}</span>
       <button
         aria-label={tr("m298")}
         onClick={() => onChange(nextMonth(month, -1))}
       >
         ‹
       </button>
-      <label>
-        <span className="sr-only">{tr("m299")}</span>
+      <label className="month-pick">
+        <span className="month-name" aria-hidden="true">
+          {formatMonth(month)}
+        </span>
         <input
           type="month"
           aria-label={tr("m299")}

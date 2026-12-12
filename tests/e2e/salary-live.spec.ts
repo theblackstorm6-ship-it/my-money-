@@ -290,8 +290,10 @@ test("account-free Cash/Debit salary plan, recurring edits and payments persist 
     .locator(".paid-line")
     .filter({ hasText: "Plan debit" });
   const finalRow = paymentRows.filter({
+    // money() drops ".00" for whole pounds and keeps two digits otherwise.
     hasText: new Intl.NumberFormat("ar-EG", {
-      minimumFractionDigits: 2,
+      minimumFractionDigits:
+        Number(unpaidBefore.remaining_minor) % 100 === 0 ? 0 : 2,
       maximumFractionDigits: 2,
     }).format(Number(unpaidBefore.remaining_minor) / 100),
   });

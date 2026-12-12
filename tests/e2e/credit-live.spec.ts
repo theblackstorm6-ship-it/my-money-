@@ -103,6 +103,9 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await page.getByLabel("كلمة المرور").fill("test-only");
   await page.getByRole("button", { name: "تسجيل الدخول", exact: true }).click();
   await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  await revealControl(
+    page.getByRole("button", { name: /عرض سجل العمليات/, includeHidden: true }),
+  );
   await page.getByRole("button", { name: /عرض سجل العمليات/ }).click();
   const overview = page.getByRole("region", { name: "ملخص البطاقة" });
   const dialog = () => page.getByRole("dialog");
