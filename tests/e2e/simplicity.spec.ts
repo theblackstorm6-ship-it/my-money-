@@ -223,3 +223,28 @@ test("an unallocated recorded repayment is explained and allocated, never re-rec
   ).toHaveValue("pay-154");
   expect(writes).toEqual([]);
 });
+
+test("each purchase is repaid on its own card, in full or in part, and shows what is left", async ({
+  page,
+}) => {
+  const writes = await salaryFixture(page, { creditEnabled: true });
+  await login(page);
+  await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  const purchase = page.locator('.purchase-due[data-due-id="purchase-due"]');
+  const progress = purchase.getByTestId("purchase-progress");
+  await expect(progress).toContainText("اتدفع");
+  await expect(progress).toContainText("٥٠٫٠٠");
+  await expect(progress).toContainText("الباقي");
+  await expect(progress).toContainText("١٠٠٫٠٠");
+  await expect(
+    purchase.getByRole("button", { name: "سداد", exact: true }),
+  ).toBeVisible();
+  await purchase.getByRole("button", { name: "سداد جزء", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const amount = dialog.getByLabel("مبلغ السداد", { exact: true });
+  await expect(amount).toHaveValue("");
+  await expect(dialog).toContainText("الباقي");
+  await amount.fill("30");
+  await expect(amount).toHaveValue("30");
+  expect(writes).toEqual([]);
+});

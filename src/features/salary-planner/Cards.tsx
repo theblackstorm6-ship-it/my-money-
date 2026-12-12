@@ -2,7 +2,7 @@ import { UnpaidFirstList } from "../../components/ui/UnpaidFirstList";
 import { RecordedRepayments } from "./RecordedRepayments";
 import { CreditReconciliation } from "./CreditReconciliation";
 import { Disclosure } from "../../components/ui/Disclosure";
-import type { RepaymentState } from "./PurchaseRepaymentForm";
+import type { RepaymentState, RepaymentTarget } from "./PurchaseRepaymentForm";
 import { cairoDate } from "../../lib/financial/dates";
 import type { CardDetails, ReliableCreditEvent } from "./CreditWorkflowForm";
 import { ItemNotes } from "../../components/ui/ItemNotes";
@@ -495,6 +495,15 @@ export function Cards({
                             <strong>{M(d.remaining_minor)}</strong>
                             <small>{formatDate(d.due_date)}</small>
                           </div>
+                          <PurchaseProgress
+                            due={d}
+                            purchaseRemaining={repaymentState.targets
+                              .filter((t) => t.event_id === d.event_id)
+                              .reduce(
+                                (sum, t) => sum + BigInt(t.remaining_minor),
+                                0n,
+                              )}
+                          />
                           <Disclosure label={tr("uxDetails")}>
                             <div className="row-actions">
                               <button
@@ -558,18 +567,33 @@ export function Cards({
                             </dl>
                           </Disclosure>
                           {BigInt(d.remaining_minor) > 0n && (
-                            <button
-                              className="primary"
-                              onClick={() =>
-                                onAdd({
-                                  type: "credit_allocate",
-                                  accountId: card.card_id,
-                                  dueIds: [d.id],
-                                })
-                              }
-                            >
-                              {tr("paPay")}
-                            </button>
+                            <div className="pay-actions">
+                              <button
+                                className="primary"
+                                onClick={() =>
+                                  onAdd({
+                                    type: "credit_allocate",
+                                    accountId: card.card_id,
+                                    dueIds: [d.id],
+                                  })
+                                }
+                              >
+                                {tr("paPay")}
+                              </button>
+                              <button
+                                className="quiet"
+                                onClick={() =>
+                                  onAdd({
+                                    type: "credit_allocate",
+                                    accountId: card.card_id,
+                                    dueIds: [d.id],
+                                    partial: true,
+                                  })
+                                }
+                              >
+                                {tr("paPayPart")}
+                              </button>
+                            </div>
                           )}
                         </article>
                       )}
@@ -885,81 +909,93 @@ export function Cards({
                             </button>
                           )}
                           {!e.cancelled && (
-                            <div className="row-actions">
-                              {["purchase", "installment"].includes(e.kind) && (
-                                <>
-                                  <button
-                                    onClick={() =>
-                                      onAdd({ type: "credit_refund", event: e })
-                                    }
-                                  >
-                                    {tr("m222")}
-                                  </button>
-                                </>
-                              )}
-                              {enhanced && e.kind === "correction" ? (
-                                <button onClick={() => void editEvent(e)}>
-                                  {tr("ccOpenOriginal")}
-                                </button>
-                              ) : enhanced ? (
-                                <>
-                                  <button onClick={() => void editEvent(e)}>
-                                    {tr("m303")}
-                                  </button>
-                                  <button
-                                    className="quiet danger"
-                                    onClick={() => cancelEvent(e)}
-                                  >
-                                    {tr("ccCancelAction")}
-                                  </button>
-                                  {["installment", "opening"].includes(
-                                    e.kind,
-                                  ) && (
+                            <Disclosure label={tr("ccMoreActions")}>
+                              <div className="row-actions">
+                                {["purchase", "installment"].includes(
+                                  e.kind,
+                                ) && (
+                                  <>
                                     <button
                                       onClick={() =>
                                         onAdd({
-                                          type: "credit_reschedule",
+                                          type: "credit_refund",
                                           event: e,
                                         })
                                       }
                                     >
-                                      {tr("ccReschedule")}
+                                      {tr("m222")}
                                     </button>
-                                  )}
-                                  {e.kind === "installment" && (
+                                  </>
+                                )}
+                                {enhanced && e.kind === "correction" ? (
+                                  <button onClick={() => void editEvent(e)}>
+                                    {tr("ccOpenOriginal")}
+                                  </button>
+                                ) : enhanced ? (
+                                  <>
+                                    <button onClick={() => void editEvent(e)}>
+                                      {tr("m303")}
+                                    </button>
                                     <button
-                                      onClick={() =>
-                                        onAdd({ type: "credit_stop", event: e })
-                                      }
+                                      className="quiet danger"
+                                      onClick={() => cancelEvent(e)}
                                     >
-                                      {tr("ccStopPlan")}
+                                      {tr("ccCancelAction")}
                                     </button>
-                                  )}
-                                </>
-                              ) : (
-                                <ManagementActions
-                                  busy={command.busy}
-                                  onEdit={() => void editEvent(e)}
-                                  onDelete={() => cancelEvent(e, true)}
-                                  onCancel={() => cancelEvent(e)}
-                                  onStop={
-                                    ["purchase", "installment"].includes(e.kind)
-                                      ? () => {
-                                          if (window.confirm(tr("m257")))
-                                            void command.run(
-                                              "credit_plan_stop",
-                                              {
-                                                event_id: e.id,
-                                                month: data.month,
-                                              },
-                                            );
+                                    {["installment", "opening"].includes(
+                                      e.kind,
+                                    ) && (
+                                      <button
+                                        onClick={() =>
+                                          onAdd({
+                                            type: "credit_reschedule",
+                                            event: e,
+                                          })
                                         }
-                                      : undefined
-                                  }
-                                  stopLabel={tr("m258")}
-                                />
-                              )}
-                            </div>
+                                      >
+                                        {tr("ccReschedule")}
+                                      </button>
+                                    )}
+                                    {e.kind === "installment" && (
+                                      <button
+                                        onClick={() =>
+                                          onAdd({
+                                            type: "credit_stop",
+                                            event: e,
+                                          })
+                                        }
+                                      >
+                                        {tr("ccStopPlan")}
+                                      </button>
+                                    )}
+                                  </>
+                                ) : (
+                                  <ManagementActions
+                                    busy={command.busy}
+                                    onEdit={() => void editEvent(e)}
+                                    onDelete={() => cancelEvent(e, true)}
+                                    onCancel={() => cancelEvent(e)}
+                                    onStop={
+                                      ["purchase", "installment"].includes(
+                                        e.kind,
+                                      )
+                                        ? () => {
+                                            if (window.confirm(tr("m257")))
+                                              void command.run(
+                                                "credit_plan_stop",
+                                                {
+                                                  event_id: e.id,
+                                                  month: data.month,
+                                                },
+                                              );
+                                          }
+                                        : undefined
+                                    }
+                                    stopLabel={tr("m258")}
+                                  />
+                                )}
+                              </div>
+                            </Disclosure>
                           )}
                         </article>
                       ))
@@ -1025,6 +1061,55 @@ function InstallmentSummary({ event }: { event: ReliableCreditEvent }) {
         <p>
           {tr("ccExplicitCharges")}: {M(event.fee_minor)}
         </p>
+      )}
+    </div>
+  );
+}
+
+/** What was paid against this due, and what is left of the whole purchase. */
+function PurchaseProgress({
+  due,
+  purchaseRemaining,
+}: {
+  due: RepaymentTarget;
+  purchaseRemaining: bigint;
+}) {
+  const paid = BigInt(due.paid_minor),
+    gross = BigInt(due.gross_minor),
+    remaining = BigInt(due.remaining_minor);
+  const showPurchase = due.periods > 1 && purchaseRemaining !== remaining;
+  if (paid <= 0n && !showPurchase) return null;
+  const percent =
+    gross > 0n ? Number((paid * 100n) / gross) : remaining === 0n ? 100 : 0;
+  return (
+    <div className="purchase-progress" data-testid="purchase-progress">
+      {paid > 0n && (
+        <>
+          <div
+            className="progress-track"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            aria-label={tr("paPaidOf")}
+          >
+            <span style={{ inlineSize: `${Math.min(percent, 100)}%` }} />
+          </div>
+          <small>
+            {tr("paPaidOf")}: <b>{M(due.paid_minor)}</b> / {M(due.gross_minor)}
+            {remaining > 0n && (
+              <>
+                {" · "}
+                {tr("paLeft")}: <b>{M(due.remaining_minor)}</b>
+              </>
+            )}
+          </small>
+        </>
+      )}
+      {showPurchase && (
+        <small>
+          {tr("paPurchaseLeft")}: <b>{M(purchaseRemaining.toString())}</b>
+        </small>
       )}
     </div>
   );

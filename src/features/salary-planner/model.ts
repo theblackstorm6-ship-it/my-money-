@@ -266,6 +266,8 @@ export type SmartIntent = {
   dueIds?: string[];
   /** Open the allocation form on an already-recorded, unallocated repayment. */
   allocateExisting?: boolean;
+  /** Repay part of one due: open with an empty amount for the user to type. */
+  partial?: boolean;
   noteTarget?: NoteTarget;
   contract?: LegacyContract;
   transaction?: Transaction;
