@@ -43,7 +43,7 @@ begin
  card:=(public.salary_command(gen_random_uuid(),'credit_configure','{"name":"Reset fixture card","limit_minor":1000000,"available_minor":900000,"statement_day":20,"due_day":10,"due_offset":1,"opening_due":"2026-12-10"}')->>'id')::uuid;
  perform public.salary_command(gen_random_uuid(),'credit_installment',jsonb_build_object('card_id',card,'title','Card installments','amount_minor',30000,'first_due','2026-12-10','periods',3));
  perform public.salary_command(gen_random_uuid(),'credit_repay',jsonb_build_object('card_id',card,'amount_minor',5000,'account_id',bank));
- perform public.obligation_command(gen_random_uuid(),'statement',jsonb_build_object('card_id',card,'start_date','2026-01-01','end_date',(now() at time zone 'Africa/Cairo')::date,'due_date','2026-12-10'));
+ perform public.obligation_command(gen_random_uuid(),'statement',jsonb_build_object('card_id',card,'start_date','2026-01-01','end_date',(now() at time zone 'Africa/Cairo')::date,'due_date',(now() at time zone 'Africa/Cairo')::date+20));
  wish:=(public.salary_command(gen_random_uuid(),'wish_create','{"title":"Split wishlist","amount_minor":10000,"method":"cash","payment_channel":"split","cash_share_minor":4000,"periods":1}')->>'id')::uuid;
  perform public.salary_command(gen_random_uuid(),'wish_approve',jsonb_build_object('id',wish,'month','2026-12-01'));
  select approved_series_id into sid from public.salary_wishlist where id=wish;
