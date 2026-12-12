@@ -111,6 +111,16 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
       .locator(`.event-line[data-event-kind="${kind}"]:not(.cancelled)`)
       .filter({ has: page.getByText(title, { exact: true }) })
       .first();
+  // Secondary actions sit behind a collapsed "actions" toggle: open it, then click.
+  const act = async (r: ReturnType<typeof row>, name: string) => {
+    const button = r.getByRole("button", {
+      name,
+      exact: true,
+      includeHidden: true,
+    });
+    await revealControl(button);
+    await button.click();
+  };
   const save = async () => {
     await dialog()
       .getByRole("button", { name: "حفظ ومزامنة", exact: true })
@@ -137,18 +147,14 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
     .getByLabel("ملاحظات (اختياري)", { exact: true })
     .fill("ملاحظة شراء");
   await save();
-  await row("شراء بسيط")
-    .getByRole("button", { name: "تعديل", exact: true })
-    .click();
+  await act(row("شراء بسيط"), "تعديل");
   await dialog()
     .getByLabel("اسم المشتريات / الخدمة", { exact: true })
     .fill("شراء معدل");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("350");
   await save();
   expect((await details()).profile.balance_minor).toBe("-35000");
-  await row("شراء معدل")
-    .getByRole("button", { name: "إلغاء / عكس العملية", exact: true })
-    .click();
+  await act(row("شراء معدل"), "إلغاء / عكس العملية");
   await expect(
     dialog().getByRole("textbox", { name: "المبلغ · ج.م" }),
   ).toHaveCount(0);
@@ -182,9 +188,7 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("300");
   await dialog().getByLabel("الحد الأدنى من كشف البنك (اختياري)").fill("30");
   await save();
-  await row("شراء كشف")
-    .getByRole("button", { name: "تعديل", exact: true })
-    .click();
+  await act(row("شراء كشف"), "تعديل");
   await dialog()
     .getByLabel("اسم المشتريات / الخدمة", { exact: true })
     .fill("شراء كشف مصحح");
@@ -192,9 +196,7 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await save();
   expect((await details()).statement.closing_minor).toBe("30000");
   expect((await details()).profile.balance_minor).toBe("-35000");
-  await row("شراء كشف مصحح")
-    .getByRole("button", { name: "استرداد", exact: true })
-    .click();
+  await act(row("شراء كشف مصحح"), "استرداد");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("100");
   await save();
   expect((await details()).profile.balance_minor).toBe("-25000");
@@ -252,18 +254,11 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
   await dialog().getByLabel("عدد الأقساط المستقبلية").fill("3");
   await dialog().getByLabel("تاريخ أول قسط").fill(later(1));
   await save();
-  await row("خطة أقساط", "installment")
-    .getByRole("button", { name: "تعديل", exact: true })
-    .click();
+  await act(row("خطة أقساط", "installment"), "تعديل");
   await dialog().getByLabel("المبلغ · ج.م", { exact: true }).fill("1260");
   await save();
   expect((await details()).profile.balance_minor).toBe("-126000");
-  await row("خطة أقساط", "installment")
-    .getByRole("button", {
-      name: "تعديل جدول الأقساط غير المدفوعة",
-      exact: true,
-    })
-    .click();
+  await act(row("خطة أقساط", "installment"), "تعديل جدول الأقساط غير المدفوعة");
   await expect(
     dialog().getByLabel("المبلغ · ج.م", { exact: true }),
   ).toHaveAttribute("readonly", "");
@@ -281,16 +276,12 @@ test("real credit purchase/edit/cancel, protected statement corrections, install
       ),
   ).toHaveLength(4);
 
-  await row("خطة أقساط", "installment")
-    .getByRole("button", { name: "عرض التفاصيل", exact: true })
-    .click();
+  await act(row("خطة أقساط", "installment"), "عرض التفاصيل");
   await expect(dialog()).toContainText("الأقساط المتبقية");
   await page
     .getByRole("button", { name: "إغلاق الإضافة", exact: true })
     .click();
-  await row("خطة أقساط", "installment")
-    .getByRole("button", { name: "إنهاء خطة الأقساط", exact: true })
-    .click();
+  await act(row("خطة أقساط", "installment"), "إنهاء خطة الأقساط");
   await dialog()
     .getByLabel("أؤكد أن البنك أو التاجر وافق على الإلغاء / الاسترداد")
     .check();
