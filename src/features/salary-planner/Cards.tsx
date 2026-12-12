@@ -1,5 +1,6 @@
 import { UnpaidFirstList } from "../../components/ui/UnpaidFirstList";
 import { RecordedRepayments } from "./RecordedRepayments";
+import { CreditReconciliation } from "./CreditReconciliation";
 import { Disclosure } from "../../components/ui/Disclosure";
 import type { RepaymentState } from "./PurchaseRepaymentForm";
 import { cairoDate } from "../../lib/financial/dates";
@@ -316,6 +317,33 @@ export function Cards({
                         </strong>
                       </div>
                     </div>
+                    {repaymentState &&
+                      BigInt(repaymentState.unallocated_minor) > 0n && (
+                        <div
+                          className="notice credit-unallocated"
+                          data-testid="credit-unallocated"
+                        >
+                          <div className="due-line">
+                            <span>{tr("ccUnallocatedTitle")}</span>
+                            <strong>
+                              {M(repaymentState.unallocated_minor)}
+                            </strong>
+                          </div>
+                          <p className="small">{tr("ccUnallocatedHint")}</p>
+                          <button
+                            className="primary"
+                            onClick={() =>
+                              onAdd({
+                                type: "credit_allocate",
+                                accountId: card.card_id,
+                                allocateExisting: true,
+                              })
+                            }
+                          >
+                            {tr("ccAllocateNow")}
+                          </button>
+                        </div>
+                      )}
                     <Disclosure>
                       <div className="credit-metrics">
                         <div>
@@ -689,6 +717,7 @@ export function Cards({
                 </Disclosure>
               </section>
               <RecordedRepayments data={data} onAdd={onAdd} />
+              <CreditReconciliation data={data} />
               <section className="panel">
                 <h2>{tr("m255")}</h2>
                 <button

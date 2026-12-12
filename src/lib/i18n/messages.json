@@ -2656,8 +2656,8 @@
     "en": "Available credit"
   },
   "ccOutstanding": {
-    "ar": "إجمالي المديونية الحالية",
-    "en": "Total outstanding balance"
+    "ar": "إجمالي الدين",
+    "en": "Total debt"
   },
   "ccBankStatement": {
     "ar": "مبلغ كشف البنك",
@@ -3128,8 +3128,8 @@
     "en": "Debit commitments"
   },
   "reviewCredit": {
-    "ar": "مستحقات بطاقات Credit",
-    "en": "Credit card dues"
+    "ar": "مستحقات كريديت الشهر · شامل المدفوع",
+    "en": "This month's credit dues · including paid"
   },
   "reviewRemaining": {
     "ar": "المتبقي بعد الالتزامات",
@@ -3400,8 +3400,8 @@
     "en": "General card repayment · oldest dues first"
   },
   "paUnallocated": {
-    "ar": "سداد فعلي مسجّل لم يُخصص لبنود",
-    "en": "Recorded repayment not allocated to items"
+    "ar": "سداد مسجّل لسه ما اتوزعش على بنود",
+    "en": "Recorded repayment not yet allocated to items"
   },
   "paUseExisting": {
     "ar": "استخدام سداد مسجّل قبل كده",
@@ -3464,8 +3464,8 @@
     "en": "Credit reconciliation"
   },
   "paScheduled": {
-    "ar": "مستحقات الائتمان المخططة لهذا الشهر",
-    "en": "Credit obligations scheduled this month"
+    "ar": "مستحقات كريديت الشهر · شامل المدفوع",
+    "en": "This month's credit dues · including paid"
   },
   "paActualMonth": {
     "ar": "سداد فعلي مسجل بتاريخ هذا الشهر",
@@ -3476,12 +3476,12 @@
     "en": "Repayments allocated to this month’s dues · any payment date"
   },
   "paMonthRemaining": {
-    "ar": "متبقي مستحقات الائتمان المخططة",
-    "en": "Remaining planned credit payments"
+    "ar": "المتبقي من مستحقات الشهر",
+    "en": "Remaining of this month's dues"
   },
   "paTotalDebt": {
-    "ar": "إجمالي دين كل البطاقات · كل الشهور",
-    "en": "Total debt on all cards · all months"
+    "ar": "إجمالي الدين · كل البطاقات",
+    "en": "Total debt · all cards"
   },
   "paReconcileNote": {
     "ar": "المخطط = المخصص للمستحقات + المتبقي. السداد الفعلي حسب تاريخ الدفع وقد يخص شهرًا آخر. لا نخصم السداد مرة ثانية من الراتب.",
@@ -3584,12 +3584,12 @@
     "en": "Plan breakdown"
   },
   "uxCreditDebt": {
-    "ar": "عليا كام؟",
-    "en": "Total card debt"
+    "ar": "إجمالي الدين",
+    "en": "Total debt"
   },
   "uxCreditMonth": {
-    "ar": "المطلوب الشهر ده · المتبقي",
-    "en": "Remaining planned this month"
+    "ar": "المتبقي من مستحقات الشهر",
+    "en": "Remaining of this month's dues"
   },
   "uxCreditNext": {
     "ar": "أقرب ميعاد دفع",
@@ -3750,5 +3750,29 @@
   "inactivePayments": {
     "ar": "البنود الملغاة والموقوفة",
     "en": "Cancelled and stopped items"
+  },
+  "hpCreditLine": {
+    "ar": "منها مستحقات كريديت",
+    "en": "Of which credit dues"
+  },
+  "hpCreditRemaining": {
+    "ar": "المتبقي منها",
+    "en": "still unpaid"
+  },
+  "ccUnallocatedTitle": {
+    "ar": "سداد مسجّل لسه ما اتوزعش",
+    "en": "Repayment not yet allocated"
+  },
+  "ccUnallocatedHint": {
+    "ar": "السداد دا نزّل إجمالي الدين، بس لسه ما اتربطش ببنود، فالمتبقي من مستحقات الشهر لسه مش شايفه. وزّعه بدل ما تسجل سداد جديد.",
+    "en": "This repayment already reduced total debt but is not linked to items yet, so this month's remaining dues don't reflect it. Allocate it instead of recording a new repayment."
+  },
+  "ccAllocateNow": {
+    "ar": "وزّعه",
+    "en": "Allocate it"
+  },
+  "bgCardRepaymentWarning": {
+    "ar": "البند ده شكله سداد كارت، وأقساط الكارت محسوبة لوحدها في الكريديت. لو هو نفس السداد، ألغيه عشان مايتخصمش مرتين.",
+    "en": "This item looks like a card repayment, and card dues are already counted under Credit. If it's the same payment, cancel it so it isn't deducted twice."
   }
 }

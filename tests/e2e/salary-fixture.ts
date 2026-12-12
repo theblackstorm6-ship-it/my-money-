@@ -9,6 +9,7 @@ export async function salaryFixture(
     recurringEnabled = false,
     creditEnabled = false,
     homeReady = true,
+    unallocated = false,
   } = {},
 ) {
   const writes: { action: string; data: unknown }[] = [];
@@ -255,8 +256,16 @@ export async function salaryFixture(
         repayment_version: 14,
         as_of: "2026-12-05",
         record_count: 0,
-        unallocated_minor: "0",
-        unallocated_payments: [],
+        unallocated_minor: unallocated ? "15400" : "0",
+        unallocated_payments: unallocated
+          ? [
+              {
+                id: "pay-154",
+                event_date: "2026-12-03",
+                remaining_minor: "15400",
+              },
+            ]
+          : [],
         events: [],
         statement: null,
         next_closing: "2027-01-20",

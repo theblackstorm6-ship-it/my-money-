@@ -6,7 +6,7 @@ import { t, formatDate } from "../../lib/i18n";
 import { displayMoney as M, type SalarySnapshot } from "./model";
 export function MonthlyReview({ data }: { data: SalarySnapshot }) {
   const b = data.income_breakdown;
-  const { commitments, paid, received: incomePaid } = reviewSummary(data);
+  const { paid, received: incomePaid } = reviewSummary(data);
   const due = upcomingCommitments(data);
   const rows = [
     [
@@ -22,12 +22,8 @@ export function MonthlyReview({ data }: { data: SalarySnapshot }) {
         : null,
     ],
     [t("reviewExpected"), data.estimated_income_minor],
-    [t("reviewEffective"), data.effective_income_minor],
-    [t("reviewObligations"), commitments],
-    [t("reviewCash"), data.home_summary?.cash_minor ?? null],
-    [t("reviewDebit"), data.home_summary?.debit_minor ?? null],
-    [t("reviewCredit"), data.card_commitment_minor],
-    [t("reviewRemaining"), data.remaining_minor],
+    // Effective income, commitments, Cash/Debit/Credit and Remaining are
+    // already on Home; repeating them here only invites re-adding them.
   ] as const;
   return (
     <section className="panel monthly-review" aria-label={t("monthlyReview")}>

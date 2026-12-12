@@ -1,7 +1,8 @@
 import { Disclosure } from "../../components/ui/Disclosure";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
-import { t as tr, formatDate } from "../../lib/i18n";
+import { t as tr, formatDate, formatRecordedTime } from "../../lib/i18n";
+import { sortByRecorded } from "../../lib/financial/recorded-order";
 import { useState } from "react";
 import { useCommand } from "../../hooks/useRows";
 import { supabase } from "../../lib/supabase/client";
@@ -112,6 +113,8 @@ export function PaymentList({
   onReverse: (p: PaidRow) => void;
 }) {
   const [error, setError] = useState("");
+  // Newest recorded operation first; rows without a stored time keep their order after them.
+  const sorted = sortByRecorded(payments);
   async function edit(p: PaidRow) {
     if (!p.card_event_id) return onAdd({ type: "payment_edit", payment: p });
     const r = await supabase!
@@ -130,7 +133,7 @@ export function PaymentList({
     <>
       {error && <ErrorMessage>{error}</ErrorMessage>}
       {!payments.some((p) => !p.reversed) && <p>{tr("m317")}</p>}
-      {payments
+      {sorted
         .filter((p) => !p.reversed)
         .map((p) => (
           <div className="paid-line" key={p.source + p.id}>
@@ -141,6 +144,11 @@ export function PaymentList({
               <strong>{p.title}</strong>
               <p>{M(p.amount_minor)}</p>
               {p.payment_date && <small>{formatDate(p.payment_date)}</small>}
+              {p.created_at && (
+                <small className="recorded-time">
+                  {tr("paRecorded")}: {formatRecordedTime(p.created_at)}
+                </small>
+              )}
               <ItemNotes
                 entity={
                   p.card_event_id || p.source === "credit"
@@ -170,11 +178,17 @@ export function PaymentList({
       {payments.some((p) => p.reversed) && (
         <details>
           <summary>{tr("m320")}</summary>
-          {payments
+          {sorted
             .filter((p) => p.reversed)
             .map((p) => (
               <p key={p.id}>
                 {p.title} · {M(p.amount_minor)} {tr("m321")}
+                {p.created_at && (
+                  <small className="recorded-time">
+                    {" "}
+                    · {tr("paRecorded")}: {formatRecordedTime(p.created_at)}
+                  </small>
+                )}
               </p>
             ))}
         </details>
