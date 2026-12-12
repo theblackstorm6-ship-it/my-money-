@@ -234,14 +234,6 @@ export function Cards({
             <>
               <div className="actions credit-actions">
                 <button
-                  className="primary"
-                  onClick={() =>
-                    onAdd({ type: "credit_purchase", accountId: card.card_id })
-                  }
-                >
-                  {tr("m237")}
-                </button>
-                <button
                   onClick={() =>
                     onAdd({
                       type: allocationReady
@@ -639,390 +631,405 @@ export function Cards({
               ) : (
                 <p className="notice">{tr("paMigration")}</p>
               )}
-              <section className="panel">
-                <details open={!enhanced}>
-                  <summary>{tr("ccAdvancedCard")}</summary>
-                  <ManagementActions
-                    busy={command.busy}
-                    onEdit={() =>
-                      onAdd({ type: "credit_configure", profile: card })
-                    }
-                    onDelete={() => {
-                      if (window.confirm(tr("m239")))
-                        void command.run("card_archive", {
-                          card_id: card.card_id,
-                        });
-                    }}
-                    onCancel={() => {
-                      if (window.confirm(tr("m240")))
-                        void command.run("card_archive", {
-                          card_id: card.card_id,
-                        });
-                    }}
-                    cancelLabel={tr("m241")}
-                  />
-                  <p className="small muted">{tr("m242")}</p>
-                  <h2>{tr("m243")}</h2>
-                  <p>
-                    {BigInt(card.balance_minor) > 0n ? tr("m244") : tr("m245")}:{" "}
-                    <strong>
-                      {M(
-                        BigInt(card.balance_minor) > 0n
-                          ? card.balance_minor
-                          : -BigInt(card.balance_minor),
-                      )}
-                    </strong>
-                  </p>
-                  {BigInt(card.unallocated_remaining_minor) > 0n && (
-                    <div className="notice">
+              <Disclosure
+                label={tr("ccMoreSections")}
+                className="cards-more"
+                open={!enhanced}
+              >
+                <section className="panel">
+                  <details open={!enhanced}>
+                    <summary>{tr("ccAdvancedCard")}</summary>
+                    <ManagementActions
+                      busy={command.busy}
+                      onEdit={() =>
+                        onAdd({ type: "credit_configure", profile: card })
+                      }
+                      onDelete={() => {
+                        if (window.confirm(tr("m239")))
+                          void command.run("card_archive", {
+                            card_id: card.card_id,
+                          });
+                      }}
+                      onCancel={() => {
+                        if (window.confirm(tr("m240")))
+                          void command.run("card_archive", {
+                            card_id: card.card_id,
+                          });
+                      }}
+                      cancelLabel={tr("m241")}
+                    />
+                    <p className="small muted">{tr("m242")}</p>
+                    <h2>{tr("m243")}</h2>
+                    <p>
+                      {BigInt(card.balance_minor) > 0n
+                        ? tr("m244")
+                        : tr("m245")}
+                      :{" "}
                       <strong>
-                        {tr("m246")} {M(card.unallocated_remaining_minor)}
-                      </strong>
-                      <p>
-                        {tr("m247")} {card.opening_due}
-                        {tr("m248")}
-                      </p>
-                      <button
-                        onClick={() =>
-                          onAdd({
-                            type: "credit_opening",
-                            accountId: card.card_id,
-                          })
-                        }
-                      >
-                        {tr("m249")}
-                      </button>
-                    </div>
-                  )}
-                </details>
-                <Disclosure label={tr("m250")} open={!allocationReady}>
-                  {data.credit_dues
-                    .filter((d) => d.card_id === card.card_id)
-                    .map((d, i) => (
-                      <div className="due-line" key={d.id ?? i}>
-                        <div>
-                          <strong>{d.title}</strong>
-                          <ItemNotes
-                            entity={
-                              d.source === "planned"
-                                ? "salary_rule"
-                                : "credit_event"
-                            }
-                            id={d.series_id ?? d.event_id ?? d.id!}
-                            month={d.plan_month?.slice(0, 7)}
-                          />
-                          <small>
-                            {formatDate(d.due_date)} ·{" "}
-                            {d.source === "planned" ? tr("m251") : tr("m143")}
-                          </small>
-                        </div>
-                        {!enhanced && d.source === "posted" && d.id && (
-                          <button
-                            className="quiet danger"
-                            disabled={command.busy}
-                            onClick={() => {
-                              if (window.confirm(tr("m252")))
-                                void command.run("credit_due_cancel", {
-                                  due_id: d.id,
-                                });
-                            }}
-                          >
-                            {tr("m253")}
-                          </button>
+                        {M(
+                          BigInt(card.balance_minor) > 0n
+                            ? card.balance_minor
+                            : -BigInt(card.balance_minor),
                         )}
-                        <div>
-                          <b>{M(d.gross_minor)}</b>
-                          <small>
-                            {tr("m254")} {M(d.remaining_minor)}
-                          </small>
-                        </div>
-                      </div>
-                    ))}
-                </Disclosure>
-              </section>
-              <RecordedRepayments data={data} onAdd={onAdd} />
-              <CreditReconciliation data={data} />
-              <section className="panel">
-                <h2>{tr("m255")}</h2>
-                <button
-                  aria-expanded={logOpen}
-                  aria-controls="credit-operation-history"
-                  onClick={() => setLogOpen((v) => !v)}
-                >
-                  {tr(logOpen ? "paHideLog" : "paShowLog")}
-                  {repaymentState ? ` · ${repaymentState.record_count}` : ""}
-                </button>
-                {logOpen && (
-                  <div id="credit-operation-history">
-                    {allocationReady && (
-                      <div className="history-controls">
-                        <label>
-                          {tr("paSort")}
-                          <select
-                            aria-label={tr("paSort")}
-                            value={sort}
-                            onChange={(e) => {
-                              setSort(e.target.value);
-                              setOffset(0);
-                            }}
-                          >
-                            <option value="recorded">{tr("paRecorded")}</option>
-                            <option value="effective">
-                              {tr("paEffective")}
-                            </option>
-                          </select>
-                        </label>
-                        <label>
-                          {tr("paFilter")}
-                          <select
-                            aria-label={tr("paFilter")}
-                            value={filter}
-                            onChange={(e) => {
-                              setFilter(e.target.value);
-                              setOffset(0);
-                            }}
-                          >
-                            {[
-                              "all",
-                              "purchase",
-                              "repayment",
-                              "refund",
-                              "correction",
-                            ].map((k) => (
-                              <option key={k} value={k}>
-                                {k === "all" ? tr("paAll") : names[k]}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      </div>
-                    )}
-                    {error && (
-                      <>
-                        <ErrorMessage>{error}</ErrorMessage>
-                        <button onClick={() => setRetry((n) => n + 1)}>
-                          {tr("ccRetry")}
-                        </button>
-                      </>
-                    )}
-                    {loading && <p role="status">{tr("ccLoading")}</p>}
-                    {visibleEvents.length ? (
-                      visibleEvents.map((e) => (
-                        <article
-                          className={
-                            "event-line " + (e.cancelled ? "cancelled" : "")
+                      </strong>
+                    </p>
+                    {BigInt(card.unallocated_remaining_minor) > 0n && (
+                      <div className="notice">
+                        <strong>
+                          {tr("m246")} {M(card.unallocated_remaining_minor)}
+                        </strong>
+                        <p>
+                          {tr("m247")} {card.opening_due}
+                          {tr("m248")}
+                        </p>
+                        <button
+                          onClick={() =>
+                            onAdd({
+                              type: "credit_opening",
+                              accountId: card.card_id,
+                            })
                           }
-                          key={e.id}
-                          data-event-kind={e.kind}
-                          data-event-id={e.id}
                         >
+                          {tr("m249")}
+                        </button>
+                      </div>
+                    )}
+                  </details>
+                  <Disclosure label={tr("m250")} open={!allocationReady}>
+                    {data.credit_dues
+                      .filter((d) => d.card_id === card.card_id)
+                      .map((d, i) => (
+                        <div className="due-line" key={d.id ?? i}>
                           <div>
-                            <strong>{e.title}</strong>
-                            <ItemNotes entity="credit_event" id={e.id} />
-                            {enhanced &&
-                              (e as ReliableCreditEvent).category && (
-                                <small>
-                                  {tr("ccCategory")}:{" "}
-                                  {(e as ReliableCreditEvent).category}
-                                </small>
-                              )}
-                            {enhanced && e.kind === "installment" && (
-                              <InstallmentSummary
-                                event={e as ReliableCreditEvent}
-                              />
-                            )}
-                            {enhanced &&
-                              !e.cancelled &&
-                              ["purchase", "installment"].includes(e.kind) &&
-                              (BigInt(
-                                (e as ReliableCreditEvent).refunded_minor,
-                              ) > 0n ||
-                                BigInt((e as ReliableCreditEvent).paid_minor) >
-                                  0n) && (
-                                <div className="chips">
-                                  {BigInt(
-                                    (e as ReliableCreditEvent).refunded_minor,
-                                  ) > 0n && (
-                                    <>
-                                      <span className="badge">
-                                        {tr(
-                                          BigInt(
-                                            (e as ReliableCreditEvent)
-                                              .net_minor,
-                                          ) === 0n
-                                            ? "ccFullyRefunded"
-                                            : "ccPartiallyRefunded",
-                                        )}
-                                        :{" "}
-                                        {M(
-                                          (e as ReliableCreditEvent)
-                                            .refunded_minor,
-                                        )}
-                                      </span>
-                                      <small>
-                                        {tr("ccNetTotal")}:{" "}
-                                        {M(
-                                          (e as ReliableCreditEvent).net_minor,
-                                        )}
-                                      </small>
-                                    </>
-                                  )}
-                                  {BigInt(
-                                    (e as ReliableCreditEvent).paid_minor,
-                                  ) > 0n && (
-                                    <span className="badge">
-                                      {tr("ccAllocatedPayment")}:{" "}
-                                      {M((e as ReliableCreditEvent).paid_minor)}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-                            <p>
-                              {names[e.kind]} · {formatDate(e.event_date)} ·{" "}
-                              {M(e.amount_minor)}
-                              {e.cancelled ? tr("m256") : ""}
-                            </p>
-                            <small>
-                              {tr("paRecorded")}:{" "}
-                              {formatRecordedTime(e.created_at)}
-                            </small>
-                            {e.updated_at && (
-                              <small>
-                                {tr("paUpdated")}:{" "}
-                                {formatRecordedTime(e.updated_at)}
-                              </small>
-                            )}
-                            {e.purchase_date && (
-                              <small>
-                                {tr("paOriginal")}:{" "}
-                                {formatDate(e.purchase_date)}
-                              </small>
-                            )}
-                          </div>
-                          {enhanced && (
-                            <button
-                              onClick={() =>
-                                onAdd({ type: "credit_details", event: e })
+                            <strong>{d.title}</strong>
+                            <ItemNotes
+                              entity={
+                                d.source === "planned"
+                                  ? "salary_rule"
+                                  : "credit_event"
                               }
+                              id={d.series_id ?? d.event_id ?? d.id!}
+                              month={d.plan_month?.slice(0, 7)}
+                            />
+                            <small>
+                              {formatDate(d.due_date)} ·{" "}
+                              {d.source === "planned" ? tr("m251") : tr("m143")}
+                            </small>
+                          </div>
+                          {!enhanced && d.source === "posted" && d.id && (
+                            <button
+                              className="quiet danger"
+                              disabled={command.busy}
+                              onClick={() => {
+                                if (window.confirm(tr("m252")))
+                                  void command.run("credit_due_cancel", {
+                                    due_id: d.id,
+                                  });
+                              }}
                             >
-                              {tr("ccDetails")}
+                              {tr("m253")}
                             </button>
                           )}
-                          {!e.cancelled && (
-                            <Disclosure label={tr("ccMoreActions")}>
-                              <div className="row-actions">
-                                {["purchase", "installment"].includes(
-                                  e.kind,
-                                ) && (
-                                  <>
-                                    <button
-                                      onClick={() =>
-                                        onAdd({
-                                          type: "credit_refund",
-                                          event: e,
-                                        })
-                                      }
-                                    >
-                                      {tr("m222")}
-                                    </button>
-                                  </>
+                          <div>
+                            <b>{M(d.gross_minor)}</b>
+                            <small>
+                              {tr("m254")} {M(d.remaining_minor)}
+                            </small>
+                          </div>
+                        </div>
+                      ))}
+                  </Disclosure>
+                </section>
+                <RecordedRepayments data={data} onAdd={onAdd} />
+                <CreditReconciliation data={data} />
+                <section className="panel">
+                  <h2>{tr("m255")}</h2>
+                  <button
+                    aria-expanded={logOpen}
+                    aria-controls="credit-operation-history"
+                    onClick={() => setLogOpen((v) => !v)}
+                  >
+                    {tr(logOpen ? "paHideLog" : "paShowLog")}
+                    {repaymentState ? ` · ${repaymentState.record_count}` : ""}
+                  </button>
+                  {logOpen && (
+                    <div id="credit-operation-history">
+                      {allocationReady && (
+                        <div className="history-controls">
+                          <label>
+                            {tr("paSort")}
+                            <select
+                              aria-label={tr("paSort")}
+                              value={sort}
+                              onChange={(e) => {
+                                setSort(e.target.value);
+                                setOffset(0);
+                              }}
+                            >
+                              <option value="recorded">
+                                {tr("paRecorded")}
+                              </option>
+                              <option value="effective">
+                                {tr("paEffective")}
+                              </option>
+                            </select>
+                          </label>
+                          <label>
+                            {tr("paFilter")}
+                            <select
+                              aria-label={tr("paFilter")}
+                              value={filter}
+                              onChange={(e) => {
+                                setFilter(e.target.value);
+                                setOffset(0);
+                              }}
+                            >
+                              {[
+                                "all",
+                                "purchase",
+                                "repayment",
+                                "refund",
+                                "correction",
+                              ].map((k) => (
+                                <option key={k} value={k}>
+                                  {k === "all" ? tr("paAll") : names[k]}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                      )}
+                      {error && (
+                        <>
+                          <ErrorMessage>{error}</ErrorMessage>
+                          <button onClick={() => setRetry((n) => n + 1)}>
+                            {tr("ccRetry")}
+                          </button>
+                        </>
+                      )}
+                      {loading && <p role="status">{tr("ccLoading")}</p>}
+                      {visibleEvents.length ? (
+                        visibleEvents.map((e) => (
+                          <article
+                            className={
+                              "event-line " + (e.cancelled ? "cancelled" : "")
+                            }
+                            key={e.id}
+                            data-event-kind={e.kind}
+                            data-event-id={e.id}
+                          >
+                            <div>
+                              <strong>{e.title}</strong>
+                              <ItemNotes entity="credit_event" id={e.id} />
+                              {enhanced &&
+                                (e as ReliableCreditEvent).category && (
+                                  <small>
+                                    {tr("ccCategory")}:{" "}
+                                    {(e as ReliableCreditEvent).category}
+                                  </small>
                                 )}
-                                {enhanced && e.kind === "correction" ? (
-                                  <button onClick={() => void editEvent(e)}>
-                                    {tr("ccOpenOriginal")}
-                                  </button>
-                                ) : enhanced ? (
-                                  <>
+                              {enhanced && e.kind === "installment" && (
+                                <InstallmentSummary
+                                  event={e as ReliableCreditEvent}
+                                />
+                              )}
+                              {enhanced &&
+                                !e.cancelled &&
+                                ["purchase", "installment"].includes(e.kind) &&
+                                (BigInt(
+                                  (e as ReliableCreditEvent).refunded_minor,
+                                ) > 0n ||
+                                  BigInt(
+                                    (e as ReliableCreditEvent).paid_minor,
+                                  ) > 0n) && (
+                                  <div className="chips">
+                                    {BigInt(
+                                      (e as ReliableCreditEvent).refunded_minor,
+                                    ) > 0n && (
+                                      <>
+                                        <span className="badge">
+                                          {tr(
+                                            BigInt(
+                                              (e as ReliableCreditEvent)
+                                                .net_minor,
+                                            ) === 0n
+                                              ? "ccFullyRefunded"
+                                              : "ccPartiallyRefunded",
+                                          )}
+                                          :{" "}
+                                          {M(
+                                            (e as ReliableCreditEvent)
+                                              .refunded_minor,
+                                          )}
+                                        </span>
+                                        <small>
+                                          {tr("ccNetTotal")}:{" "}
+                                          {M(
+                                            (e as ReliableCreditEvent)
+                                              .net_minor,
+                                          )}
+                                        </small>
+                                      </>
+                                    )}
+                                    {BigInt(
+                                      (e as ReliableCreditEvent).paid_minor,
+                                    ) > 0n && (
+                                      <span className="badge">
+                                        {tr("ccAllocatedPayment")}:{" "}
+                                        {M(
+                                          (e as ReliableCreditEvent).paid_minor,
+                                        )}
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+                              <p>
+                                {names[e.kind]} · {formatDate(e.event_date)} ·{" "}
+                                {M(e.amount_minor)}
+                                {e.cancelled ? tr("m256") : ""}
+                              </p>
+                              <small>
+                                {tr("paRecorded")}:{" "}
+                                {formatRecordedTime(e.created_at)}
+                              </small>
+                              {e.updated_at && (
+                                <small>
+                                  {tr("paUpdated")}:{" "}
+                                  {formatRecordedTime(e.updated_at)}
+                                </small>
+                              )}
+                              {e.purchase_date && (
+                                <small>
+                                  {tr("paOriginal")}:{" "}
+                                  {formatDate(e.purchase_date)}
+                                </small>
+                              )}
+                            </div>
+                            {enhanced && (
+                              <button
+                                onClick={() =>
+                                  onAdd({ type: "credit_details", event: e })
+                                }
+                              >
+                                {tr("ccDetails")}
+                              </button>
+                            )}
+                            {!e.cancelled && (
+                              <Disclosure label={tr("ccMoreActions")}>
+                                <div className="row-actions">
+                                  {["purchase", "installment"].includes(
+                                    e.kind,
+                                  ) && (
+                                    <>
+                                      <button
+                                        onClick={() =>
+                                          onAdd({
+                                            type: "credit_refund",
+                                            event: e,
+                                          })
+                                        }
+                                      >
+                                        {tr("m222")}
+                                      </button>
+                                    </>
+                                  )}
+                                  {enhanced && e.kind === "correction" ? (
                                     <button onClick={() => void editEvent(e)}>
-                                      {tr("m303")}
+                                      {tr("ccOpenOriginal")}
                                     </button>
-                                    <button
-                                      className="quiet danger"
-                                      onClick={() => cancelEvent(e)}
-                                    >
-                                      {tr("ccCancelAction")}
-                                    </button>
-                                    {["installment", "opening"].includes(
-                                      e.kind,
-                                    ) && (
-                                      <button
-                                        onClick={() =>
-                                          onAdd({
-                                            type: "credit_reschedule",
-                                            event: e,
-                                          })
-                                        }
-                                      >
-                                        {tr("ccReschedule")}
+                                  ) : enhanced ? (
+                                    <>
+                                      <button onClick={() => void editEvent(e)}>
+                                        {tr("m303")}
                                       </button>
-                                    )}
-                                    {e.kind === "installment" && (
                                       <button
-                                        onClick={() =>
-                                          onAdd({
-                                            type: "credit_stop",
-                                            event: e,
-                                          })
-                                        }
+                                        className="quiet danger"
+                                        onClick={() => cancelEvent(e)}
                                       >
-                                        {tr("ccStopPlan")}
+                                        {tr("ccCancelAction")}
                                       </button>
-                                    )}
-                                  </>
-                                ) : (
-                                  <ManagementActions
-                                    busy={command.busy}
-                                    onEdit={() => void editEvent(e)}
-                                    onDelete={() => cancelEvent(e, true)}
-                                    onCancel={() => cancelEvent(e)}
-                                    onStop={
-                                      ["purchase", "installment"].includes(
+                                      {["installment", "opening"].includes(
                                         e.kind,
-                                      )
-                                        ? () => {
-                                            if (window.confirm(tr("m257")))
-                                              void command.run(
-                                                "credit_plan_stop",
-                                                {
-                                                  event_id: e.id,
-                                                  month: data.month,
-                                                },
-                                              );
+                                      ) && (
+                                        <button
+                                          onClick={() =>
+                                            onAdd({
+                                              type: "credit_reschedule",
+                                              event: e,
+                                            })
                                           }
-                                        : undefined
-                                    }
-                                    stopLabel={tr("m258")}
-                                  />
-                                )}
-                              </div>
-                            </Disclosure>
-                          )}
-                        </article>
-                      ))
-                    ) : !loading && !error ? (
-                      <Empty>{tr("m259")}</Empty>
-                    ) : null}
-                    <div className="actions">
-                      <button
-                        disabled={!offset}
-                        onClick={() => setOffset((n) => Math.max(0, n - 50))}
-                      >
-                        {tr("m260")}
-                      </button>
-                      <button
-                        disabled={
-                          repaymentState
-                            ? offset + 50 >= repaymentState.record_count
-                            : visibleEvents.length < 50
-                        }
-                        onClick={() => setOffset((n) => n + 50)}
-                      >
-                        {tr("m261")}
-                      </button>
+                                        >
+                                          {tr("ccReschedule")}
+                                        </button>
+                                      )}
+                                      {e.kind === "installment" && (
+                                        <button
+                                          onClick={() =>
+                                            onAdd({
+                                              type: "credit_stop",
+                                              event: e,
+                                            })
+                                          }
+                                        >
+                                          {tr("ccStopPlan")}
+                                        </button>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <ManagementActions
+                                      busy={command.busy}
+                                      onEdit={() => void editEvent(e)}
+                                      onDelete={() => cancelEvent(e, true)}
+                                      onCancel={() => cancelEvent(e)}
+                                      onStop={
+                                        ["purchase", "installment"].includes(
+                                          e.kind,
+                                        )
+                                          ? () => {
+                                              if (window.confirm(tr("m257")))
+                                                void command.run(
+                                                  "credit_plan_stop",
+                                                  {
+                                                    event_id: e.id,
+                                                    month: data.month,
+                                                  },
+                                                );
+                                            }
+                                          : undefined
+                                      }
+                                      stopLabel={tr("m258")}
+                                    />
+                                  )}
+                                </div>
+                              </Disclosure>
+                            )}
+                          </article>
+                        ))
+                      ) : !loading && !error ? (
+                        <Empty>{tr("m259")}</Empty>
+                      ) : null}
+                      <div className="actions">
+                        <button
+                          disabled={!offset}
+                          onClick={() => setOffset((n) => Math.max(0, n - 50))}
+                        >
+                          {tr("m260")}
+                        </button>
+                        <button
+                          disabled={
+                            repaymentState
+                              ? offset + 50 >= repaymentState.record_count
+                              : visibleEvents.length < 50
+                          }
+                          onClick={() => setOffset((n) => n + 50)}
+                        >
+                          {tr("m261")}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </section>
+                  )}
+                </section>
+              </Disclosure>
             </>
           )}
         </>

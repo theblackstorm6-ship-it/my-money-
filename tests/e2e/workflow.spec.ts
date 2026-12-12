@@ -12,7 +12,7 @@ test("salary landing, four tabs, independent months, settings and Arabic mobile 
   await expect(page.getByLabel("شهر الخطة")).toHaveValue(
     nextMonth(currentMonth()),
   );
-  await expect(page.locator(".salary-hero h1")).toContainText("٨٬٠٠٠٫٠٠");
+  await expect(page.locator(".salary-hero h1")).toContainText("٨٬٠٠٠");
   const month = await page.getByLabel("شهر الخطة").inputValue();
   await page.getByRole("button", { name: "الشهر التالي", exact: true }).click();
   await expect(page.getByLabel("شهر الخطة")).toHaveValue(nextMonth(month));

@@ -137,7 +137,7 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
       })
       .click();
   await expect(
-    page.getByRole("button", { name: /عرض سجل العمليات/ }),
+    page.getByRole("button", { name: /عرض سجل العمليات/, includeHidden: true }),
   ).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".event-line")).toHaveCount(0);
   await due("الشراء الثاني")
@@ -247,6 +247,9 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
     result.events.filter((e: { kind: string }) => e.kind === "repayment"),
   ).toHaveLength(4);
   expect(result.unallocated_minor).toBe("500");
+  await revealControl(
+    page.getByRole("button", { name: /عرض سجل العمليات/, includeHidden: true }),
+  );
   await page.getByRole("button", { name: /عرض سجل العمليات/ }).click();
   await page
     .getByLabel("نوع العملية", { exact: true })
@@ -268,6 +271,7 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   const recorded = page.locator(
     `.recorded-repayments article[data-payment-id="${payment}"]`,
   );
+  await revealControl(recorded);
   await expect(recorded).toBeVisible();
   const original = (await state()).events.find(
     (e: { id: string }) => e.id === payment,
@@ -323,6 +327,7 @@ test("per-purchase and installment repayments, bulk allocations, retry, reload, 
   await page.reload();
   await page.getByLabel("شهر الخطة", { exact: true }).fill(today.slice(0, 7));
   await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  await revealControl(recorded);
   await expect(
     page.locator(`.recorded-repayments article[data-payment-id="${payment}"]`),
   ).toContainText("السداد ملغي");

@@ -25,7 +25,18 @@ export function money(minor: number | bigint): string {
     minimumIntegerDigits: 2,
     useGrouping: false,
   }).format(abs % 100n);
+  // Whole pounds read cleaner without ".00"; piasters are shown when present.
+  const whole_only = abs % 100n === 0n;
   return parts
-    .map((p) => (p.type === "fraction" ? fraction : p.value))
+    .filter(
+      (p) => !(whole_only && (p.type === "decimal" || p.type === "fraction")),
+    )
+    .map((p) =>
+      p.type === "fraction"
+        ? fraction
+        : p.type === "currency"
+          ? p.value.replace(/\.$/, "")
+          : p.value,
+    )
     .join("");
 }

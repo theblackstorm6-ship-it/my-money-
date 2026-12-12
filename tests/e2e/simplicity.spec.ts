@@ -87,7 +87,7 @@ test("card primary shows three distinct decisions and one remaining amount per d
   await expect(item.locator("dl")).not.toBeVisible();
   await expect(page.locator(".event-line")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: /عرض سجل العمليات/ }),
+    page.getByRole("button", { name: /عرض سجل العمليات/, includeHidden: true }),
   ).toHaveAttribute("aria-expanded", "false");
   await item.getByRole("button", { name: "سداد", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -186,18 +186,21 @@ test("014 users keep real credit/remaining and correction tools without invented
   });
   await login(page);
   await expect(
-    page.locator(".home-methods > div").nth(0).locator("strong"),
+    page.locator(".home-methods > div").nth(1).locator("strong"),
   ).toHaveText("—");
   await expect(
-    page.locator(".home-methods > div").nth(1).locator("strong"),
+    page.locator(".home-methods > div").nth(2).locator("strong"),
   ).toHaveText("—");
   await expect(page.getByTestId("home-credit-line")).toContainText(
     "منها مستحقات كريديت",
   );
-  await expect(page.getByTestId("home-credit-line")).toContainText("٣٠٠٫٠٠");
-  await expect(page.getByTestId("home-credit-line")).toContainText("٢٥٠٫٠٠");
+  await expect(page.getByTestId("home-credit-line")).toContainText("٣٠٠");
+  await expect(page.getByTestId("home-credit-line")).toContainText("٢٥٠");
   await expect(page.getByText(/توزيع الكاش والديبت يحتاج تحديث/)).toBeVisible();
   await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  await revealControl(
+    page.getByRole("button", { name: /عرض سجل العمليات/, includeHidden: true }),
+  );
   await expect(
     page.getByRole("button", { name: /عرض سجل العمليات/ }),
   ).toBeVisible();
@@ -215,7 +218,7 @@ test("an unallocated recorded repayment is explained and allocated, never re-rec
   await page.getByRole("button", { name: "البطاقات", exact: true }).click();
   const notice = page.getByTestId("credit-unallocated");
   await expect(notice).toContainText("سداد مسجّل لسه ما اتوزعش");
-  await expect(notice).toContainText("١٥٤٫٠٠");
+  await expect(notice).toContainText("١٥٤");
   await notice.getByRole("button", { name: "وزّعه", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(
@@ -233,9 +236,9 @@ test("each purchase is repaid on its own card, in full or in part, and shows wha
   const purchase = page.locator('.purchase-due[data-due-id="purchase-due"]');
   const progress = purchase.getByTestId("purchase-progress");
   await expect(progress).toContainText("اتدفع");
-  await expect(progress).toContainText("٥٠٫٠٠");
+  await expect(progress).toContainText("٥٠ ج.م");
   await expect(progress).toContainText("الباقي");
-  await expect(progress).toContainText("١٠٠٫٠٠");
+  await expect(progress).toContainText("١٠٠ ج.م");
   await expect(
     purchase.getByRole("button", { name: "سداد", exact: true }),
   ).toBeVisible();

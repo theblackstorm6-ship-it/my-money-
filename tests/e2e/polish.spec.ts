@@ -119,6 +119,6 @@ test("monthly review renders the post-reset empty snapshot without writing demo 
   await expect(review).toBeVisible();
   await expect(review).toContainText("المخطط منفصل عن الدفع المؤكد");
   for (const value of await review.locator("dd").allTextContents())
-    expect(value).toContain("٠٫٠٠");
+    expect(value).toContain("٠");
   expect(writes).toHaveLength(0);
 });

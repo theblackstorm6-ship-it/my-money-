@@ -93,6 +93,34 @@ export function SmartAdd({
     ["wish_create", tr("m333")],
   ];
 
+  function applyTemplate(id: string, form: HTMLFormElement) {
+    const selected = obligationTemplates.find((t) => t.id === id);
+    setTemplate(id);
+    if (!selected) return;
+
+    if (selected.id === "repayment" || selected.id === "installment") {
+      setType(
+        data.profiles.length
+          ? selected.id === "repayment"
+            ? "credit_repay"
+            : "credit_installment"
+          : "credit_configure",
+      );
+      setChannel("debit");
+      return;
+    }
+    (form.elements.namedItem("title") as HTMLInputElement).value =
+      selected[getLanguage()];
+    const recurring = form.elements.namedItem(
+      "recurring",
+    ) as HTMLInputElement | null;
+    if (recurring) recurring.checked = selected.recurring;
+    setMethod("cash");
+    setChannel(selected.channel);
+    setEmoji(templateIcon(selected.id));
+    setDuplicateSignature("");
+    setDuplicateApproved(false);
+  }
   const [channel, setChannel] = useState(
     ["pay", "payment_edit", "legacy_settle"].includes(intent.type)
       ? intent.payment?.payment_channel === "cash" ||
@@ -645,7 +673,6 @@ export function SmartAdd({
       <div className="sheet-handle" />
       <div className="section-head">
         <div>
-          <span className="eyebrow">MY MONEY</span>
           <h2 id="smart-heading">{heading}</h2>
         </div>
         <button
@@ -676,30 +703,68 @@ export function SmartAdd({
           "journal_edit",
           "legacy_contract_edit",
         ].includes(type) && (
-          <label className="operation-select">
-            {tr("m352")}
-            <select
-              aria-label={tr("m352")}
-              value={type}
-              onChange={(e) => {
-                setType(e.target.value);
-                setError("");
-              }}
+          <>
+            <div
+              className="quick-types"
+              role="group"
+              aria-label={tr("qtGroup")}
             >
-              {operations
-                .filter(
-                  ([v]) =>
-                    data.profiles.length ||
-                    !v.startsWith("credit_") ||
-                    v === "credit_configure",
-                )
-                .map(([v, t]) => (
-                  <option key={v} value={v}>
-                    {t}
-                  </option>
-                ))}
-            </select>
-          </label>
+              {(
+                [
+                  ["obligation", "qtObligation"],
+                  ["income", "qtIncome"],
+                  ...(data.profiles.length
+                    ? [
+                        ["credit_purchase", "qtCreditPurchase"],
+                        [
+                          data.repayment_version === 14
+                            ? "credit_allocate"
+                            : "credit_repay",
+                          "qtCardRepay",
+                        ],
+                      ]
+                    : []),
+                ] as [string, Parameters<typeof tr>[0]][]
+              ).map(([v, label]) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={type === v}
+                  className={type === v ? "chip selected" : "chip"}
+                  onClick={() => {
+                    setType(v);
+                    setError("");
+                  }}
+                >
+                  {tr(label)}
+                </button>
+              ))}
+            </div>
+            <label className="operation-select">
+              {tr("m352")}
+              <select
+                aria-label={tr("m352")}
+                value={type}
+                onChange={(e) => {
+                  setType(e.target.value);
+                  setError("");
+                }}
+              >
+                {operations
+                  .filter(
+                    ([v]) =>
+                      data.profiles.length ||
+                      !v.startsWith("credit_") ||
+                      v === "credit_configure",
+                  )
+                  .map(([v, t]) => (
+                    <option key={v} value={v}>
+                      {t}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </>
         )}
       {type === "credit_allocate" ? (
         <PurchaseRepaymentForm
@@ -753,6 +818,29 @@ export function SmartAdd({
           onChange={() => setRecurringPreview(null)}
         >
           <fieldset disabled={busy} className="smart-fields">
+            {["obligation", "contribution", "optional"].includes(type) &&
+              !intent.item && (
+                <div
+                  className="template-chips"
+                  role="group"
+                  aria-label={tr("qtTemplates")}
+                >
+                  {obligationTemplates.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={template === t.id ? "chip selected" : "chip"}
+                      aria-pressed={template === t.id}
+                      onClick={(e) =>
+                        applyTemplate(t.id, e.currentTarget.form!)
+                      }
+                    >
+                      <Icon name={templateIcon(t.id)} size={16} />
+                      {t[getLanguage()]}
+                    </button>
+                  ))}
+                </div>
+              )}
             {["obligation", "contribution", "optional"].includes(type) && (
               <Disclosure label={tr("obligationTemplates")}>
                 {["obligation", "contribution", "optional"].includes(type) && (
@@ -762,40 +850,9 @@ export function SmartAdd({
                       <select
                         aria-label={tr("obligationTemplates")}
                         value={template}
-                        onChange={(e) => {
-                          const selected = obligationTemplates.find(
-                            (t) => t.id === e.target.value,
-                          );
-                          setTemplate(e.target.value);
-                          if (!selected) return;
-                          const form = e.currentTarget.form!;
-                          if (
-                            selected.id === "repayment" ||
-                            selected.id === "installment"
-                          ) {
-                            setType(
-                              data.profiles.length
-                                ? selected.id === "repayment"
-                                  ? "credit_repay"
-                                  : "credit_installment"
-                                : "credit_configure",
-                            );
-                            setChannel("debit");
-                            return;
-                          }
-                          (
-                            form.elements.namedItem("title") as HTMLInputElement
-                          ).value = selected[getLanguage()];
-                          const recurring = form.elements.namedItem(
-                            "recurring",
-                          ) as HTMLInputElement | null;
-                          if (recurring) recurring.checked = selected.recurring;
-                          setMethod("cash");
-                          setChannel(selected.channel);
-                          setEmoji(templateIcon(selected.id));
-                          setDuplicateSignature("");
-                          setDuplicateApproved(false);
-                        }}
+                        onChange={(e) =>
+                          applyTemplate(e.target.value, e.currentTarget.form!)
+                        }
                       >
                         <option value="">{tr("templateChoose")}</option>
                         {obligationTemplates.map((t) => (
@@ -1091,7 +1148,6 @@ export function SmartAdd({
                 <CalendarField
                   label={tr("m062")}
                   name="start_date"
-
                   defaultValue={contract?.start_date}
                   required
                 />
@@ -1406,7 +1462,6 @@ export function SmartAdd({
               <CalendarField
                 label={tr("m388")}
                 name="date"
-
                 defaultValue={cairoDate()}
                 max={cairoDate()}
                 required
@@ -1423,7 +1478,6 @@ export function SmartAdd({
               <CalendarField
                 label={tr("m389")}
                 name="first_due"
-
                 required={type === "credit_opening" && !legacyId}
                 defaultValue={undefined}
               />
@@ -1511,7 +1565,6 @@ export function SmartAdd({
                     <CalendarField
                       label={tr("m400")}
                       name="opening_due"
-
                       defaultValue={month + "-01"}
                       required
                     />

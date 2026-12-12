@@ -80,18 +80,18 @@ export function Budget({
             {tr("bgCardRepaymentWarning")}
           </p>
         )}
-        <p>
+        <p className="tile-meta">
+          <span className="badge">
+            {item.cancelled
+              ? tr("m204")
+              : BigInt(item.remaining_minor) > 0n
+                ? tr(BigInt(item.settled_minor) > 0n ? "paPartial" : "paUnpaid")
+                : tr("m195")}
+          </span>{" "}
           {formatDate(item.due_date)} ·{" "}
           {methodName(item.method, item.payment_channel)} ·{" "}
           {item.recurring ? tr("m196") : tr("m197")}
         </p>
-        <span className="badge">
-          {item.cancelled
-            ? tr("m204")
-            : BigInt(item.remaining_minor) > 0n
-              ? tr(BigInt(item.settled_minor) > 0n ? "paPartial" : "paUnpaid")
-              : tr("m195")}
-        </span>
         {BigInt(item.settled_minor) > 0n &&
           BigInt(item.remaining_minor) > 0n && (
             <small>

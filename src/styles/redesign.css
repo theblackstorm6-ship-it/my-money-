@@ -1,0 +1,241 @@
+/* 3.12 redesign: compact header and month, remaining first, one accent colour,
+   compact budget rows, card chips, chip-based quick add. Presentation only. */
+
+/* One accent across the app (light/dark); no green leftovers. */
+:root {
+  --accent: #2563eb;
+}
+[data-theme="dark"] {
+  --accent: #8cb4ff;
+}
+.empty > span {
+  color: var(--accent);
+  opacity: 0.45;
+}
+
+/* Smaller header so the figures are visible without scrolling. */
+.salary-header {
+  padding-block: 6px 0;
+  min-height: 0;
+}
+.salary-header .logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  font-size: 1.3rem;
+}
+.salary-header .brand {
+  min-height: 40px;
+  gap: 8px;
+}
+.header-actions .icon-button {
+  width: 36px;
+  min-height: 36px;
+}
+.header-actions .icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* One localized month line; the native picker opens when tapping it. */
+.workspace-heading {
+  margin-block: 0.25rem 0.75rem;
+}
+.month-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  border-radius: 14px;
+  padding: 0 4px;
+}
+.month-switch .month-pick {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-block-size: 40px;
+  cursor: pointer;
+}
+.month-switch .month-name {
+  flex-basis: auto;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.month-switch .month-pick input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  opacity: 0;
+  cursor: pointer;
+}
+.month-switch button {
+  min-height: 40px;
+}
+
+/* Home: Remaining is the first, full-width figure; Cash and Debit below it. */
+.home-methods {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.home-methods > .home-primary {
+  grid-column: 1 / -1;
+  order: -1;
+}
+.home-metric strong,
+.home-metric.home-primary h1 {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.home-metric.home-primary h1 {
+  font-size: clamp(2rem, 10vw, 2.6rem);
+}
+.home-metric:not(.home-primary) strong {
+  font-size: clamp(1.15rem, 5vw, 1.5rem);
+}
+@media (min-width: 760px) {
+  .home-methods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-methods > .home-primary {
+    grid-column: 1 / -1;
+  }
+}
+.next-payment .notification-line + .notification-line {
+  border-block-start: 1px solid var(--line);
+}
+
+/* Money never splits across lines. */
+.budget-tile strong,
+.due-line strong,
+.due-line b,
+.notification-line b,
+.purchase-due .due-line strong {
+  white-space: nowrap;
+}
+
+/* Budget: compact row — name and amount, one meta line with status, actions. */
+.budget-tile {
+  padding: 12px 14px;
+  gap: 10px;
+  align-items: flex-start;
+}
+.budget-tile .item-emoji {
+  inline-size: 36px;
+  block-size: 36px;
+}
+.budget-tile .section-head {
+  margin: 0;
+  align-items: baseline;
+}
+.budget-tile h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.budget-tile .tile-meta {
+  margin: 2px 0 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.budget-tile .tile-meta .badge {
+  font-size: 0.72rem;
+  padding: 1px 8px;
+  margin-inline-end: 4px;
+}
+.budget-tile .row-actions {
+  margin-block-start: 4px;
+  gap: 6px;
+  align-items: center;
+}
+.budget-tile .row-actions .primary {
+  padding: 6px 16px;
+  min-height: 36px;
+}
+.budget-tile .item-notes {
+  margin-block: 2px;
+}
+
+/* Cards: card choice as compact chips. */
+.card-selector {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-block-end: 2px;
+}
+.card-with-notes {
+  flex: 0 0 auto;
+}
+.card-choice {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+.credit-actions {
+  display: flex;
+  gap: 8px;
+}
+.credit-actions > button:first-child {
+  flex: 1;
+}
+.cards-more > summary {
+  font-weight: 600;
+}
+
+/* Smart Add: quick type chips and visible templates. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: inherit;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.chip.selected,
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
+  font-weight: 700;
+}
+.quick-types {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-block: 8px;
+}
+.quick-types .chip {
+  justify-content: center;
+  border-radius: 14px;
+  min-height: 44px;
+}
+.operation-select {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.template-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-block: 4px 8px;
+  scrollbar-width: none;
+}
+.template-chips::-webkit-scrollbar {
+  display: none;
+}
+.smart-dialog .operation-select {
+  background: none;
+  padding: 0;
+  margin-block: 4px 8px;
+}
+.smart-dialog .operation-select select {
+  min-height: 40px;
+  font-size: 0.9rem;
+}

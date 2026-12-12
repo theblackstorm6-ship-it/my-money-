@@ -42,7 +42,7 @@ test("legacy browser forecasts stay intact and are not used as synced salary tru
   );
   await salaryFixture(page);
   await login(page);
-  await expect(page.locator(".salary-hero h1")).toContainText("٨٬٠٠٠٫٠٠");
+  await expect(page.locator(".salary-hero h1")).toContainText("٨٬٠٠٠");
   expect(
     await page.evaluate(() =>
       JSON.parse(localStorage.getItem("my-money:salary-forecast:v1")!),
