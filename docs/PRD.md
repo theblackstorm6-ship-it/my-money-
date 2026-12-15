@@ -1,82 +1,117 @@
-# My Money — implemented requirements and design decisions
+# Current direction — release 3.9.0
 
-Version: application 2.0.0. Scope: the user's Phase 1 requirements and subsequent Phases 2–5 list in this conversation. The user confirmed that the original approved PRD was created in ChatGPT, and instructed us to use that phase list as the current scope. Unprovided details below are implementation choices requiring review, **not additional approved requirements**.
+[Recurring edit scopes](RECURRING-EDIT-SCOPES.md) supersedes the earlier month-default recurring editor. Three visible scopes, Forward default, two explicit future-override policies, server-backed impact preview and atomic confirmation protect all history and paid/completed records. Entire series means eligible current/future months; every prior Cairo month is preserved. Optional category is stored independently. This release never resets user data; historical reset instructions do not authorize a reset for this task.
 
-## Product constraints
+# Current direction — release 3.8.0
 
-Private single-user Arabic RTL PWA; EGP; Africa/Cairo calendar boundaries; integer minor-unit financial storage; React/TypeScript/Vite/Tailwind; Supabase Auth and PostgreSQL. Existing authorization allowlist and owner RLS are preserved. Financial journals are balanced, append-only through client permissions, and posted atomically by backend RPCs. New schemas use incremental migrations; no production reset, deletion, auth replacement or browser-only financial database is introduced.
+[Product polish and reset specification](FINAL-POLISH-RESET.md) adds 168 bundled icons, bilingual category/search/recent choices, 12 explicit-confirmation templates, monthly review and nonblocking duplicate advice. Icon/category persistence reuses the existing emoji identifier; categories are derived from the chosen icon. Cash/Debit/Credit planning, effective-dated rules, notes and the accounting model remain unchanged. The owner explicitly authorizes deleting all of their financial records only after a verified deployment. Hosted deletion is pending manual administrator execution, never inferred from publishing SQL. No migration 013 or new association system is introduced.
 
-## Phase 1 retained
+# Current direction — release 3.7.0
 
-Cash, Bank and credit-card accounts; opening balances; income, expenses and transfers; server-derived balances and history; light/dark themes; five-tab shell and Settings; PWA shell caching excludes financial APIs. All original ledger tests continue running before the new migration tests. An existing committed owner/account/journal sentinel is checked after each upgrade to verify preservation of Phase 1 data.
+The app is a salary and obligations planner, not a replacement expense tracker. [Salary-planner implementation and migration 012](SALARY-PLANNER.md) supersedes the everyday wallet/account/transfer workflows described in earlier sections. Cash, Debit and Credit are payment methods. Existing accounts and historical ledger APIs remain for compatibility, with read-only journal history in Settings. New confirmations can use internal non-asset method clearing, without opening balances or fabricated funding. No existing financial rows, Auth or integration settings are rewritten by this migration. Native calendar selection derives recurring billing days/month offsets and shows the selected weekday in Arabic/English. This remains subject to actual iPhone OS picker behavior.
 
-## Phase 2 — monthly planner and hybrid budgets
+# My Money — current implemented requirements
 
-Implemented in `plan_items`, `plan_events`, `plan_balances`, `plan_command` and the Planner UI.
+Application 3.3.0. Current scope is the user's **Full App Redesign & Implementation** request. It supersedes the former expense-tracker navigation and manual month rollover. Earlier accounting/integration structures remain available; unprovided policies below are implementation choices, not additional approved requirements.
 
-- Monthly requirements, expected income, planned purchases, due dates and three priority levels.
-- Direct Expense: payments recognize expense; unpaid amounts remain dated obligations.
-- Tracked Envelope: individual expenses reduce the tracked budget; no money is moved merely by allocating a budget.
-- Funded Envelope: funding reserves existing cash without an expense or artificial account transfer. Spending posts a real expense and consumes the reserve; funds can be released explicitly.
-- Partial payments/receipts, remaining amounts, explicit close action and all-month overdue display.
-- Explicit monthly rollover creates one next occurrence per prior item, clamps due days to month end, and keeps the recurring base separate from carried capacity.
-- Tracked capacity carries forward; funded envelopes transfer only their unspent funded reserve. Old direct arrears remain in the original month. Rollover does not fabricate a payment or duplicate reserve.
-- Backend checks amount limits, budget overpayment/overfunding, reserve availability and ownership; idempotency and per-user serialization apply.
+## Product and persistence
 
-Database tests cover partial payments, funding versus expense recognition, reserve preservation, duplicate rollover, recurrence not compounding surplus, overdue obligations, tracked purchases/priorities, overfunding and unauthorized access. Mobile browser tests exercise create/fund/spend controls using isolated HTTP fixtures.
+Salary Forecast & Credit Card Planner; Arabic RTL, iPhone-first, four tabs (Home, Budget, Cards, Wishlist), persistent central Add, header Settings and due notifications, light/dark themes, safe-area spacing and native modal forms. Home opens next month in Africa/Cairo; every month has an independent surplus. Existing PWA manifest/service-worker/standalone configuration remains. No financial API response is precached.
 
-## Phase 3 — financial obligations
+Existing Supabase project, login, authorized owner, environment contract, RLS model, ledger and repository are preserved. Migration 006 is additive. All important planner/card state lives in owner-scoped PostgreSQL tables; authenticated clients cannot write those tables directly. Commands use existing per-user transaction locking and idempotent operation requests. Actual balances come from the ledger, not browser arithmetic.
 
-Implemented in `obligations`, `payment_schedules`, `obligation_payments`, `card_statements`, their balance views, `obligation_command` and Accounts → obligations UI.
+## Forecast and monthly budget
 
-- Credit purchases/fees use the existing Expense form with a card as source. Card repayment uses cash/bank → card transfer, reducing liability without another expense.
-- Non-overlapping statement periods capture a ledger-derived closing balance. Payments already included in closing are excluded from later-payment deductions, including same-day snapshot/payment cases.
-- Debt borrowing/lending and principal repayment/collection move between cash and dedicated liability/receivable accounts, without inflating income/expense.
-- Existing principal balances offset equity; they do not fabricate a new cash receipt, loan advance or historic expense.
-- Installment purchases recognize the total agreed expense/liability at origination; schedules divide the total exactly into integer amounts, with any remainder on the final installment. Repayment reduces principal only.
-- Associations (الجمعيات) have monthly contribution schedules and one nominated payout period. Contributions/payouts move through a dedicated balance-sheet account. An early payout produces a negative position representing remaining contribution liability.
-- Partial settlement, due/overdue schedules, overpayment prevention, independent owner RLS and atomic origination + schedule creation.
+- Income: recurring base salary, one-month overrides, bonuses/incentives/additional income, expected versus manually confirmed actual receipt, including a zero receipt without a false journal. Estimates remain available after confirmation.
+- Obligations: recurring/one-time, essential/optional, individual emojis, Cash/Visa/Credit methods, virtual future occurrences, month-only overrides and effective-dated forward versions. Distinct same-title items retain separate identities.
+- Partial payments leave a remainder; Paid displays receipts and permits compensating reversals. Paid-month snapshots freeze history. Cash spending above estimate is allowed and reduces the forecast by actual spending; the estimate is retained.
+- `remaining salary = effective income − effective essential cash costs − effective optional cash costs − card commitments due this month`.
+- `effective income/cash cost = actual paid/received + expected amount not yet settled`. Confirming income settles the whole expected income item at the entered actual amount. A cash partial expense settles its amount; an overrun settles the remaining estimate and retains the larger actual cost.
+- Card commitments include already paid and unpaid amounts in their original due month. Card repayment reduces outstanding debt without increasing forecast salary. No cash-asset balance or previous surplus is silently added to salary.
+- Global optional buffer reduces safe-to-spend. An unconfigured pre-existing card liability makes safe-to-spend unknown until reviewed. Unknown values are never presented as zero.
+- Overdue items remain in their original month and appear separately; they are not deducted again in a later month's forecast. Upcoming seven-day and overdue notifications are in-app, not push messages.
 
-Database tests cover debts, receivables, installment rounding/month ends, expense recognition once, association positions, card purchases/repayments/statements, rollback and RLS. Browser contract tests exercise obligation creation/partial settlement and card controls.
+## Cards and statements
 
-## Phase 4 — dashboard and reports
+Multiple manual profiles: bank/name, limit, current available credit on first configuration, closing day, due day, due-month offset, opening debt due date, advance fixed fees/percentage and known interest. No bank integrations or automatic interest assumptions.
 
-`finance_report` calculates all financial totals in PostgreSQL and returns exact text minor units. Browser display uses bigint; client totals never become ledger state.
+- Inclusive statement cutoff: a purchase on closing day belongs to that statement; later purchases belong to the next one. Due day is clamped to the actual month's end, then the configured offset applies. A due date before purchase is rejected. Manual first-due overrides are supported.
+- Visa means a single card charge; Credit means installments on the selected card. No inference from card brand or Notion labels is made.
+- Purchases recognize an expense/liability once; equal installment schedules use integer division with remainder in the last installment. Repayment is cash→card transfer, never another expense.
+- Availability is credit limit plus signed server ledger balance. Editing billing rules/limit does not overwrite current debt, payments or existing posted schedules. Future virtual purchases use current rules.
+- Initial used credit is an equity-offset opening liability, not new spending. Unallocated opening debt stays visible and due once. Existing installments can be allocated from it without a new expense. Explicit links to old installment contracts reclassify their remaining liability, copy original unpaid dates, exclude the duplicate old projection and block payment through the old API until the mapping is reversed.
+- Recording a planned card purchase creates the real purchase and replaces its virtual forecast. An already recorded same-card/same-amount purchase may be linked instead, with no second journal. Reversing an accidental link unlinks the plan and preserves that pre-existing purchase.
+- Repayments allocate oldest dues first, including nominated opening debt. Partial/full repayments preserve original monthly commitments and paid history. Excess repayment requires explicit acknowledgement and becomes issuer credit, not income.
+- Refunds reduce unpaid dues first; already paid installments remain fixed. Excess refund becomes issuer credit that offsets future unpaid card dues. Refunds never become salary income.
+- Corrections adjust remaining future installments only, preserving paid and prior-due portions. Original rows remain, with reschedule applications and appended schedules. Principal changes create the appropriate ledger delta. Opening allocations permit rescheduling but not changing principal.
+- Cancellation uses inverse journals, including separate advance principal/fee journals and linked corrections. Dependent refunds must be reversed first. Repayments already made remain real cash payments/issuer credits. No financial record is deleted.
+- Advances increase cash and card principal; configured fees/known interest recognize expense separately. No assumed 55-day grace or automatic compounding.
+- Existing statement snapshots/reporting remain available in Settings; reversal-aware views preserve old integrations. New dues are the authoritative planner schedule, not a claim of bank reconciliation.
 
-- Current cash, card liabilities, personal/installment principal, receivables, association net position and net worth. Positive card issuer credits are included as assets in net worth, but not as liquid cash in Safe to Spend.
-- Safe to Spend = current cash − full outstanding card liability − all funded reserves − unfunded priority 1/2 requirements/purchases due by current month end − unpaid principal/contribution schedules due by current month end. Expected income is not confirmed available cash. Negative values are shown rather than clamped away.
-- Selected-month expected versus actual income/expense and accounting surplus/deficit. Actual expense comes from expense ledger entries, so loan proceeds, envelope funding, principal repayments and association flows are excluded.
-- Six-month UI cash forecasts include remaining planned income/expense, principal/association schedules, and the latest ungenerated recurring base. All current card liability is conservatively assigned to the first forecast month. Forecasts are labeled assumptions rather than balances.
-- Daily recognized income/expense and paginated monthly journal details. Aggregates cover the entire database period, independent of the 100-row detail page.
-- Current balances are explicitly dated separately from historical selected-month results. Views refresh after confirmed financial mutations without discarding open module state.
+## Wishlist and Smart Add
 
-Database tests verify exact safe-to-spend components, net worth, principal exclusion, surplus, recurrence forecasts, pagination and authorization.
+Wishlist drafts do not affect plans. Read-only scenarios choose month, amount, cash/single-charge/installments, card and periods, and return effects for every resulting due month. Explicit approval saves those choices as an optional plan only. Unapprove is allowed only after any related payment is reversed.
 
-## Phase 5 — imports, backups and completion
+Central Add reuses existing account/command/recovery logic and exposes only relevant fields: salary/additional income, obligation/optional plan, account, card configuration, purchase/installments, advance, repayment, existing opening allocation, wishlist, refunds/corrections/cancellation and buffer via contextual actions. Native dialog supports focus management and mobile scrolling.
 
-- Notion access was read-only. The active Monthly Supplies saved view yielded 14 candidates; no pagination remained. Real source data is stored only in a private workspace review artifact outside the Git repository.
-- Settings accepts a versioned review JSON file. Each row starts unselected. The user can correct title, EGP amount, month, due date, type, mode, priority and recurrence, and must explicitly acknowledge review.
-- A reviewed batch is persisted separately from plans; a second explicit Apply action creates only planning records. Source-row/month keys prevent duplicates. Changed mappings of an already-imported source fail atomically instead of silently overwriting it. Importing does not manufacture historic financial journals, balances, payments or credit liabilities.
-- Full owner-scoped JSON export includes all domain tables, immutable IDs and schema version, with SHA-256 integrity verification. CSV transaction export quotes content and neutralizes spreadsheet formula injection.
-- Restore preview checks version, checksum and owner. The server independently checks SHA-256 and ownership, then appends missing records atomically; existing differing IDs cause a conflict and nothing is overwritten/deleted. Journal/schedule/envelope/domain integrity is checked. Auth users, allowlists, passwords and login sessions are never restored/exported.
-- Durable uncertain-request recovery stores only an opaque request UUID/RPC name locally. On reopen, the server serializes resolution with financial writes: committed requests are confirmed; uncommitted keys are tombstoned, so late requests cannot subsequently post. New operations are blocked until the pending key is resolved. No financial payload is persisted in browser storage by this recovery mechanism.
-- New screens retain RTL, mobile tables, accessible labels, light/dark styling, error/loading/empty states and offline write prevention. Automated tests include complete module form paths and recovery after a dropped committed response.
+## Data preservation and backups
 
-## External completion gates
+Migration 006 creates salary rules/overrides/preferences/payments/wishlist and card profiles/events/dues/applications plus journal reversal links. Existing plans are mirrored by parent-chain identity; legacy payments remain linked. Old contracts, journal history, reporting and reviewed Notion import/export are retained under Settings. New reviewed legacy imports feed the planner through a server trigger. No real Notion import was performed.
 
-The code path for Notion review/apply is implemented and tested with synthetic records. **The 14 real Notion candidates have not been reviewed/applied to hosted Supabase.** Their formula-derived Total Value and currency semantics were not resolvable through the available connector. Candidate Sale Price is explicitly provisional, not silently assumed authoritative. Cash/Visa status is preserved as a review hint, not converted into duplicate expenses/debts.
+Version 6 JSON backup includes all old/new domain rows with checksum, preview, explicit acknowledgement, owner verification and atomic append-only restore. Version 5 restore remains supported and synchronizes old plans. Conflicting IDs are rejected, never overwritten. Application backup excludes Auth credentials/administrative provisioning; PostgreSQL backup is required for full recovery. Old browser-only forecast data remains downloadable for review, not silently promoted to financial truth.
 
-New migrations have been tested locally; there is no administrative connection to apply them to the existing hosted Supabase project here. Hosted Auth/PostgREST integration and real-device behavior remain unverified. No deployment/hosting/domain/iPhone-installation work is part of this development task.
+## Decisions and acceptance still requiring owner review
 
-## Decisions requiring owner review
+1. Confirm each bank's closing/due offset, holiday handling and first installment date. The current rule uses calendar days, not bank business-day calendars; explicit overrides handle exceptions.
+2. Confirm your preferred meaning of Visa/Credit, the global buffer and FIFO repayment allocation. Multiple salaries should use additional recurring income; base salary has one active identity.
+3. Review pre-existing available credit, opening due date and whether each old installment is actually included in that card balance. Linking is explicit to avoid inventing a bank relationship.
+4. Advances use manually known fixed/percentage fees and known interest; automatic interest accrual, bank sync and push/background reminders are outside this implementation.
+5. Current actual operations cannot be future-dated; use planned obligations/wishlist for future purchases. Paid history can be reversed, then re-entered; corrections cannot rewrite previous unpaid/paid dues.
+6. Local browser drafts and Notion mappings require manual review. Existing funded-envelope history/reserves are preserved; the redesigned primary workflow is salary planning rather than envelope administration. Legacy reports use their original accounting/report policies, separate from the salary forecast formula.
+7. Apply 006 after a verified backup, then validate hosted authentication/financial workflows and physical Safari/iPhone interactions. These external checks have not been claimed as complete.
 
-1. Safe-to-spend horizon and priority policy: currently month end, priorities 1/2, all card balances due conservatively now; no expected income counted as spendable.
-2. Funded envelopes reserve global cash rather than a dedicated physical cash/bank account. Legacy ordinary spending can reduce cash beneath reserved totals; the app reports the resulting negative availability instead of preventing truthful bookkeeping. Overdrafts are permitted in ordinary asset accounts.
-3. Direct/tracked/funded payments cannot exceed their plan target. Whether to allow overspending, and how to treat unfunded target amounts on funded-envelope rollover, needs an explicit policy.
-4. Recurrence creation is an explicit rollover action; there is no scheduled background job. Closing a recurring item stops its future projection/rollover. A skipped month is not silently backfilled.
-5. Installment totals include any agreed fees at origination; there is no separate amortized interest model. Association payout equals total contributions, with no fee/default/early-exit model.
-6. Card statements are ledger snapshots, not imported bank statements or a bank reconciliation service. Bank reconciliation, refunds/reversal classification and dispute handling require further decisions.
-7. Before importing Notion: confirm EGP, Sale Price versus Total Value/quantity, which Visa entries represent existing card liability, whether completed historical rows should be brought in, and recurrence/category mappings. Do not import the same economic event both as a planned cash expense and an independent financed obligation without reconciling the plan.
-8. Backup restoration is same-Auth-UUID, same-schema, append-only; it intentionally does not overwrite a changed live plan or migrate ownership to a new Auth UUID. Backup files contain private plaintext financial data.
+## User-testing amendment — 18 November 2026
 
-These decisions are surfaced for review; this document does not claim conformance to unprovided details of the original ChatGPT PRD.
+Migration 007 adds server-backed card visibility, nullable account/archive and wish/contract cancellation metadata, dedicated income reconciliation/history, safe month deletion/forward cancellation and correction actions. Confirmed journals remain as reversals/replacements; no actual hosted rows are silently removed. Expected income is labelled separately from income after actual receipt confirmation. Legacy collections remain identifiable separately from salary. Cards are optional, hidden navigation preserves central Add and can be restored, and closure is gated on settled balances/dues/plans. Backups use version 7 with restore compatibility for 5/6/7. See USER-TESTING-FIXES.md for the income diagnostic and exact local verification. The real source of the reported extra 4,000 EGP requires owner-scoped diagnostic results; it has not been guessed.
+
+## Universal lifecycle update (008)
+
+All financial rows expose Edit, Delete and Cancel/Stop actions. Drafts can be removed; confirmed money requires append-only reversal/correction. Recurring income and expense plans support month-only/forward edits, one-month cancellation, stopping from a selected month, restoring one occurrence and undoing a stop. Paid rows remain manageable. Forecasts include retained actuals and exclude cancelled unpaid portions.
+
+Association contributions are ordinary recurring obligations; payouts are independent income. Historical associations are normalized through a compatibility adapter without changing journals or creating a new association system. Actual installment cancellation requires a real refund/cancellation and reconciles liability; stopping a forecast cannot erase a loan. Wishlist changes synchronize approved plans while preserving paid history. Schema8 backups retain lifecycle metadata and accept prior supported backups. See [implementation and manual test instructions](UNIVERSAL-LIFECYCLE.md).
+
+The 008 report adapter replaces old plan-based projections with managed salary snapshots, while retaining ledger actuals/net worth and pagination. Cashflow projects unpaid amounts only, includes prior overdue costs once, and honors stops/overrides across all report months. Salary Safe to Spend is explicitly distinguished from current cash and accounting expense recognition. Unknown card schedules have unavailable projected balances.
+
+## Bilingual UI, payment allocation and controlled cleanup (009)
+
+Arabic remains the default; English uses LTR, localized Cairo dates, numbers and exact EGP currency. A complete typed message catalog covers Smart Add, settings, old ledger tools, confirmations, validation, recovery and empty states. Settings remember language, System/Light/Dark, a default Cash/Debit/Bank/Split channel and navigation. A coherent SVG icon system, accessible touch targets and neutral black dark surfaces modernize the existing product.
+
+Cash/Debit/Bank channels extend the existing immediate-expense method. The historical visa code remains credit: no legacy data is guessed or reclassified. Confirmed receipts retain their channel; plan edits move unpaid amounts only. Split payments use one atomic owner-locked operation with idempotency. Withdrawals are Bank→Cash transfers without another expense or automatic obligation settlement. Home allocation is server-derived, distinguishes planned/paid/outstanding, reserves credit repayments once, and labels projected salary separately from actual balances.
+
+December cleanup is an optional administrator workflow, never part of migration 009. Preview uses target month and directional relationship closure, conservatively retains December dependencies, earlier recurrence definitions, relevant complete card/contract histories, undated wishes and idempotency/settings. It provides exact proposed records and a snapshot fingerprint. Applying requires reviewed fingerprint, independently verified backup and explicit confirmation, then preserved-row/Auth/ledger checks. Hosted access is unavailable, so no actual preview counts or deletion are claimed. Full card/contract dependency retention and ambiguous undated wishes require owner review rather than heuristic deletion.
+
+### Optional notes (release 3.5.0)
+
+All supported financial entry forms include optional multiline notes. Cards and list rows show up to two lines with expansion, plus a metadata-only editor. Recurring notes support one month or the selected month forward, preserving earlier history. Notes use owner-protected Supabase persistence and version-10 JSON backups; migration 010 is required to enable writing. Existing financial calculations and authentication remain unchanged. See [UNIVERSAL-NOTES.md](UNIVERSAL-NOTES.md) for migration ordering and decisions.
+
+### Credit reliability (3.6.0)
+
+Simple card purchases and actual payments, audited edits/refunds/reversals, installment progress and merchant-confirmed termination, explicit bank statements and optional minimums, translated errors, stale-write protection and immediate data refresh. No automatic bank connection or inferred bank charges. Migration 011 adds backward-compatible APIs and nullable metadata; see [CREDIT-WORKFLOW.md](CREDIT-WORKFLOW.md) for safeguards, exact installation order, tested workflows and hosted verification limits.
+
+## Credit repayment refinement (3.10)
+
+Confirmed card payments can be internally allocated to selected purchases/individual installment dues, partially or in bulk. One real payment posts one journal; allocations never post money. Existing unallocated repayments can be explicitly allocated without another payment. The backend protects payment and due caps, owner identity, closed statements, original purchase dates and immutable recorded timestamps. History defaults to collapsed with server-side filtering and recorded/effective date sorting. The dashboard separates scheduled credit dues, due allocations, remaining plan, actual payment-month repayments and total card debt. See [precise rules and limitations](PURCHASE-REPAYMENTS.md).
+
+## Simplified planner UI (3.10.1)
+
+The primary Home screen shows income, commitments, remaining income and the next unpaid obligation. Cards show debt, remaining monthly dues and simple per-due repayment controls. Secondary accounting, statement, audit and legacy information stays in native disclosures. Smart Add keeps basic fields primary and retains mounted optional icon/recurrence/category/notes controls. Settings keeps appearance/language/text size and backup/restore primary. All existing financial commands and schema remain unchanged. See [screen audit and production reconciliation boundary](UX-SIMPLICITY.md).
+
+## Release 3.11 — funding-first Home and recorded repayments
+
+Home shows Cash, Debit/Visa including card funding, selected-month Credit dues (explicitly a subset of the funding methods) and the approved forecast's Remaining. Cash/Debit are a server-side read-only partition, including cross-month allocations; unpaid credit defaults to Debit. No extra expense is created by an actual repayment. Migration 015 is required for the new funding partition and must be reviewed/applied manually. Without it, only the two funding totals show dashes rather than guesses.
+
+Cards exposes the selected month's real recorded repayments with Edit/Cancel actions, confirmation of the selected amount/date, and preserved original history. Selected-allocation repayments retain the 014 safeguard: metadata is editable; monetary/date/funding correction uses explicit cancellation and re-entry. No payment is cancelled automatically, including the reported approximately EGP 155. Production classification requires bank evidence and the optional read-only diagnostic. Closed statement originals remain unchanged.
+
+## Release 3.11.1 — unpaid-first occurrence lists
+
+Home, Budget, Cards and Income prioritize outstanding occurrences by due date, with overdue dates first and stable ID ties. Completed occurrences remain in a collapsed bilingual section with a count; cancelled items are separate. Partial amounts show the backend remainder. Credit installment dues and recurring months retain independent completion. Existing post-command refresh handles paid/reversed transitions without reload, and histories/notes/edit/correction controls remain available. This is frontend-only and adds no SQL migration.

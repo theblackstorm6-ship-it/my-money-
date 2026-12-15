@@ -1,3 +1,5 @@
+import { ItemNotes, NotesField } from "../../components/ui/ItemNotes";
+import { t as tr, formatDate } from "../../lib/i18n";
 import { useState } from "react";
 import { useRows, useCommand } from "../../hooks/useRows";
 import type { Account } from "../../types";
@@ -12,6 +14,7 @@ export type Obligation = {
   balance_minor: string;
   amount_minor: number;
   periods: number;
+  cancelled_at?: string | null;
 };
 export type Schedule = {
   id: string;
@@ -33,12 +36,7 @@ export type Statement = {
   closing_minor: string;
   remaining_minor: string;
 };
-const kindNames: Record<string, string> = {
-  debt: "دين عليّ",
-  receivable: "مستحق لي",
-  installment: "تقسيط",
-  association: "جمعية",
-};
+
 export function Obligations({
   accounts,
   onRefresh,
@@ -46,6 +44,13 @@ export function Obligations({
   accounts: Account[];
   onRefresh: () => Promise<void>;
 }) {
+  const kindNames: Record<string, string> = {
+    debt: tr("m037"),
+    receivable: tr("m038"),
+    installment: tr("m039"),
+    association: tr("m040"),
+  };
+
   const o = useRows<Obligation>("obligation_balances"),
     s = useRows<Schedule>("schedule_balances"),
     c = useRows<Statement>("statement_balances");
@@ -66,7 +71,7 @@ export function Obligations({
   ) => (
     <label>
       {label}
-      <select name={name} required={required}>
+      <select aria-label={label} name={name} required={required}>
         {list.map((a) => (
           <option value={a.id} key={a.id}>
             {a.name}
@@ -101,110 +106,125 @@ export function Obligations({
         }
       }
     } catch {
-      setError("تحقق من المبلغ والبيانات.");
+      setError(tr("m041"));
     }
   }
   return (
     <section className="panel">
-      <h2>الديون والأقساط والجمعيات والبطاقات</h2>
-      <p className="muted small">
-        أصل الدين وسداده ليسا مصروفاً أو دخلاً. شراء التقسيط يسجل مصروفاً مرة واحدة
-        عند الإنشاء؛ السداد يخفض الالتزام. مساهمات الجمعية وقبضها حركات أصل
-        مالي، وليست دخلاً أو مصروفاً.
-      </p>
+      <h2>{tr("m042")}</h2>
+      <p className="muted small">{tr("m043")}</p>
       {[error, command.error, o.error, s.error, c.error]
         .filter(Boolean)
         .map((v, i) => (
           <ErrorMessage key={i}>{v}</ErrorMessage>
         ))}
       {o.loading ? (
-        <p role="status">جارٍ تحميل الالتزامات…</p>
-      ) : !o.rows.length ? (
-        <Empty>لا توجد التزامات مسجلة.</Empty>
+        <p role="status">{tr("m044")}</p>
+      ) : !o.rows.filter((x) => !x.cancelled_at && x.kind !== "association")
+          .length ? (
+        <Empty>{tr("m045")}</Empty>
       ) : (
-        o.rows.map((item) => (
-          <article key={item.id} className="plan-row">
-            <button
-              onClick={() => setSelected(selected === item.id ? "" : item.id)}
-            >
-              {item.title} · {kindNames[item.kind]}
-            </button>
-            <p>
-              {item.kind === "association"
-                ? "صافي مركز الجمعية"
-                : "الأصل المتبقي"}
-              :{" "}
-              {money(
-                BigInt(
-                  item.kind === "association"
-                    ? item.balance_minor
-                    : item.outstanding_minor,
-                ),
-              )}
-            </p>
-            {selected === item.id &&
-              s.rows
-                .filter((x) => x.obligation_id === item.id)
-                .sort((a, b) => a.due_date.localeCompare(b.due_date))
-                .map((schedule) => (
-                  <div className="panel" key={schedule.id}>
-                    <p>
-                      {schedule.direction === "pay" ? "دفع" : "قبض"} ·{" "}
-                      {schedule.due_date} · متبقٍ{" "}
-                      {money(BigInt(schedule.remaining_minor))}
-                      {schedule.due_date < cairoDate() &&
-                      BigInt(schedule.remaining_minor) > 0n
-                        ? " · متأخر"
-                        : ""}
-                    </p>
-                    {BigInt(schedule.remaining_minor) > 0n && (
-                      <form onSubmit={(e) => void submit(e, "settle")}>
-                        <input
-                          type="hidden"
-                          name="schedule_id"
-                          value={schedule.id}
-                        />
-                        <label>
-                          المبلغ
-                          <input name="amount" inputMode="decimal" required />
-                        </label>
-                        {accountSelect("account_id", "حساب الدفع / القبض")}
-                        <button disabled={command.busy || !navigator.onLine}>
-                          تسجيل سداد / تحصيل
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                ))}
-          </article>
-        ))
+        o.rows
+          .filter((x) => !x.cancelled_at && x.kind !== "association")
+          .map((item) => (
+            <article key={item.id} className="plan-row">
+              <button
+                onClick={() => setSelected(selected === item.id ? "" : item.id)}
+              >
+                {item.title} · {kindNames[item.kind]}
+              </button>
+              <ItemNotes entity="obligation" id={item.id} />
+              <p>
+                {item.kind === "association" ? tr("m046") : tr("m047")}:{" "}
+                {money(
+                  BigInt(
+                    item.kind === "association"
+                      ? item.balance_minor
+                      : item.outstanding_minor,
+                  ),
+                )}
+              </p>
+              {selected === item.id &&
+                s.rows
+                  .filter((x) => x.obligation_id === item.id)
+                  .sort((a, b) => a.due_date.localeCompare(b.due_date))
+                  .map((schedule) => (
+                    <div className="panel" key={schedule.id}>
+                      <ItemNotes entity="schedule" id={schedule.id} />
+                      <p>
+                        {schedule.direction === "pay" ? tr("m048") : tr("m049")}{" "}
+                        · {formatDate(schedule.due_date)} {tr("m050")}{" "}
+                        {money(BigInt(schedule.remaining_minor))}
+                        {schedule.due_date < cairoDate() &&
+                        BigInt(schedule.remaining_minor) > 0n
+                          ? tr("m051")
+                          : ""}
+                      </p>
+                      {BigInt(schedule.remaining_minor) > 0n && (
+                        <form onSubmit={(e) => void submit(e, "settle")}>
+                          <input
+                            type="hidden"
+                            name="schedule_id"
+                            value={schedule.id}
+                          />
+                          <label>
+                            {tr("m052")}
+                            <input name="amount" inputMode="decimal" required />
+                          </label>
+                          <label>
+                            {tr("m381")}
+                            <select
+                              aria-label={tr("m381")}
+                              name="payment_channel"
+                            >
+                              {(["cash", "debit", "bank"] as const).map((c) => (
+                                <option key={c} value={c}>
+                                  {tr(c)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          {accountSelect("account_id", tr("m053"))}
+                          <button disabled={command.busy || !navigator.onLine}>
+                            {tr("m054")}
+                          </button>
+                          <NotesField />
+                        </form>
+                      )}
+                    </div>
+                  ))}
+            </article>
+          ))
       )}
       <details>
-        <summary>إضافة دين / مستحق / تقسيط / جمعية</summary>
-        <form onSubmit={(e) => void submit(e, "create")}>
+        <summary>{tr("m055")}</summary>
+        <form
+          aria-label={tr("m056")}
+          onSubmit={(e) => void submit(e, "create")}
+        >
           <label>
-            العنوان
+            {tr("m057")}
             <input name="title" maxLength={80} required />
           </label>
           <label>
-            نوع الالتزام
+            {tr("m058")}
             <select
+              aria-label={tr("m058")}
               name="kind"
               value={createKind}
               onChange={(e) => setCreateKind(e.target.value)}
             >
-              <option value="debt">دين عليّ</option>
-              <option value="receivable">مستحق لي</option>
-              <option value="installment">شراء بالتقسيط</option>
-              <option value="association">جمعية</option>
+              <option value="debt">{tr("m037")}</option>
+              <option value="receivable">{tr("m038")}</option>
+              <option value="installment">{tr("m059")}</option>
             </select>
           </label>
           <label>
-            إجمالي الأصل / إجمالي مساهمات الجمعية
+            {tr("m060")}
             <input name="amount" inputMode="decimal" required />
           </label>
           <label>
-            عدد الدفعات الشهرية
+            {tr("m061")}
             <input
               name="periods"
               type="number"
@@ -215,7 +235,7 @@ export function Obligations({
             />
           </label>
           <label>
-            تاريخ أول دفعة
+            {tr("m062")}
             <input
               name="start_date"
               type="date"
@@ -223,24 +243,15 @@ export function Obligations({
               required
             />
           </label>
-          <label>
-            ترتيب قبض الجمعية فقط
-            <input
-              name="payout_period"
-              type="number"
-              min="1"
-              max="360"
-              required={createKind === "association"}
-            />
-          </label>
+
           {accountSelect(
             "account_id",
-            "الحساب النقدي للقرض الجديد",
+            tr("m063"),
             cash,
             !existingBalance && ["debt", "receivable"].includes(createKind),
           )}
           <label>
-            رصيد سابق موجود (لا يسجل مصروفاً أو تدفقاً نقدياً جديداً)
+            {tr("m064")}
             <input
               type="checkbox"
               name="existing"
@@ -252,68 +263,70 @@ export function Obligations({
             className="primary"
             disabled={command.busy || !navigator.onLine}
           >
-            حفظ الالتزام وجدوله
+            {tr("m065")}
           </button>
+          <NotesField />
         </form>
       </details>
       {cards.map((card) => (
         <section key={card.id} className="panel">
           <h3>{card.name}</h3>
           <p>
-            {card.balance_minor > 0n
-              ? "رصيد دائن للبطاقة: "
-              : "مستحق البطاقة: "}
+            {card.balance_minor > 0n ? tr("m066") : tr("m067")}
             {money(
               card.balance_minor > 0n
                 ? card.balance_minor
                 : -card.balance_minor,
             )}
           </p>
-          <p className="small muted">
-            سجل مشتريات ورسوم البطاقة كمصروف من حساب البطاقة في نموذج المعاملة.
-            السداد تحويل من حساب نقدي فقط.
-          </p>
+          <p className="small muted">{tr("m068")}</p>
           <form onSubmit={(e) => void submit(e, "repay_card")}>
             <input type="hidden" name="card_id" value={card.id} />
             <label>
-              مبلغ سداد البطاقة
+              {tr("m069")}
               <input name="amount" inputMode="decimal" required />
             </label>
-            {accountSelect("account_id", "من حساب نقدي")}
+            {accountSelect("account_id", tr("m070"))}
             <button disabled={command.busy || !navigator.onLine}>
-              سداد البطاقة
+              {tr("m071")}
             </button>
+            <NotesField />
           </form>
           <details>
-            <summary>إغلاق كشف حساب من دفتر الأستاذ</summary>
+            <summary>{tr("m072")}</summary>
             <form onSubmit={(e) => void submit(e, "statement")}>
               <input type="hidden" name="card_id" value={card.id} />
               <label>
-                بداية الدورة
+                {tr("m073")}
                 <input name="start_date" type="date" required />
               </label>
               <label>
-                نهاية الدورة
+                {tr("m074")}
                 <input name="end_date" type="date" max={cairoDate()} required />
               </label>
               <label>
-                تاريخ سداد الكشف
+                {tr("m075")}
                 <input name="due_date" type="date" required />
               </label>
               <button disabled={command.busy || !navigator.onLine}>
-                حفظ الكشف
+                {tr("m076")}
               </button>
+              <NotesField />
             </form>
           </details>
           {c.rows
             .filter((st) => st.account_id === card.id)
             .sort((a, b) => b.end_date.localeCompare(a.end_date))
             .map((st) => (
-              <p key={st.id}>
-                كشف {st.end_date} · إغلاق {money(BigInt(st.closing_minor))} ·
-                متبقٍ بعد السداد {money(BigInt(st.remaining_minor))} · استحقاق{" "}
-                {st.due_date}
-              </p>
+              <div key={st.id}>
+                <ItemNotes entity="statement" id={st.id} />
+                <p>
+                  {tr("m077")} {formatDate(st.end_date)} {tr("m078")}{" "}
+                  {money(BigInt(st.closing_minor))} {tr("m079")}{" "}
+                  {money(BigInt(st.remaining_minor))} {tr("m080")}{" "}
+                  {formatDate(st.due_date)}
+                </p>
+              </div>
             ))}
         </section>
       ))}

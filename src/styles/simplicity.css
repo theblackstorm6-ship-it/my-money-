@@ -1,0 +1,279 @@
+/* One information hierarchy across the salary planner; optional controls stay accessible. */
+.progressive-details {
+  min-inline-size: 0;
+  margin-block: 0.6rem;
+}
+.progressive-details > summary {
+  font-weight: 600;
+  cursor: pointer;
+  min-block-size: 44px;
+  padding-block: 0.6rem;
+  color: var(--accent);
+}
+.disclosure-content {
+  padding-block: 0.5rem;
+  min-inline-size: 0;
+}
+.progressive-details .panel {
+  box-shadow: none;
+}
+.row-actions > .progressive-details {
+  margin: 0;
+}
+.row-actions > .progressive-details > summary {
+  padding-inline: 0.5rem;
+}
+.row-actions .disclosure-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.home-primary {
+  padding-block: 1.75rem;
+}
+.home-facts .due-line {
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.home-facts strong,
+.home-facts small,
+.form-context small {
+  display: block;
+}
+.home-facts strong {
+  font-size: 1.35rem;
+}
+.card-choice {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  min-inline-size: 0;
+}
+.card-choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.card-choice strong {
+  overflow-wrap: anywhere;
+}
+.credit-primary {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.purchase-due {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+}
+.purchase-due > div:first-child,
+.purchase-due > .due-line {
+  grid-column: 1;
+}
+.purchase-due > .progressive-details {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 0;
+}
+.purchase-due > button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.purchase-due h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.35rem;
+}
+.purchase-due > .due-line {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex-wrap: wrap;
+}
+.purchase-due > .due-line strong {
+  font-size: 1.35rem;
+}
+.purchase-due .item-notes {
+  margin-block: 0.4rem;
+}
+.smart-fields > .progressive-details {
+  width: 100%;
+}
+/* Compact rows preserve readable text and complete Arabic words at 320px. */
+.home-primary {
+  padding: 1.1rem 1.25rem;
+  margin-block: 1rem;
+}
+.home-primary > p {
+  margin: 0 0 0.4rem;
+}
+.home-primary h1 {
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 3rem);
+  line-height: 1.35;
+}
+.credit-primary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.credit-primary > div {
+  background: transparent;
+  border-radius: 0;
+  padding: 0.7rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-block-end: 1px solid var(--line);
+}
+.credit-primary strong {
+  font-size: 1.35rem;
+  max-inline-size: 60%;
+  text-align: end;
+}
+.credit-primary span {
+  flex: 1;
+}
+.credit-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.credit-actions > button {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.credit-actions > button:first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+.credit-actions > button:nth-child(2) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.credit-actions > button:last-child {
+  grid-column: 2;
+  grid-row: 1;
+  min-inline-size: 48px;
+}
+.salary-nav > button {
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  padding-inline: 0;
+}
+.workspace-heading {
+  margin-block: 0.6rem 1rem;
+}
+
+/* Funding methods partition the plan; Credit is an explicitly labelled subset. */
+.home-methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-block-end: 1rem;
+}
+.home-metric {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 1rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.home-metric strong,
+.home-metric.home-primary h1 {
+  font-size: clamp(1.25rem, 5.3vw, 1.9rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.home-metric small {
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.recorded-repayments .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.recorded-repayments article {
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--border);
+}
+.recorded-repayments article:last-child {
+  border: 0;
+}
+@media (min-width: 760px) {
+  .home-methods {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Credit dues are a labelled subset of Cash + Debit, shown as one quiet line. */
+.home-credit-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  margin: -0.4rem 0 1rem;
+  padding-inline: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--muted, inherit);
+}
+.home-credit-line strong {
+  color: var(--text, inherit);
+}
+.home-credit-line small {
+  font-size: 0.8rem;
+}
+.home-methods > .home-primary {
+  grid-column: 1 / -1;
+}
+@media (min-width: 760px) {
+  .home-methods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-methods > .home-primary {
+    grid-column: auto;
+  }
+}
+.credit-unallocated {
+  margin-block: 0.75rem;
+}
+.credit-unallocated .due-line {
+  align-items: center;
+}
+.budget-warning {
+  margin-block: 0.5rem;
+}
+/* Per-purchase repayment: pay all or part, and see what is left. */
+.purchase-due > .pay-actions {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.purchase-due > .purchase-progress {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.progress-track {
+  block-size: 0.4rem;
+  border-radius: 999px;
+  background: var(--border, #e4e4e7);
+  overflow: hidden;
+}
+.progress-track > span {
+  display: block;
+  block-size: 100%;
+  background: var(--accent, #2563eb);
+  border-radius: inherit;
+}
+.purchase-due > .progressive-details {
+  grid-row: auto;
+}

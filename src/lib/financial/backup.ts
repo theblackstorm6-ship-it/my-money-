@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 export type BackupEnvelope = {
   format: "my-money-backup-v1";
   payload_text: string;
@@ -27,10 +28,14 @@ export async function verifyBackup(value: unknown) {
     typeof b.payload_text !== "string" ||
     (await checksum(b.payload_text)) !== b.sha256
   )
-    throw Error("نسخة غير صالحة أو تغير محتواها");
+    throw Error(tr("m595"));
   const p = JSON.parse(b.payload_text);
-  if (p.schema_version !== 5 || !p.tables || !p.user_id)
-    throw Error("إصدار نسخة غير متوافق");
+  if (
+    ![5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(p.schema_version) ||
+    !p.tables ||
+    !p.user_id
+  )
+    throw Error(tr("m596"));
   return p;
 }
 export function csvCell(value: unknown) {

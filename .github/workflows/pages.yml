@@ -1,0 +1,37 @@
+name: Deploy to GitHub Pages
+# Serves My Money at https://theblackstorm6-ship-it.github.io/<repo>/, next to Hayati and the habits app,
+# so they share one origin and one sign-in.
+on:
+  push:
+    branches: [feature/salary-first-credit-forecast]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      # Public values: the project URL and the publishable key are compiled into the browser bundle anyway.
+      VITE_SUPABASE_URL: https://udhjhmqnllkmgoweuosz.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_mInRi1RE-jCifeYwIhEpHg_9auLvSWe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

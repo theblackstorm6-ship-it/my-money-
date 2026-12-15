@@ -8,12 +8,30 @@
     />
     <meta name="theme-color" content="#102b27" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <title>My Money | أموالي</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+    // Opened from Hayati: add a Hayati tab to this app's own bottom bar, built like the tabs beside it.
+    (() => { let h = new URLSearchParams(location.search).get('hayati');
+      try { if (h && new URL(h).origin === location.origin) sessionStorage.setItem('hayati-back', h); else h = sessionStorage.getItem('hayati-back'); } catch { h = null; }
+      if (!h) return;
+      const add = () => {
+        const nav = document.querySelector('nav'); if (!nav || nav.querySelector('[data-hayati]')) return;
+        const src = [...nav.children].find(x => !x.classList.contains('central-add') && x.querySelector('svg')); if (!src) return;
+        const s = src.querySelector('svg'), w = s.getAttribute('width') || 24;
+        const el = document.createElement(src.tagName); el.className = src.className; el.dataset.hayati = '1';
+        el.innerHTML = `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>`;
+        el.append(document.documentElement.lang === 'en' ? 'Hayati' : 'حياتي');
+        if (el.tagName === 'A') el.href = h; else { el.type = 'button'; el.onclick = () => location.href = h; }
+        nav.append(el);
+      };
+      new MutationObserver(add).observe(document.body, { childList: true, subtree: true }); add();
+    })();
+    </script>
   </body>
 </html>

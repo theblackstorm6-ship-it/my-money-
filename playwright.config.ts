@@ -31,7 +31,16 @@ export default defineConfig({
     },
     {
       name: "workflow-mobile-contract",
-      testMatch: ["workflow.spec.ts", "modules.spec.ts"],
+      testMatch: [
+        "workflow.spec.ts",
+        "modules.spec.ts",
+        "polish.spec.ts",
+        "simplicity.spec.ts",
+        "recurring-scopes.spec.ts",
+        "typography.spec.ts",
+        "notes.spec.ts",
+        "pwa-experience.spec.ts",
+      ],
       use: { baseURL: "http://127.0.0.1:5174" },
     },
     {

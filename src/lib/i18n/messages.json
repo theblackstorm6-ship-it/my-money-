@@ -1,0 +1,3826 @@
+{
+  "m001": {
+    "ar": "تعذر استعادة الجلسة",
+    "en": "Could not restore your session"
+  },
+  "m002": {
+    "ar": "تعذر الاتصال",
+    "en": "Could not connect"
+  },
+  "m003": {
+    "ar": "تعذر تسجيل الدخول. تحقق من بياناتك واتصالك.",
+    "en": "Unable to sign in. Check your credentials and connection."
+  },
+  "m004": {
+    "ar": "تعذر الاتصال بالخادم",
+    "en": "Could not connect to the server"
+  },
+  "m005": {
+    "ar": "م",
+    "en": "M"
+  },
+  "m006": {
+    "ar": "أموالي",
+    "en": "My Money"
+  },
+  "m007": {
+    "ar": "جارٍ استعادة الجلسة…",
+    "en": "Restoring your session…"
+  },
+  "m008": {
+    "ar": "بداية منظمة لأموالك.",
+    "en": "A clearer picture of your money."
+  },
+  "m009": {
+    "ar": "خطط للراتب القادم والتزامات بطاقاتك.",
+    "en": "Plan your next salary and card commitments."
+  },
+  "m010": {
+    "ar": "لم يتم إعداد الاتصال. أضف إعدادات Supabase الحالية وفق README، دون تغيير المشروع.",
+    "en": "Connection is not configured. Use your existing Supabase settings as described in README."
+  },
+  "m011": {
+    "ar": "خطة أوضح لراتبك القادم",
+    "en": "A clearer plan for your next salary"
+  },
+  "m012": {
+    "ar": "أهلاً بك في أموالي",
+    "en": "Welcome to My Money"
+  },
+  "m013": {
+    "ar": "خطط قبل ما تقبض. نفس حسابك، وبياناتك محفوظة.",
+    "en": "Plan before payday. Your account and data stay with you."
+  },
+  "m014": {
+    "ar": "البريد الإلكتروني",
+    "en": "Email address"
+  },
+  "m015": {
+    "ar": "كلمة المرور",
+    "en": "Password"
+  },
+  "m016": {
+    "ar": "جارٍ الدخول…",
+    "en": "Signing in…"
+  },
+  "m017": {
+    "ar": "تسجيل الدخول",
+    "en": "Sign in"
+  },
+  "m018": {
+    "ar": "مساحة خاصة لصاحب الحساب المعتمد فقط.",
+    "en": "A private space for the authorized account owner."
+  },
+  "m019": {
+    "ar": "راتبك القادم، وقرارات أهدأ.",
+    "en": "Your next salary. More confident decisions."
+  },
+  "m020": {
+    "ar": "أنت غير متصل. يلزم الاتصال للدخول والمزامنة.",
+    "en": "You are offline. Connect to sign in and sync."
+  },
+  "m021": {
+    "ar": "الرئيسية",
+    "en": "Home"
+  },
+  "m022": {
+    "ar": "الميزانية",
+    "en": "Budget"
+  },
+  "m023": {
+    "ar": "البطاقات",
+    "en": "Cards"
+  },
+  "m024": {
+    "ar": "الرغبات",
+    "en": "Wishlist"
+  },
+  "m025": {
+    "ar": "التنقل الرئيسي",
+    "en": "Main navigation"
+  },
+  "m026": {
+    "ar": "إضافة ذكية",
+    "en": "Smart Add"
+  },
+  "m027": {
+    "ar": "الدخل",
+    "en": "Income"
+  },
+  "m028": {
+    "ar": "توجد عملية قيد الإرسال أو لم تتأكد نتيجتها. انتظر اكتمال الحفظ؛ إذا توقف الاتصال يمكنك فحص نتيجتها بأمان حتى بعد إعادة الفتح.",
+    "en": "A request is pending or its result is unknown. Wait for saving to finish, or safely check its result after reconnecting."
+  },
+  "m029": {
+    "ar": "تأكد الحفظ على الخادم. تم تحديث البيانات.",
+    "en": "The server confirmed your request. Data is up to date."
+  },
+  "m030": {
+    "ar": "لم تُحفظ العملية؛ أُلغي مفتاحها لمنع وصول طلب متأخر. يمكنك إنشاء عملية جديدة.",
+    "en": "The request was not saved. Its key was cancelled to prevent late delivery. You can start a new request."
+  },
+  "m031": {
+    "ar": "تعذر الفحص. أبقِ العملية معلقة وأعد المحاولة عند الاتصال.",
+    "en": "Could not check the request. Keep it pending and try again online."
+  },
+  "m032": {
+    "ar": "فحص العملية السابقة",
+    "en": "Check previous request"
+  },
+  "m033": {
+    "ar": "نقدي",
+    "en": "Cash"
+  },
+  "m034": {
+    "ar": "حساب بنكي",
+    "en": "Bank account"
+  },
+  "m035": {
+    "ar": "بطاقة ائتمان · رصيد دائن",
+    "en": "Credit card · credit balance"
+  },
+  "m036": {
+    "ar": "بطاقة ائتمان · المستحق",
+    "en": "Credit card · amount owed"
+  },
+  "m037": {
+    "ar": "دين عليّ",
+    "en": "Debt payable"
+  },
+  "m038": {
+    "ar": "مستحق لي",
+    "en": "Receivable"
+  },
+  "m039": {
+    "ar": "تقسيط",
+    "en": "Installments"
+  },
+  "m040": {
+    "ar": "جمعية",
+    "en": "Savings association"
+  },
+  "m041": {
+    "ar": "تحقق من المبلغ والبيانات.",
+    "en": "Check the amount and details."
+  },
+  "m042": {
+    "ar": "سجل الديون والأقساط السابق",
+    "en": "Previous debts and installments"
+  },
+  "m043": {
+    "ar": "المساهمات الدورية تُدار كالتزامات عادية من الميزانية، والقبض كبند دخل مستقل. يُحفظ هنا تاريخ الديون والأقساط السابقة دون نظام جمعيات منفصل.",
+    "en": "Manage regular contributions as ordinary obligations and payouts as separate income. Historical debt records remain here."
+  },
+  "m044": {
+    "ar": "جارٍ تحميل الالتزامات…",
+    "en": "Loading obligations…"
+  },
+  "m045": {
+    "ar": "لا توجد التزامات مسجلة.",
+    "en": "No obligations recorded."
+  },
+  "m046": {
+    "ar": "صافي مركز الجمعية",
+    "en": "Net contribution position"
+  },
+  "m047": {
+    "ar": "الأصل المتبقي",
+    "en": "Remaining principal"
+  },
+  "m048": {
+    "ar": "دفع",
+    "en": "Pay"
+  },
+  "m049": {
+    "ar": "قبض",
+    "en": "Receive"
+  },
+  "m050": {
+    "ar": "· متبقٍ",
+    "en": "· remaining"
+  },
+  "m051": {
+    "ar": " · متأخر",
+    "en": " · overdue"
+  },
+  "m052": {
+    "ar": "المبلغ",
+    "en": "Amount"
+  },
+  "m053": {
+    "ar": "حساب الدفع / القبض",
+    "en": "Payment / receipt account"
+  },
+  "m054": {
+    "ar": "تسجيل سداد / تحصيل",
+    "en": "Record payment / collection"
+  },
+  "m055": {
+    "ar": "إضافة دين / مستحق / تقسيط",
+    "en": "Add debt / receivable / installment"
+  },
+  "m056": {
+    "ar": "إضافة التزام",
+    "en": "Add obligation"
+  },
+  "m057": {
+    "ar": "الوصف",
+    "en": "Description"
+  },
+  "m058": {
+    "ar": "نوع الالتزام",
+    "en": "Obligation type"
+  },
+  "m059": {
+    "ar": "شراء بالتقسيط",
+    "en": "Installment purchase"
+  },
+  "m060": {
+    "ar": "إجمالي أصل الدين أو القسط",
+    "en": "Total debt or installment principal"
+  },
+  "m061": {
+    "ar": "عدد الدفعات الشهرية",
+    "en": "Number of monthly payments"
+  },
+  "m062": {
+    "ar": "تاريخ أول دفعة",
+    "en": "First payment date"
+  },
+  "m063": {
+    "ar": "الحساب النقدي للقرض الجديد",
+    "en": "Cash account for the new loan"
+  },
+  "m064": {
+    "ar": "رصيد سابق موجود (لا يسجل مصروفاً أو تدفقاً نقدياً جديداً)",
+    "en": "Existing balance (no new expense or cash movement)"
+  },
+  "m065": {
+    "ar": "حفظ الالتزام وجدوله",
+    "en": "Save obligation and schedule"
+  },
+  "m066": {
+    "ar": "رصيد دائن للبطاقة: ",
+    "en": "Card credit balance: "
+  },
+  "m067": {
+    "ar": "مستحق البطاقة: ",
+    "en": "Card amount owed: "
+  },
+  "m068": {
+    "ar": "سجل مشتريات ورسوم البطاقة كمصروف من حساب البطاقة في نموذج المعاملة. السداد تحويل من حساب نقدي فقط.",
+    "en": "Record card purchases and fees as expenses from the card account. Repayments are transfers from a cash or bank account."
+  },
+  "m069": {
+    "ar": "مبلغ سداد البطاقة",
+    "en": "Card repayment amount"
+  },
+  "m070": {
+    "ar": "من حساب نقدي",
+    "en": "From cash / bank account"
+  },
+  "m071": {
+    "ar": "سداد البطاقة",
+    "en": "Repay card"
+  },
+  "m072": {
+    "ar": "إغلاق كشف حساب من دفتر الأستاذ",
+    "en": "Close a statement from the ledger"
+  },
+  "m073": {
+    "ar": "بداية الدورة",
+    "en": "Cycle start"
+  },
+  "m074": {
+    "ar": "نهاية الدورة",
+    "en": "Cycle end"
+  },
+  "m075": {
+    "ar": "تاريخ سداد الكشف",
+    "en": "Statement due date"
+  },
+  "m076": {
+    "ar": "حفظ الكشف",
+    "en": "Save statement"
+  },
+  "m077": {
+    "ar": "كشف",
+    "en": "Statement"
+  },
+  "m078": {
+    "ar": "· إغلاق",
+    "en": "· closing"
+  },
+  "m079": {
+    "ar": "· متبقٍ بعد السداد",
+    "en": "· remaining after payments"
+  },
+  "m080": {
+    "ar": "· استحقاق",
+    "en": "· due"
+  },
+  "m081": {
+    "ar": "مصروف مباشر",
+    "en": "Direct expense"
+  },
+  "m082": {
+    "ar": "مظروف متابع",
+    "en": "Tracked envelope"
+  },
+  "m083": {
+    "ar": "مظروف ممول",
+    "en": "Funded envelope"
+  },
+  "m084": {
+    "ar": "أدخل مبلغاً صحيحاً.",
+    "en": "Enter a valid amount."
+  },
+  "m085": {
+    "ar": "المخطط الشهري والميزانيات",
+    "en": "Monthly planner and budgets"
+  },
+  "m086": {
+    "ar": "الشهر",
+    "en": "Month"
+  },
+  "m087": {
+    "ar": "هذا الشهر",
+    "en": "This month"
+  },
+  "m088": {
+    "ar": "كل المتأخرات",
+    "en": "All overdue items"
+  },
+  "m089": {
+    "ar": "ترحيل الشهر السابق",
+    "en": "Roll over previous month"
+  },
+  "m090": {
+    "ar": "التمويل يحجز نقداً ولا يسجل مصروفاً. المصروف يُحتسب عند الدفع فقط. المتأخرات تبقى بتاريخها؛ ترحيل المظاريف لا يكرر المصروف.",
+    "en": "Funding reserves cash without recording an expense. Expenses are recognized when paid. Overdue items retain their dates; rollover does not duplicate spending."
+  },
+  "m091": {
+    "ar": "جارٍ التحميل…",
+    "en": "Loading…"
+  },
+  "m092": {
+    "ar": "لا توجد بنود في هذا العرض.",
+    "en": "No items in this view."
+  },
+  "m093": {
+    "ar": "دخل متوقع",
+    "en": "Expected income"
+  },
+  "m094": {
+    "ar": "· أولوية",
+    "en": "· priority"
+  },
+  "m095": {
+    "ar": "مخطط",
+    "en": "Planned"
+  },
+  "m096": {
+    "ar": "· مدفوع",
+    "en": "· paid"
+  },
+  "m097": {
+    "ar": " · محجوز ",
+    "en": " · reserved "
+  },
+  "m098": {
+    "ar": "العملية",
+    "en": "Action"
+  },
+  "m099": {
+    "ar": "استلام دخل",
+    "en": "Receive income"
+  },
+  "m100": {
+    "ar": "دفع جزئي / مصروف",
+    "en": "Partial payment / expense"
+  },
+  "m101": {
+    "ar": "تمويل المظروف",
+    "en": "Fund envelope"
+  },
+  "m102": {
+    "ar": "تحرير مبلغ محجوز",
+    "en": "Release reserved amount"
+  },
+  "m103": {
+    "ar": "الحساب",
+    "en": "Account"
+  },
+  "m104": {
+    "ar": "تأكيد العملية",
+    "en": "Confirm action"
+  },
+  "m105": {
+    "ar": "إغلاق البند",
+    "en": "Close item"
+  },
+  "m106": {
+    "ar": "إضافة بند مخطط",
+    "en": "Add planned item"
+  },
+  "m107": {
+    "ar": "نوع البند",
+    "en": "Item type"
+  },
+  "m108": {
+    "ar": "متطلب شهري",
+    "en": "Monthly requirement"
+  },
+  "m109": {
+    "ar": "شراء مخطط",
+    "en": "Planned purchase"
+  },
+  "m110": {
+    "ar": "دخل متوقع (مباشر)",
+    "en": "Expected income (direct)"
+  },
+  "m111": {
+    "ar": "طريقة المتابعة",
+    "en": "Tracking mode"
+  },
+  "m112": {
+    "ar": "المبلغ المخطط",
+    "en": "Planned amount"
+  },
+  "m113": {
+    "ar": "تاريخ الاستحقاق",
+    "en": "Due date"
+  },
+  "m114": {
+    "ar": "الأولوية",
+    "en": "Priority"
+  },
+  "m115": {
+    "ar": "١ · ضروري",
+    "en": "1 · Essential"
+  },
+  "m116": {
+    "ar": "٢ · مهم",
+    "en": "2 · Important"
+  },
+  "m117": {
+    "ar": "٣ · اختياري",
+    "en": "3 · Optional"
+  },
+  "m118": {
+    "ar": "متكرر شهرياً",
+    "en": "Recurring monthly"
+  },
+  "m119": {
+    "ar": "إضافة البند",
+    "en": "Add item"
+  },
+  "m120": {
+    "ar": "الدخل المتوقع",
+    "en": "Expected income"
+  },
+  "m121": {
+    "ar": "الالتزامات الأساسية المباشرة",
+    "en": "Essential immediate payments"
+  },
+  "m122": {
+    "ar": "دفعات البطاقات لهذا الشهر",
+    "en": "Card commitments this month"
+  },
+  "m123": {
+    "ar": "مشتريات اختيارية معتمدة",
+    "en": "Approved optional purchases"
+  },
+  "m124": {
+    "ar": "خطّط قبل ما تقبض",
+    "en": "Plan before payday"
+  },
+  "m125": {
+    "ar": "خطة مستقلة لكل شهر",
+    "en": "A separate plan for every month"
+  },
+  "m126": {
+    "ar": "هيتبقّى كام من الراتب؟",
+    "en": "How much salary will remain?"
+  },
+  "m127": {
+    "ar": "متاح بعد هامش الأمان",
+    "en": "Available after safety buffer"
+  },
+  "m128": {
+    "ar": "هامش الأمان",
+    "en": "Safety buffer"
+  },
+  "m129": {
+    "ar": "تعديل ←",
+    "en": "Edit"
+  },
+  "m130": {
+    "ar": "المتاح الآمن يحتاج مراجعة سجلات سابقة في الإعدادات، ولا يُعد صفراً أو تقديراً مؤكداً.",
+    "en": "Review previous records in Settings before relying on Safe to Spend. An unknown amount is not zero."
+  },
+  "m131": {
+    "ar": "مراجعة السجلات",
+    "en": "Review records"
+  },
+  "m132": {
+    "ar": "الراتب والدخل",
+    "en": "Salary and income"
+  },
+  "m133": {
+    "ar": "ضبط الراتب",
+    "en": "Set salary"
+  },
+  "m134": {
+    "ar": "التقدير الأصلي",
+    "en": "Original estimate"
+  },
+  "m135": {
+    "ar": "· التأكيد يستبدل التقدير بالمبلغ الفعلي، ولا يضيفه مرة ثانية.",
+    "en": "· Confirmation replaces the estimate with the actual amount; it never adds it twice."
+  },
+  "m136": {
+    "ar": "المعتمد بعد تأكيد الاستلام",
+    "en": "After receipt confirmation"
+  },
+  "m137": {
+    "ar": "الدخل والراتب",
+    "en": "Income and salary"
+  },
+  "m138": {
+    "ar": "دفعات الشهر",
+    "en": "This month's payments"
+  },
+  "m139": {
+    "ar": "عرض الميزانية ←",
+    "en": "View budget"
+  },
+  "m140": {
+    "ar": "غير المسدد من البطاقات:",
+    "en": "Unpaid card commitments:"
+  },
+  "m141": {
+    "ar": ". السداد الجزئي لا يغيّر إجمالي التزام الشهر أو يضاعف المصروف.",
+    "en": ". Partial repayment does not change the month's total commitment or duplicate an expense."
+  },
+  "m142": {
+    "ar": "متوقع، لم يُؤكد الشراء",
+    "en": "Planned purchase, not confirmed"
+  },
+  "m143": {
+    "ar": "مسجل",
+    "en": "Recorded"
+  },
+  "m144": {
+    "ar": "لا توجد دفعات بطاقات في هذا الشهر.",
+    "en": "No card commitments this month."
+  },
+  "m145": {
+    "ar": "متأخرات منفصلة",
+    "en": "Overdue commitments"
+  },
+  "m146": {
+    "ar": "تظل مرتبطة بشهرها الأصلي. لا تُرحّل تلقائياً ولا تُخصم مرة أخرى من الراتب المختار.",
+    "en": "These stay in their original month. They are not rolled forward or deducted again from the selected salary."
+  },
+  "m147": {
+    "ar": "بند يحتاج متابعة",
+    "en": "items need attention"
+  },
+  "m148": {
+    "ar": "لا توجد متأخرات مسجلة ✓",
+    "en": "No overdue items"
+  },
+  "m149": {
+    "ar": "تعذر تحميل التقارير. تحقق من الاتصال وأحدث migration.",
+    "en": "Could not load reports. Check your connection and database updates."
+  },
+  "m150": {
+    "ar": "جارٍ حساب المؤشرات…",
+    "en": "Calculating financial overview…"
+  },
+  "m151": {
+    "ar": "لا توجد بيانات",
+    "en": "No data available"
+  },
+  "m152": {
+    "ar": "إعادة تحميل التقرير",
+    "en": "Reload report"
+  },
+  "m153": {
+    "ar": "المتاح من راتب الشهر بأمان",
+    "en": "Salary Safe to Spend"
+  },
+  "m154": {
+    "ar": "صافي الثروة",
+    "en": "Net worth"
+  },
+  "m155": {
+    "ar": "ديون وأقساط مستحقة",
+    "en": "Debts and installments owed"
+  },
+  "m156": {
+    "ar": "بطاقات ائتمان",
+    "en": "Credit cards"
+  },
+  "m157": {
+    "ar": "مستحقات لي",
+    "en": "Receivables"
+  },
+  "m158": {
+    "ar": "مظاريف محجوزة",
+    "en": "Reserved envelopes"
+  },
+  "m159": {
+    "ar": "مركز المساهمات القديمة",
+    "en": "Historical contribution position"
+  },
+  "m160": {
+    "ar": "غير متاح قبل مراجعة البطاقات",
+    "en": "Unavailable until cards are reviewed"
+  },
+  "m161": {
+    "ar": "نظرة مالية",
+    "en": "Financial overview"
+  },
+  "m162": {
+    "ar": "التقارير والتوقعات",
+    "en": "Reports and forecasts"
+  },
+  "m163": {
+    "ar": "الأرصدة الحالية بتاريخ",
+    "en": "Current balances as of"
+  },
+  "m164": {
+    "ar": ". المؤشرات مشتقة من دفتر الأستاذ، والتوقعات تقديرية.",
+    "en": ". Figures come from the ledger; forecasts are estimates."
+  },
+  "m165": {
+    "ar": "كيف يُحسب المتاح للصرف؟",
+    "en": "How is Safe to Spend calculated?"
+  },
+  "m166": {
+    "ar": "المتاح من راتب الشهر = الدخل الفعلي والمتوقع غير المحصّل − الالتزامات النقدية − دفعات البطاقات − هامش الأمان. يستخدم نفس خطة الشهر في الرئيسية؛ الإلغاء والإيقاف يزيلان الجزء غير المؤكد فقط. أرصدة النقد وصافي الثروة والفعلي المحاسبي تبقى مشتقة من دفتر الأستاذ.",
+    "en": "Salary Safe to Spend equals confirmed and expected income minus immediate commitments, card dues and the safety buffer. It uses the same monthly plan as Home. Cancellation removes only unconfirmed amounts. Cash, net worth and accounting actuals remain ledger-derived."
+  },
+  "m167": {
+    "ar": "دفعات البطاقات التزامات في خطة الراتب، وليست مصروفاً محاسبياً جديداً عند السداد. لذلك قد يختلف الالتزام المتوقع عن المصروف المحاسبي الفعلي.",
+    "en": "Card repayments are salary commitments, not a new accounting expense. Planned commitments may therefore differ from actual accounting expenses."
+  },
+  "m168": {
+    "ar": "شهر التقرير",
+    "en": "Report month"
+  },
+  "m169": {
+    "ar": "تحديث التقرير",
+    "en": "Refresh report"
+  },
+  "m170": {
+    "ar": "خطة الراتب مقابل الفعلي المحاسبي ·",
+    "en": "Salary plan vs accounting actuals ·"
+  },
+  "m171": {
+    "ar": "البند",
+    "en": "Item"
+  },
+  "m172": {
+    "ar": "المتوقع",
+    "en": "Planned"
+  },
+  "m173": {
+    "ar": "الفعلي",
+    "en": "Actual"
+  },
+  "m174": {
+    "ar": "المصروف",
+    "en": "Expense"
+  },
+  "m175": {
+    "ar": "الفائض / العجز المحاسبي",
+    "en": "Accounting surplus / deficit"
+  },
+  "m176": {
+    "ar": "توقع التدفق النقدي · ستة أشهر",
+    "en": "Cashflow forecast · six months"
+  },
+  "m177": {
+    "ar": "يبدأ من النقد الفعلي ويضيف الدخل غير المحصل ويخصم الالتزامات غير المدفوعة وفق نفس خطة الأشهر، مع الاستحقاقات المتأخرة في أول شهر فقط. دفعات البطاقات موزعة على تواريخها؛ الإيقاف لا يغير ما دُفع بالفعل. لا يمثل ضماناً أو أرصدة مؤكدة.",
+    "en": "Starting from actual cash, this projects uncollected income and unpaid commitments from the same monthly plans. Older unpaid costs are included once in the first month. Card repayments follow their due dates. Confirmed payments are not deducted twice. Forecasts are not guaranteed balances."
+  },
+  "m178": {
+    "ar": "شهر",
+    "en": "Month"
+  },
+  "m179": {
+    "ar": "داخل",
+    "en": "Inflow"
+  },
+  "m180": {
+    "ar": "خارج",
+    "en": "Outflow"
+  },
+  "m181": {
+    "ar": "نقد متوقع",
+    "en": "Projected cash"
+  },
+  "m182": {
+    "ar": "تفاصيل الدخل والمصروف اليومية",
+    "en": "Daily income and expenses"
+  },
+  "m183": {
+    "ar": "التاريخ",
+    "en": "Date"
+  },
+  "m184": {
+    "ar": "دخل",
+    "en": "Income"
+  },
+  "m185": {
+    "ar": "مصروف",
+    "en": "Expense"
+  },
+  "m186": {
+    "ar": "لا توجد حركة دخل أو مصروف خلال هذا الشهر.",
+    "en": "No income or expense activity this month."
+  },
+  "m187": {
+    "ar": "جميع معاملات الشهر ·",
+    "en": "Monthly transactions ·"
+  },
+  "m188": {
+    "ar": "السابق",
+    "en": "Previous"
+  },
+  "m189": {
+    "ar": "التالي",
+    "en": "Next"
+  },
+  "m190": {
+    "ar": "ميزانية الشهر",
+    "en": "Monthly budget"
+  },
+  "m191": {
+    "ar": "التوقعات تتولد تلقائياً. التعديلات لا تعيد كتابة الأشهر السابقة.",
+    "en": "Forecasts update automatically. Edits do not rewrite earlier months."
+  },
+  "m192": {
+    "ar": "＋ بند",
+    "en": "Add item"
+  },
+  "m193": {
+    "ar": "عرض الميزانية",
+    "en": "Budget view"
+  },
+  "m194": {
+    "ar": "المطلوب دفعه",
+    "en": "To pay"
+  },
+  "m195": {
+    "ar": "تم الدفع",
+    "en": "Paid"
+  },
+  "m196": {
+    "ar": "متكرر",
+    "en": "Recurring"
+  },
+  "m197": {
+    "ar": "مرة واحدة",
+    "en": "One-off"
+  },
+  "m198": {
+    "ar": "أساسي",
+    "en": "Essential"
+  },
+  "m199": {
+    "ar": "اختياري",
+    "en": "Optional"
+  },
+  "m200": {
+    "ar": "متبقٍ",
+    "en": "Remaining"
+  },
+  "m201": {
+    "ar": "محتسب في دفعات البطاقة",
+    "en": "Included in card commitments"
+  },
+  "m202": {
+    "ar": "تأكيد الاستلام",
+    "en": "Confirm receipt"
+  },
+  "m203": {
+    "ar": "تسجيل الدفع",
+    "en": "Record payment"
+  },
+  "m204": {
+    "ar": "متوقف / ملغى — المؤكد محفوظ",
+    "en": "Stopped / cancelled — confirmed history retained"
+  },
+  "m205": {
+    "ar": "لا توجد بنود غير مسددة في هذا الشهر.",
+    "en": "No unpaid items this month."
+  },
+  "m206": {
+    "ar": "· جدول قائم",
+    "en": "· existing schedule"
+  },
+  "m207": {
+    "ar": "حذف الجزء غير المدفوع كإلغاء/رد فعلي لأصل القسط؟ لا يُمحى دين مستحق بمجرد حذف جدوله.",
+    "en": "Cancel the unpaid installment as an actual refund or reduction? Deleting a schedule cannot erase money still owed."
+  },
+  "m208": {
+    "ar": "إلغاء هذه الدفعة فقط كتخفيض فعلي للقسط؟ تبقى الدفعات الأخرى والمدفوعات السابقة محفوظة.",
+    "en": "Cancel only this installment as an actual debt reduction? Other installments and earlier payments remain."
+  },
+  "m209": {
+    "ar": "إلغاء بقية القسط من الشهر المختار كتخفيض فعلي للمديونية؟ المدفوعات السابقة محفوظة.",
+    "en": "Cancel the remaining installment debt from the selected month? Earlier payments remain."
+  },
+  "m210": {
+    "ar": "إيقاف المتبقي",
+    "en": "Stop remaining payments"
+  },
+  "m211": {
+    "ar": "تسجيل سداد",
+    "en": "Record repayment"
+  },
+  "m212": {
+    "ar": "· دفعة بطاقة",
+    "en": "· card due"
+  },
+  "m213": {
+    "ar": "متوقعة",
+    "en": "Planned"
+  },
+  "m214": {
+    "ar": "فتح بند الشراء المخطط",
+    "en": "Open planned purchase"
+  },
+  "m215": {
+    "ar": "سداد بطاقة",
+    "en": "Card repayment"
+  },
+  "m216": {
+    "ar": "سجل مدفوعات الشهر",
+    "en": "Monthly payment history"
+  },
+  "m217": {
+    "ar": "فائض هذا الشهر مستقل:",
+    "en": "This month's independent surplus:"
+  },
+  "m218": {
+    "ar": ". المتأخرات تُعرض منفصلة في الرئيسية.",
+    "en": ". Overdue commitments are shown separately on Home."
+  },
+  "m219": {
+    "ar": "شراء عادي",
+    "en": "Purchase"
+  },
+  "m220": {
+    "ar": "سحب نقدي",
+    "en": "Cash advance"
+  },
+  "m221": {
+    "ar": "سداد",
+    "en": "Repayment"
+  },
+  "m222": {
+    "ar": "استرداد",
+    "en": "Refund"
+  },
+  "m223": {
+    "ar": "تقسيط دين افتتاحي",
+    "en": "Opening debt allocation"
+  },
+  "m224": {
+    "ar": "تصحيح",
+    "en": "Correction"
+  },
+  "m225": {
+    "ar": "تعذر تحميل الأصل",
+    "en": "Could not load the original record"
+  },
+  "m226": {
+    "ar": "تعذر تحميل العمليات",
+    "en": "Could not load transactions"
+  },
+  "m227": {
+    "ar": "بطاقاتك",
+    "en": "Your cards"
+  },
+  "m228": {
+    "ar": "كل بطاقة بقواعدها. إدخال يدوي، دون ربط بنكي.",
+    "en": "Each card has its own rules. Manual tracking, without a bank connection."
+  },
+  "m229": {
+    "ar": "＋ بطاقة",
+    "en": "Add card"
+  },
+  "m230": {
+    "ar": "بطاقة قائمة تحتاج إعداد دورة السداد والمتاح.",
+    "en": "This existing card needs billing dates and available credit configured."
+  },
+  "m231": {
+    "ar": "إكمال الإعداد",
+    "en": "Complete setup"
+  },
+  "m232": {
+    "ar": "بطاقة يدوية",
+    "en": "Manual card"
+  },
+  "m233": {
+    "ar": "المتاح الآن",
+    "en": "Available now"
+  },
+  "m234": {
+    "ar": "حد",
+    "en": "Limit"
+  },
+  "m235": {
+    "ar": "قفل",
+    "en": "Statement closes"
+  },
+  "m236": {
+    "ar": "· سداد",
+    "en": "· repayment"
+  },
+  "m237": {
+    "ar": "شراء / تقسيط",
+    "en": "Purchase / installments"
+  },
+  "m238": {
+    "ar": "إعدادات البطاقة",
+    "en": "Card settings"
+  },
+  "m239": {
+    "ar": "حذف البطاقة من العرض النشط؟ يجب تصفية رصيدها أولاً؛ يظل التاريخ المالي محفوظاً.",
+    "en": "Remove this card from the active view? Settle its balance first; financial history is retained."
+  },
+  "m240": {
+    "ar": "إغلاق / إيقاف البطاقة؟ الرصيد والمدفوعات القائمة لا تُلغى؛ يجب تصفيتها أولاً.",
+    "en": "Close / stop this card? Existing debt and payments remain and must be settled first."
+  },
+  "m241": {
+    "ar": "إغلاق / حذف البطاقة",
+    "en": "Close / remove card"
+  },
+  "m242": {
+    "ar": "السجل المحاسبي محفوظ. لا يمكن إغلاق بطاقة برصيد أو أقساط غير مسددة؛ صفِّ الرصيد الدائن أو المدين، ثم غيّر الخطط والرغبات المرتبطة.",
+    "en": "Financial history is retained. Settle debit or credit balances and outstanding installments, then resolve linked plans and wishes before closing."
+  },
+  "m243": {
+    "ar": "المديونية الحالية",
+    "en": "Current debt"
+  },
+  "m244": {
+    "ar": "رصيد دائن",
+    "en": "Credit balance"
+  },
+  "m245": {
+    "ar": "مبلغ مستخدم",
+    "en": "Used credit"
+  },
+  "m246": {
+    "ar": "دين افتتاحي غير موزع:",
+    "en": "Unallocated opening debt:"
+  },
+  "m247": {
+    "ar": "محتسب بتاريخ",
+    "en": "Due on"
+  },
+  "m248": {
+    "ar": ". وزّع الأقساط القائمة دون تسجيل شراء جديد.",
+    "en": ". Allocate existing installments without recording another purchase."
+  },
+  "m249": {
+    "ar": "توزيع دين / قسط قائم",
+    "en": "Allocate existing debt / installments"
+  },
+  "m250": {
+    "ar": "دفعات الشهر المختار",
+    "en": "Selected month's dues"
+  },
+  "m251": {
+    "ar": "توقع غير منفذ",
+    "en": "Unconfirmed forecast"
+  },
+  "m252": {
+    "ar": "إلغاء الجزء غير المدفوع من هذه الدفعة فقط كتخفيض/استرداد فعلي للشراء؟ لا تُستخدم لإخفاء دين ما زال مستحقاً.",
+    "en": "Cancel the unpaid part of only this due as a real purchase refund or reduction? Do not use this to hide debt still owed."
+  },
+  "m253": {
+    "ar": "إلغاء هذه الدفعة فقط",
+    "en": "Cancel this installment only"
+  },
+  "m254": {
+    "ar": "غير مسدد",
+    "en": "Unpaid"
+  },
+  "m255": {
+    "ar": "العمليات والتصحيحات",
+    "en": "Transactions and corrections"
+  },
+  "m256": {
+    "ar": " · ملغاة بقيد عكسي",
+    "en": " · reversed"
+  },
+  "m257": {
+    "ar": "هل أُلغي الشراء أو باقي التقسيط فعلاً؟ هذا تصحيح يخفض المديونية غير المدفوعة من الشهر المختار، وليس مجرد التوقف عن سداد دين. تبقى المدفوعات والاستحقاقات الأقدم محفوظة.",
+    "en": "Was the purchase or remaining installment plan actually cancelled? This corrects unpaid debt from the selected month. Earlier payments and prior dues remain."
+  },
+  "m258": {
+    "ar": "إلغاء المتبقي من الخطة",
+    "en": "Cancel remaining plan"
+  },
+  "m259": {
+    "ar": "لا توجد عمليات مسجلة بعد.",
+    "en": "No transactions recorded yet."
+  },
+  "m260": {
+    "ar": "الأحدث",
+    "en": "Latest"
+  },
+  "m261": {
+    "ar": "عمليات أقدم",
+    "en": "Older transactions"
+  },
+  "m262": {
+    "ar": "أضف أول بطاقة واضبط المتاح ودورة السداد.",
+    "en": "Add your first card and configure available credit and billing dates."
+  },
+  "m263": {
+    "ar": "بند سابق / مستورد",
+    "en": "Previous / imported item"
+  },
+  "m264": {
+    "ar": "جدول تحصيل مستحقات سابق",
+    "en": "Historical receivable schedule"
+  },
+  "m265": {
+    "ar": "إدخال مخطط",
+    "en": "Planned entry"
+  },
+  "m266": {
+    "ar": "كل مصدر ظاهر بشهره. التوقع منفصل عن المبلغ المستلم فعلياً.",
+    "en": "Every source is shown in its month. Expected income is separate from actual receipts."
+  },
+  "m267": {
+    "ar": "＋ دخل",
+    "en": "Add income"
+  },
+  "m268": {
+    "ar": "كيف حُسب الدخل المتوقع؟",
+    "en": "How was expected income calculated?"
+  },
+  "m269": {
+    "ar": "الراتب الأساسي قبل تعديل الشهر",
+    "en": "Base salary before this month's adjustments"
+  },
+  "m270": {
+    "ar": "تعديلات الراتب لهذا الشهر",
+    "en": "Salary adjustments this month"
+  },
+  "m271": {
+    "ar": "مكافآت وحوافز",
+    "en": "Bonuses and incentives"
+  },
+  "m272": {
+    "ar": "دخل إضافي، بما فيه المتكرر",
+    "en": "Additional income, including recurring sources"
+  },
+  "m273": {
+    "ar": "تحصيلات مستحقات — ليست راتباً",
+    "en": "Receivable collections — not salary"
+  },
+  "m274": {
+    "ar": "إجمالي الدخل المتوقع ·",
+    "en": "Total expected income ·"
+  },
+  "m275": {
+    "ar": "مصدر كل مبلغ",
+    "en": "Source of each amount"
+  },
+  "m276": {
+    "ar": "لهذا الشهر",
+    "en": "For this month"
+  },
+  "m277": {
+    "ar": "المؤكد فعلياً:",
+    "en": "Actually confirmed:"
+  },
+  "m278": {
+    "ar": "لا توجد مصادر دخل متوقعة في هذا الشهر.",
+    "en": "No expected income sources this month."
+  },
+  "m279": {
+    "ar": "يلزم تطبيق migration 007 لإظهار التفصيل الموثق من الخادم.",
+    "en": "Apply migration 007 to see the server-verified breakdown."
+  },
+  "m280": {
+    "ar": "مصادر الدخل",
+    "en": "Income sources"
+  },
+  "m281": {
+    "ar": "دخل متكرر",
+    "en": "Recurring income"
+  },
+  "m282": {
+    "ar": " · بند سابق / مستورد",
+    "en": " · previous / imported item"
+  },
+  "m283": {
+    "ar": "متوقف — التأكيدات محفوظة",
+    "en": "Stopped — confirmations retained"
+  },
+  "m284": {
+    "ar": "تم تأكيد الاستلام",
+    "en": "Receipt confirmed"
+  },
+  "m285": {
+    "ar": "إضافة راتب أساسي",
+    "en": "Add base salary"
+  },
+  "m286": {
+    "ar": "تأكيدات الاستلام وتصحيحها",
+    "en": "Receipts and corrections"
+  },
+  "m287": {
+    "ar": "تعديل مبلغ مؤكد ينشئ قيداً عكسياً ثم تأكيداً جديداً في عملية ذرية واحدة.",
+    "en": "Editing a confirmed amount reverses the previous entry and records its replacement atomically."
+  },
+  "m288": {
+    "ar": "سجل تغييرات الراتب والدخل",
+    "en": "Salary and income change history"
+  },
+  "m289": {
+    "ar": "يشمل القيم السابقة والتعديلات الخاصة بالأشهر، دون حذف تاريخ الاستلام.",
+    "en": "Includes previous values and month-specific adjustments without deleting receipt history."
+  },
+  "m290": {
+    "ar": "عرض السجل (",
+    "en": "View history ("
+  },
+  "m291": {
+    "ar": "إلغاء من هذا الشهر",
+    "en": "Cancel from this month"
+  },
+  "m292": {
+    "ar": "حذف لهذا الشهر",
+    "en": "Delete for this month"
+  },
+  "m293": {
+    "ar": "عملية تعديل محفوظة",
+    "en": "Saved edit"
+  },
+  "m294": {
+    "ar": "تعديل شهر واحد",
+    "en": "Single-month edit"
+  },
+  "m295": {
+    "ar": "قيمة أساسية / متكررة",
+    "en": "Base / recurring amount"
+  },
+  "m296": {
+    "ar": " · ملغى",
+    "en": " · cancelled"
+  },
+  "m297": {
+    "ar": "لا توجد تغييرات بعد.",
+    "en": "No changes yet."
+  },
+  "m298": {
+    "ar": "الشهر السابق",
+    "en": "Previous month"
+  },
+  "m299": {
+    "ar": "شهر الخطة",
+    "en": "Plan month"
+  },
+  "m300": {
+    "ar": "الشهر التالي",
+    "en": "Next month"
+  },
+  "m301": {
+    "ar": "إلغاء",
+    "en": "Cancel"
+  },
+  "m302": {
+    "ar": "إيقاف المستقبل",
+    "en": "Stop future occurrences"
+  },
+  "m303": {
+    "ar": "تعديل",
+    "en": "Edit"
+  },
+  "m304": {
+    "ar": "حذف",
+    "en": "Delete"
+  },
+  "m305": {
+    "ar": "حذف البند الذي أُنشئ بالخطأ من كل الأشهر؟ لا تُحذف القيود المؤكدة. إن وُجدت، استخدم الإيقاف أو تصحيح المدفوعات.",
+    "en": "Delete this accidentally created item from every month? Confirmed entries cannot be deleted. Use Stop or correct its payments instead."
+  },
+  "m306": {
+    "ar": "إلغاء المتبقي غير المدفوع في ",
+    "en": "Cancel the unpaid remainder in "
+  },
+  "m307": {
+    "ar": " فقط؟ المدفوعات المؤكدة تبقى محفوظة ولا تتوقف الأشهر الأخرى.",
+    "en": " only? Confirmed payments remain and other months continue."
+  },
+  "m308": {
+    "ar": "إلغاء هذا الشهر",
+    "en": "Cancel this month"
+  },
+  "m309": {
+    "ar": "إيقاف جميع المبالغ غير المؤكدة من ",
+    "en": "Stop all unconfirmed amounts from "
+  },
+  "m310": {
+    "ar": " فصاعداً؟ لن تتغير المدفوعات السابقة أو الدخل المسجل بشكل منفصل.",
+    "en": " onward? Earlier payments and separately recorded income remain unchanged."
+  },
+  "m311": {
+    "ar": "إيقاف من هذا الشهر",
+    "en": "Stop from this month"
+  },
+  "m312": {
+    "ar": "إعادة تفعيل هذا الشهر فقط؟ تبقى بقية السلسلة على حالها.",
+    "en": "Restore only this month? The rest of the series remains unchanged."
+  },
+  "m313": {
+    "ar": "إعادة هذا الشهر فقط",
+    "en": "Restore this month only"
+  },
+  "m314": {
+    "ar": "التراجع عن إيقاف السلسلة وإعادة جميع الأشهر المتوقفة؟ الإلغاءات الخاصة بشهر واحد تبقى كما هي.",
+    "en": "Undo this series stop and restore all stopped months? Individual month cancellations remain."
+  },
+  "m315": {
+    "ar": "التراجع عن إيقاف السلسلة",
+    "en": "Undo series stop"
+  },
+  "m316": {
+    "ar": "تعذر تحميل أصل الشراء. أعد المحاولة.",
+    "en": "Could not load the original purchase. Try again."
+  },
+  "m317": {
+    "ar": "لا توجد تأكيدات مسجلة في هذا القسم.",
+    "en": "No confirmed payments in this section."
+  },
+  "m318": {
+    "ar": "عكس الدفع",
+    "en": "Reverse payment"
+  },
+  "m319": {
+    "ar": "حذف أو إلغاء تأكيد محفوظ ينشئ عكساً أو تصحيحاً؛ لا يمحو التاريخ.",
+    "en": "Deleting or cancelling a confirmed payment creates a reversal or correction; history remains."
+  },
+  "m320": {
+    "ar": "سجل التأكيدات المعكوسة",
+    "en": "Reversed payment history"
+  },
+  "m321": {
+    "ar": "· معكوس",
+    "en": "· reversed"
+  },
+  "m322": {
+    "ar": "راتب أساسي متكرر",
+    "en": "Recurring base salary"
+  },
+  "m323": {
+    "ar": "مكافأة / حافز / دخل إضافي",
+    "en": "Bonus / incentive / additional income"
+  },
+  "m324": {
+    "ar": "التزام أساسي",
+    "en": "Essential obligation"
+  },
+  "m325": {
+    "ar": "مساهمة دورية — التزام عادي",
+    "en": "Regular contribution — ordinary obligation"
+  },
+  "m326": {
+    "ar": "شراء اختياري مخطط",
+    "en": "Optional planned purchase"
+  },
+  "m327": {
+    "ar": "شراء ببطاقة ائتمان",
+    "en": "Credit card purchase"
+  },
+  "m328": {
+    "ar": "شراء بالتقسيط",
+    "en": "Installment purchase"
+  },
+  "m329": {
+    "ar": "سحب نقدي",
+    "en": "Credit card cash advance"
+  },
+  "m330": {
+    "ar": "سداد بطاقة",
+    "en": "Card repayment"
+  },
+  "m331": {
+    "ar": "قسط / دين بطاقة قائم",
+    "en": "Existing card debt / installment"
+  },
+  "m332": {
+    "ar": "إضافة بطاقة",
+    "en": "Add credit card"
+  },
+  "m333": {
+    "ar": "إضافة إلى الرغبات",
+    "en": "Add to wishlist"
+  },
+  "m334": {
+    "ar": "حساب نقدي أو بنكي",
+    "en": "Cash or bank account"
+  },
+  "m335": {
+    "ar": "الحساب النقدي / البنكي",
+    "en": "Cash / bank account"
+  },
+  "m336": {
+    "ar": "البطاقة",
+    "en": "Card"
+  },
+  "m337": {
+    "ar": "اختر بطاقة مضبوطة",
+    "en": "Choose a configured card"
+  },
+  "m338": {
+    "ar": "· متاح",
+    "en": "· available"
+  },
+  "m339": {
+    "ar": "تأكيد التصحيح أو الإلغاء؟ يُحفظ القيد السابق ويُعكس بأمان قبل تسجيل التصحيح.",
+    "en": "Confirm correction or cancellation? Earlier entries remain, with safe reversals or adjustments before the correction is recorded."
+  },
+  "m340": {
+    "ar": "تحقق من البيانات.",
+    "en": "Check the details."
+  },
+  "m341": {
+    "ar": "تصحيح قيد نقدي مستقل",
+    "en": "Correct independent cash entry"
+  },
+  "m342": {
+    "ar": "تصحيح عقد / قسط قائم",
+    "en": "Correct existing contract / installment"
+  },
+  "m343": {
+    "ar": "تعديل مبلغ التأكيد",
+    "en": "Edit confirmed amount"
+  },
+  "m344": {
+    "ar": "تأكيد استلام الدخل",
+    "en": "Confirm income receipt"
+  },
+  "m345": {
+    "ar": "تسجيل دفعة",
+    "en": "Record payment"
+  },
+  "m346": {
+    "ar": "تعديل الالتزام",
+    "en": "Edit obligation"
+  },
+  "m347": {
+    "ar": "استرداد شراء",
+    "en": "Purchase refund"
+  },
+  "m348": {
+    "ar": "تصحيح القيمة والأقساط المستقبلية",
+    "en": "Correct amount and future installments"
+  },
+  "m349": {
+    "ar": "إلغاء إدخال خاطئ",
+    "en": "Reverse mistaken entry"
+  },
+  "m350": {
+    "ar": "سداد التزام قائم",
+    "en": "Settle existing obligation"
+  },
+  "m351": {
+    "ar": "إغلاق الإضافة",
+    "en": "Close Smart Add"
+  },
+  "m352": {
+    "ar": "ماذا تريد أن تضيف؟",
+    "en": "What would you like to add?"
+  },
+  "m353": {
+    "ar": "المساهمة التزام متكرر عادي. أضف أي قبض متوقع كبند دخل مستقل؛ الإيقاف لا يحذف قبضاً أو دفعة مؤكدة.",
+    "en": "A contribution is an ordinary recurring obligation. Add any expected payout as separate income. Stopping contributions never removes a payout or confirmed payment."
+  },
+  "m354": {
+    "ar": "هذا البند متوقف. التعديل لا يعيد تفعيله؛ استخدم «إعادة هذا الشهر فقط» أو التراجع عن الإيقاف.",
+    "en": "This item is stopped. Editing does not reactivate it. Restore this month only or undo the series stop."
+  },
+  "m355": {
+    "ar": "الراتب الأساسي",
+    "en": "Base salary"
+  },
+  "m356": {
+    "ar": "الربط بدخل مخطط قائم لمنع التكرار",
+    "en": "Link existing planned income to prevent duplicates"
+  },
+  "m357": {
+    "ar": "راتب جديد مستقل عن الدخول الحالية",
+    "en": "New salary, separate from current income"
+  },
+  "m358": {
+    "ar": "أؤكد أن هذا راتب جديد مستقل عن الدخول المخططة الحالية، ولن أضيف الراتب نفسه مرتين.",
+    "en": "I confirm this is separate salary income and will not duplicate any existing planned salary."
+  },
+  "m359": {
+    "ar": "تطبيق التعديل",
+    "en": "Apply changes"
+  },
+  "m360": {
+    "ar": "هذا الشهر فقط",
+    "en": "This month only"
+  },
+  "m361": {
+    "ar": "من هذا الشهر فصاعداً",
+    "en": "From this month onward"
+  },
+  "m362": {
+    "ar": "· المتبقي",
+    "en": "· remaining"
+  },
+  "m363": {
+    "ar": "أدخل المستلم فعلياً. يُحفظ التقدير الأصلي للمقارنة.",
+    "en": "Enter the amount actually received. The original estimate remains available for comparison."
+  },
+  "m364": {
+    "ar": "شراء جديد أم عملية مسجلة؟",
+    "en": "New purchase or existing transaction?"
+  },
+  "m365": {
+    "ar": "إنشاء شراء جديد عند التأكيد",
+    "en": "Create a purchase when confirmed"
+  },
+  "m366": {
+    "ar": "المبلغ المستلم فعلياً",
+    "en": "Amount actually received"
+  },
+  "m367": {
+    "ar": "القيمة الإجمالية المصححة، شاملة المدفوع",
+    "en": "Corrected total, including paid amounts"
+  },
+  "m368": {
+    "ar": "· ج.م",
+    "en": "· EGP"
+  },
+  "m369": {
+    "ar": "عدد الدفعات",
+    "en": "Number of payments"
+  },
+  "m370": {
+    "ar": "دور القبض",
+    "en": "Payout period"
+  },
+  "m371": {
+    "ar": "وصف القيد",
+    "en": "Entry description"
+  },
+  "m372": {
+    "ar": "نوع الدخل",
+    "en": "Income type"
+  },
+  "m373": {
+    "ar": "مكافأة",
+    "en": "Bonus"
+  },
+  "m374": {
+    "ar": "حافز",
+    "en": "Incentive"
+  },
+  "m375": {
+    "ar": "دخل إضافي",
+    "en": "Additional income"
+  },
+  "m376": {
+    "ar": "رمز البند",
+    "en": "Item icon"
+  },
+  "m377": {
+    "ar": "اختيار ",
+    "en": "Choose "
+  },
+  "m378": {
+    "ar": "يوم الاستحقاق / الاستلام",
+    "en": "Payment / receipt day"
+  },
+  "m379": {
+    "ar": "يتكرر كل شهر",
+    "en": "Repeat every month"
+  },
+  "m380": {
+    "ar": "التصنيف",
+    "en": "Classification"
+  },
+  "m381": {
+    "ar": "طريقة الدفع",
+    "en": "Payment method"
+  },
+  "m382": {
+    "ar": "نقدي / حساب بنكي",
+    "en": "Cash / bank account"
+  },
+  "m383": {
+    "ar": "Credit · بطاقة ائتمان",
+    "en": "Credit · credit card"
+  },
+  "m384": {
+    "ar": "بطاقة ائتمان · تقسيط",
+    "en": "Credit card · installments"
+  },
+  "m385": {
+    "ar": "عدد الأقساط المستقبلية",
+    "en": "Number of future installments"
+  },
+  "m386": {
+    "ar": "ربط قسط قائم لمنع احتسابه مرتين",
+    "en": "Link an existing installment to prevent double counting"
+  },
+  "m387": {
+    "ar": "دين يدوي غير مسجل كقسط سابق",
+    "en": "Manual debt not recorded as an earlier installment"
+  },
+  "m388": {
+    "ar": "تاريخ العملية",
+    "en": "Transaction date"
+  },
+  "m389": {
+    "ar": "تاريخ الاستحقاق / أول قسط (تجاوز يدوي اختياري)",
+    "en": "Due date / first installment (optional override)"
+  },
+  "m390": {
+    "ar": "الحساب المستلم للسحب",
+    "en": "Cash advance destination"
+  },
+  "m391": {
+    "ar": "إلى حساب",
+    "en": "To account"
+  },
+  "m392": {
+    "ar": "السحب ليس دخلاً. الرسوم والفائدة مصروف منفصل. اترك الحقول فارغة لاستخدام إعدادات البطاقة؛ لا نفترض فترة سماح 55 يوماً.",
+    "en": "An advance is not income. Fees and known interest are separate expenses. Leave fields blank to use card settings. No grace period is assumed."
+  },
+  "m393": {
+    "ar": "رسوم السحب الفعلية (اختياري)",
+    "en": "Actual advance fee (optional)"
+  },
+  "m394": {
+    "ar": "الفائدة المعروفة لهذه العملية (اختياري)",
+    "en": "Known interest for this transaction (optional)"
+  },
+  "m395": {
+    "ar": "السماح بمبلغ يزيد عن الدين ويُنشئ رصيداً دائناً",
+    "en": "Allow an amount above the debt to create issuer credit"
+  },
+  "m396": {
+    "ar": "اسم البطاقة",
+    "en": "Card name"
+  },
+  "m397": {
+    "ar": "البنك",
+    "en": "Bank"
+  },
+  "m398": {
+    "ar": "الحد الائتماني · ج.م",
+    "en": "Credit limit · EGP"
+  },
+  "m399": {
+    "ar": "المتاح حالياً وفق البنك · ج.م",
+    "en": "Currently available according to bank · EGP"
+  },
+  "m400": {
+    "ar": "استحقاق الدين الافتتاحي غير الموزع",
+    "en": "Unallocated opening debt due date"
+  },
+  "m401": {
+    "ar": "الدين الافتتاحي = الحد − المتاح. مطابقة بطاقة قائمة تُسجّل فرقاً افتتاحياً فقط، ولا تعيد كتابة العمليات السابقة.",
+    "en": "Opening debt equals limit minus available credit. Matching an existing card records only an opening difference; earlier transactions remain."
+  },
+  "m402": {
+    "ar": "المتاح الفعلي:",
+    "en": "Actual available credit:"
+  },
+  "m403": {
+    "ar": ". تغيير الحد أو قواعد البنك لا يعيد كتابة المديونية أو الأقساط السابقة.",
+    "en": ". Changing the limit or billing rules does not rewrite existing debt or installments."
+  },
+  "m404": {
+    "ar": "يوم قفل الكشف",
+    "en": "Statement closing day"
+  },
+  "m405": {
+    "ar": "يوم السداد",
+    "en": "Repayment day"
+  },
+  "m406": {
+    "ar": "موعد السداد بعد شهر القفل",
+    "en": "Repayment after statement month"
+  },
+  "m407": {
+    "ar": "نفس الشهر",
+    "en": "Same month"
+  },
+  "m408": {
+    "ar": "بعد شهرين",
+    "en": "Two months later"
+  },
+  "m409": {
+    "ar": "بعد ثلاثة أشهر",
+    "en": "Three months later"
+  },
+  "m410": {
+    "ar": "رسوم وفائدة السحب النقدي الافتراضية",
+    "en": "Default cash advance fees and interest"
+  },
+  "m411": {
+    "ar": "رسوم ثابتة",
+    "en": "Fixed fee"
+  },
+  "m412": {
+    "ar": "نسبة الرسوم %",
+    "en": "Fee percentage %"
+  },
+  "m413": {
+    "ar": "فائدة ثابتة معروفة لكل سحب (قابلة للتجاوز)",
+    "en": "Known fixed interest per advance (can be overridden)"
+  },
+  "m414": {
+    "ar": "التعديل من شهر",
+    "en": "Correct from month"
+  },
+  "m415": {
+    "ar": "يطبق تعديل الجدول من",
+    "en": "Schedule correction applies from"
+  },
+  "m416": {
+    "ar": ". المدفوع والأقساط الأقدم يظلان كما هما؛ فرق القيمة يُسجل بقيد تصحيح.",
+    "en": ". Paid and earlier installments stay unchanged; any amount difference creates an adjustment entry."
+  },
+  "m417": {
+    "ar": "أؤكد أن الإدخال خاطئ. يُحفظ السجل ويُنشأ قيد عكسي؛ لا تُحذف العمليات.",
+    "en": "I confirm this entry is mistaken. Financial history is retained with a reversal; transactions are not erased."
+  },
+  "m418": {
+    "ar": "جارٍ الحفظ…",
+    "en": "Saving…"
+  },
+  "m419": {
+    "ar": "تأكيد الإلغاء بقيد عكسي",
+    "en": "Confirm reversal"
+  },
+  "m420": {
+    "ar": "تأكيد الدفع / الاستلام",
+    "en": "Confirm payment / receipt"
+  },
+  "m421": {
+    "ar": "حفظ ومزامنة",
+    "en": "Save and sync"
+  },
+  "m422": {
+    "ar": "يحفظ بأمان في حسابك. كل المبالغ بالجنيه المصري.",
+    "en": "Saved securely to your account. All amounts are in Egyptian pounds."
+  },
+  "m423": {
+    "ar": "تحقق من المبلغ والبطاقة والفترة ثم أعد التجربة.",
+    "en": "Check the amount, card and period, then try again."
+  },
+  "m424": {
+    "ar": "قائمة الرغبات",
+    "en": "Wishlist"
+  },
+  "m425": {
+    "ar": "جرّب قبل ما تلتزم. لا تؤثر الرغبات على الراتب إلا بعد اعتمادها.",
+    "en": "Try before committing. Wishes affect salary only after approval."
+  },
+  "m426": {
+    "ar": "＋ رغبة",
+    "en": "Add wish"
+  },
+  "m427": {
+    "ar": "ما الذي تخطط لشرائه؟ أضفه وجرّب أثره على الأشهر القادمة.",
+    "en": "What are you planning to buy? Add it and preview its effect on future months."
+  },
+  "m428": {
+    "ar": " أقساط",
+    "en": " installments"
+  },
+  "m429": {
+    "ar": "تعديل الرغبة",
+    "en": "Edit wish"
+  },
+  "m430": {
+    "ar": "معتمد في",
+    "en": "Approved in"
+  },
+  "m431": {
+    "ar": "إلغاء الاعتماد إن لم يُدفع",
+    "en": "Unapprove if unpaid"
+  },
+  "m432": {
+    "ar": "جرّب الأثر",
+    "en": "Preview impact"
+  },
+  "m433": {
+    "ar": "اعتماد في",
+    "en": "Approve in"
+  },
+  "m434": {
+    "ar": "إلغاء الرغبة وبقية خطتها غير المؤكدة؟ المدفوعات السابقة تبقى محفوظة.",
+    "en": "Cancel this wish and its unconfirmed plan remainder? Earlier payments remain."
+  },
+  "m435": {
+    "ar": "إلغاء الرغبة",
+    "en": "Cancel wish"
+  },
+  "m436": {
+    "ar": "حذف الرغبة وإلغاء بندها إن لم يُدفع؟",
+    "en": "Delete this wish and cancel its unpaid plan?"
+  },
+  "m437": {
+    "ar": "حذف الرغبة",
+    "en": "Delete wish"
+  },
+  "m438": {
+    "ar": "رغبات ملغاة",
+    "en": "Cancelled wishes"
+  },
+  "m439": {
+    "ar": "ملغاة — التاريخ المؤكد محفوظ",
+    "en": "Cancelled — confirmed history retained"
+  },
+  "m440": {
+    "ar": "حذف الرغبة الملغاة من القائمة؟",
+    "en": "Remove this cancelled wish from the list?"
+  },
+  "m441": {
+    "ar": "إعادة الرغبة وخطتها غير المدفوعة إن وجدت؟",
+    "en": "Restore this wish and any unpaid plan remainder?"
+  },
+  "m442": {
+    "ar": "استعادة",
+    "en": "Restore"
+  },
+  "m443": {
+    "ar": "تجربة:",
+    "en": "Preview:"
+  },
+  "m444": {
+    "ar": "إغلاق التجربة",
+    "en": "Close preview"
+  },
+  "m445": {
+    "ar": "هذه تجربة فقط. لا تنشئ التزاماً أو معاملة.",
+    "en": "This is a preview only. It creates no obligation or transaction."
+  },
+  "m446": {
+    "ar": "شهر الشراء",
+    "en": "Purchase month"
+  },
+  "m447": {
+    "ar": "المبلغ التجريبي",
+    "en": "Preview amount"
+  },
+  "m448": {
+    "ar": "طريقة الشراء",
+    "en": "Purchase method"
+  },
+  "m449": {
+    "ar": "Credit · بطاقة ائتمان",
+    "en": "Credit · credit card"
+  },
+  "m450": {
+    "ar": "بطاقة ائتمان · تقسيط",
+    "en": "Credit card · installments"
+  },
+  "m451": {
+    "ar": "بطاقة التجربة",
+    "en": "Preview card"
+  },
+  "m452": {
+    "ar": "اختر بطاقة",
+    "en": "Choose card"
+  },
+  "m453": {
+    "ar": "عدد الأقساط التجريبية",
+    "en": "Preview installment count"
+  },
+  "m454": {
+    "ar": "حساب الأثر دون حفظ",
+    "en": "Calculate impact without saving"
+  },
+  "m455": {
+    "ar": "متبقي الراتب في",
+    "en": "Remaining salary in"
+  },
+  "m456": {
+    "ar": "المتاح بعد هامش الأمان:",
+    "en": "Available after safety buffer:"
+  },
+  "m457": {
+    "ar": "التزامات الأشهر الناتجة",
+    "en": "Resulting monthly commitments"
+  },
+  "m458": {
+    "ar": "اعتماد هذا السيناريو في شهر التجربة",
+    "en": "Approve this scenario in the preview month"
+  },
+  "m459": {
+    "ar": "التجربة لا تغير البيانات. الاعتماد يحفظ اختيارات هذا السيناريو كبند اختياري فقط، دون تأكيد شراء فعلي.",
+    "en": "Previewing changes no data. Approval saves these choices as an optional plan, without recording an actual purchase."
+  },
+  "m460": {
+    "ar": "عكس هذا التأكيد مع الاحتفاظ بالسجل الأصلي؟",
+    "en": "Reverse this confirmation and retain the original record?"
+  },
+  "m461": {
+    "ar": "تنبيهات الاستحقاق",
+    "en": "Due date alerts"
+  },
+  "m462": {
+    "ar": "الإعدادات",
+    "en": "Settings"
+  },
+  "m463": {
+    "ar": "أنت غير متصل. يلزم الاتصال للمزامنة وتأكيد العمليات.",
+    "en": "You are offline. Connect to sync and confirm transactions."
+  },
+  "m464": {
+    "ar": "الراتب القادم، بصورة أوضح",
+    "en": "Your next salary, made clearer"
+  },
+  "m465": {
+    "ar": "خطتك الشهرية",
+    "en": "Your monthly plan"
+  },
+  "m466": {
+    "ar": "شاشات الإدارة الجديدة تتطلب migration 008 بعد 007. لا تعِد تشغيل migration 006.",
+    "en": "These management screens require migration 008 after 007. Do not rerun migration 006."
+  },
+  "m467": {
+    "ar": "إعادة تحميل الخطة",
+    "en": "Reload plan"
+  },
+  "m468": {
+    "ar": "تنبيهات داخل التطبيق فقط، دون ربط بالبنوك.",
+    "en": "In-app reminders only. No bank connection."
+  },
+  "m469": {
+    "ar": "لا توجد استحقاقات قريبة أو متأخرة.",
+    "en": "No upcoming or overdue commitments."
+  },
+  "m470": {
+    "ar": "الإعدادات والبيانات",
+    "en": "Settings and data"
+  },
+  "m471": {
+    "ar": "نفس الحساب ونفس قاعدة البيانات، مع سجل مالي محفوظ.",
+    "en": "The same account and database, with your financial history retained."
+  },
+  "m472": {
+    "ar": "المظهر",
+    "en": "Appearance"
+  },
+  "m473": {
+    "ar": "فاتح",
+    "en": "Light"
+  },
+  "m474": {
+    "ar": "داكن",
+    "en": "Dark"
+  },
+  "m475": {
+    "ar": "إخفاء البطاقات من التنقل الرئيسي",
+    "en": "Hide cards from main navigation"
+  },
+  "m476": {
+    "ar": "إدارة البطاقات الاختيارية",
+    "en": "Manage optional credit cards"
+  },
+  "m477": {
+    "ar": "إضافة حساب نقدي / بنكي",
+    "en": "Add cash / bank account"
+  },
+  "m478": {
+    "ar": "تعذر تسجيل الخروج. أعد المحاولة.",
+    "en": "Could not sign out. Try again."
+  },
+  "m479": {
+    "ar": "تسجيل الخروج",
+    "en": "Sign out"
+  },
+  "m480": {
+    "ar": "مراجعة سجلات البطاقات الموجودة",
+    "en": "Review existing card records"
+  },
+  "m481": {
+    "ar": "هذه بيانات فعلية من حساباتك السابقة؛ لا ينشئ التطبيق بطاقات أو أرصدة تجريبية تلقائياً. الإخفاء لا يلغي ديناً حقيقياً أو يغيّر توقعات السداد.",
+    "en": "These are actual records from your earlier accounts. The app never creates fictional cards or balances. Hiding a card does not cancel real debt or change repayments."
+  },
+  "m482": {
+    "ar": "مضبوطة يدوياً",
+    "en": "Manually configured"
+  },
+  "m483": {
+    "ar": "حساب سابق غير مضبوط",
+    "en": "Unconfigured existing account"
+  },
+  "m484": {
+    "ar": "· رصيد افتتاحي",
+    "en": "· opening balance"
+  },
+  "m485": {
+    "ar": "الرصيد الفعلي",
+    "en": "Actual balance"
+  },
+  "m486": {
+    "ar": "استعادة البطاقة",
+    "en": "Restore card"
+  },
+  "m487": {
+    "ar": "إغلاق هذا الحساب؟ لا يُسمح بذلك مع أي رصيد أو التزام قائم.",
+    "en": "Close this account? Its balance and outstanding commitments must be settled first."
+  },
+  "m488": {
+    "ar": "إغلاق / حذف",
+    "en": "Close / remove"
+  },
+  "m489": {
+    "ar": "لا توجد حسابات بطاقات.",
+    "en": "No card accounts."
+  },
+  "m490": {
+    "ar": "توقعات متصفح قديمة",
+    "en": "Old browser forecasts"
+  },
+  "m491": {
+    "ar": "توجد بيانات من النسخة التجريبية السابقة. لم تُحذف أو تُعتمد كقيود فعلية. صدّرها للمراجعة ثم أدخل المعتمد عبر الإضافة الذكية للمزامنة.",
+    "en": "Data from the earlier prototype remains in this browser. It has not been deleted or treated as actual ledger entries. Export it for review, then use Smart Add to sync approved entries."
+  },
+  "m492": {
+    "ar": "تنزيل بيانات المتصفح للمراجعة",
+    "en": "Download browser data for review"
+  },
+  "m493": {
+    "ar": "الحسابات والسجل المحاسبي السابق",
+    "en": "Accounts and previous ledger"
+  },
+  "m494": {
+    "ar": "الأقساط المرتبطة ببطاقة تُسدد من تبويب البطاقات. القيود النقدية المستقلة تغير الرصيد الفعلي؛ لتسوية بند في الخطة استخدم «تسجيل الدفع» في الميزانية.",
+    "en": "Linked card installments are paid from Cards. Independent entries change actual balances. Use Record payment in Budget to settle a planned item."
+  },
+  "m495": {
+    "ar": "قيد نقدي / تحويل بين الحسابات",
+    "en": "Cash entry / transfer between accounts"
+  },
+  "m496": {
+    "ar": "عكس هذا القيد المستقل مع الاحتفاظ بتاريخه؟ القيود المرتبطة تُدار من مصدرها.",
+    "en": "Reverse this independent entry and keep its history? Manage linked entries through their source."
+  },
+  "m497": {
+    "ar": "تصحيح العقود والأقساط السابقة",
+    "en": "Correct previous contracts and installments"
+  },
+  "m498": {
+    "ar": "يلزم عكس مدفوعات العقد أو فك ربطه بالبطاقة قبل تعديل أصله؛ تُحفظ جميع القيود السابقة.",
+    "en": "Reverse contract payments or remove card links before changing the original contract. Earlier entries remain."
+  },
+  "m499": {
+    "ar": "حذف عقد أنشئ بالخطأ؟ لا تُمحى مدفوعات مؤكدة؛ استخدم إيقاف المتبقي إذا أُلغي فعلاً.",
+    "en": "Delete an accidentally created contract? Confirmed payments remain; stop remaining amounts only if actually cancelled."
+  },
+  "m500": {
+    "ar": "إلغاء العقد غير المؤكد بقيد عكسي مع حفظ التاريخ؟",
+    "en": "Cancel this unconfirmed contract with a reversal and retain its history?"
+  },
+  "m501": {
+    "ar": "إيقاف المتبقي من الشهر المختار؟ للقسط الفعلي يجب أن يكون المتبقي أُلغي أو رُدّ فعلاً؛ سيُسجل تصحيح للمديونية مع حفظ المدفوعات. الدين الآخر القائم يجب تسويته أولاً.",
+    "en": "Stop remaining payments from the selected month? An actual installment must really be cancelled or refunded. Debt corrections preserve payments; other debt must be settled first."
+  },
+  "m502": {
+    "ar": "جارٍ حساب خطة الراتب…",
+    "en": "Calculating your salary plan…"
+  },
+  "m503": {
+    "ar": "نقدي / بنكي",
+    "en": "Cash / bank"
+  },
+  "m504": {
+    "ar": "تعذر تحميل خطة الراتب. تحقق من الاتصال وتحديث قاعدة البيانات إلى الإصدار الجديد.",
+    "en": "Could not load the salary plan. Check your connection and database updates."
+  },
+  "m505": {
+    "ar": "تم تجهيز التنزيل. النسخة تحتوي بيانات مالية خاصة؛ احفظها في مكان آمن خارج GitHub.",
+    "en": "Download prepared. This backup contains private financial data; keep it securely outside GitHub."
+  },
+  "m506": {
+    "ar": "تعذر التصدير؛ تحقق من الاتصال والصلاحيات.",
+    "en": "Could not export. Check your connection and permissions."
+  },
+  "m507": {
+    "ar": "البيانات والاستيراد والنسخ الاحتياطي",
+    "en": "Data, imports and backups"
+  },
+  "m508": {
+    "ar": "تنزيل نسخة JSON كاملة",
+    "en": "Download full JSON backup"
+  },
+  "m509": {
+    "ar": "تصدير المعاملات CSV",
+    "en": "Export transactions as CSV"
+  },
+  "m510": {
+    "ar": "النسخة لا تشمل كلمة المرور أو جلسة الدخول، لكنها تحتوي بيانات مالية حساسة. CSV للعرض وليس للاستعادة.",
+    "en": "Backups exclude passwords and login sessions but contain sensitive financial data. CSV is for review, not restoration."
+  },
+  "m511": {
+    "ar": "استعادة نسخة مع مراجعة",
+    "en": "Restore with review"
+  },
+  "m512": {
+    "ar": "ملف النسخة",
+    "en": "Backup file"
+  },
+  "m513": {
+    "ar": "النسخة تخص مستخدماً آخر",
+    "en": "This backup belongs to another user"
+  },
+  "m514": {
+    "ar": "تعذر التحقق من النسخة أو ملكيتها.",
+    "en": "Could not verify this backup or its ownership."
+  },
+  "m515": {
+    "ar": "الاستعادة تضيف السجلات المفقودة فقط؛ لا تحذف أو تستبدل البيانات. أي تعارض يلغي العملية كلها.",
+    "en": "Restoration adds only missing records. It never deletes or overwrites data. Any conflict cancels the entire operation."
+  },
+  "m516": {
+    "ar": "راجعت النسخة وأوافق على إضافتها",
+    "en": "I reviewed this backup and approve adding it"
+  },
+  "m517": {
+    "ar": "اكتملت الاستعادة دون استبدال السجلات الموجودة.",
+    "en": "Restore completed without overwriting existing records."
+  },
+  "m518": {
+    "ar": "تأكيد الاستعادة",
+    "en": "Confirm restore"
+  },
+  "m519": {
+    "ar": "استيراد Monthly Supplies من Notion",
+    "en": "Import Monthly Supplies from Notion"
+  },
+  "m520": {
+    "ar": "استورد ملف المراجعة JSON الناتج من قراءة Notion. لا نكتب إلى Notion ولا نستورد مدفوعات أو أرصدة تاريخية آلياً. راجع العملة والمبلغ النهائي؛ عناصر Visa والديون تحتاج تصنيفاً يدوياً لمنع تكرار الالتزام.",
+    "en": "Import the reviewed JSON file exported from Notion. Nothing is written to Notion, and historical payments or balances are not imported automatically. Review currency and final amounts; card and debt items need manual classification to avoid duplicates."
+  },
+  "m521": {
+    "ar": "ملف مراجعة Notion",
+    "en": "Notion review file"
+  },
+  "m522": {
+    "ar": "ملف مراجعة غير صالح.",
+    "en": "Invalid review file."
+  },
+  "m523": {
+    "ar": "اختيار هذا البند",
+    "en": "Select this item"
+  },
+  "m524": {
+    "ar": "المبلغ النهائي بالجنيه المصري",
+    "en": "Final amount in EGP"
+  },
+  "m525": {
+    "ar": "شهر الاستيراد",
+    "en": "Import month"
+  },
+  "m526": {
+    "ar": "الاستحقاق",
+    "en": "Due"
+  },
+  "m527": {
+    "ar": "متطلب",
+    "en": "Requirement"
+  },
+  "m528": {
+    "ar": "المتابعة",
+    "en": "Tracking"
+  },
+  "m529": {
+    "ar": "مباشر",
+    "en": "Direct"
+  },
+  "m530": {
+    "ar": "ضروري",
+    "en": "Essential"
+  },
+  "m531": {
+    "ar": "مهم",
+    "en": "Important"
+  },
+  "m532": {
+    "ar": "يتكرر شهرياً",
+    "en": "Repeat monthly"
+  },
+  "m533": {
+    "ar": "راجعت المبالغ كقيم نهائية بعملة EGP، واستبعدت المدفوعات والأرصدة التاريخية المكررة",
+    "en": "I reviewed the final EGP amounts and excluded duplicate historical payments and balances"
+  },
+  "m534": {
+    "ar": "تم حفظ دفعة المراجعة. راجعها ثم اضغط تطبيق لاستيراد البنود فقط.",
+    "en": "Review batch saved. Review it, then apply to import the planned items only."
+  },
+  "m535": {
+    "ar": "صحح المبالغ قبل حفظ المراجعة.",
+    "en": "Correct amounts before saving the review."
+  },
+  "m536": {
+    "ar": "حفظ دفعة المراجعة",
+    "en": "Save review batch"
+  },
+  "m537": {
+    "ar": "دفعات المراجعة",
+    "en": "Review batches"
+  },
+  "m538": {
+    "ar": "بند ·",
+    "en": "items ·"
+  },
+  "m539": {
+    "ar": "تم التطبيق",
+    "en": "Applied"
+  },
+  "m540": {
+    "ar": "بانتظار التطبيق",
+    "en": "Awaiting approval"
+  },
+  "m541": {
+    "ar": "تفاصيل المراجعة المحفوظة",
+    "en": "Saved review details"
+  },
+  "m542": {
+    "ar": "اكتمل الاستيراد. المصادر المكررة لا تنشئ بنوداً إضافية.",
+    "en": "Import completed. Duplicate sources do not create extra items."
+  },
+  "m543": {
+    "ar": "تطبيق الاستيراد",
+    "en": "Apply import"
+  },
+  "m544": {
+    "ar": "أدخل مبلغاً أكبر من صفر",
+    "en": "Enter an amount greater than zero"
+  },
+  "m545": {
+    "ar": "اختر حسابين مختلفين",
+    "en": "Choose two different accounts"
+  },
+  "m546": {
+    "ar": "لم يتأكد الحفظ. تحقق من الاتصال والصلاحيات ثم أعد المحاولة بنفس البيانات.",
+    "en": "Saving could not be confirmed. Check connection and permissions, then retry with the same details."
+  },
+  "m547": {
+    "ar": "تعذر الحفظ",
+    "en": "Could not save"
+  },
+  "m548": {
+    "ar": "حساب جديد",
+    "en": "New account"
+  },
+  "m549": {
+    "ar": "تسجيل معاملة",
+    "en": "Record transaction"
+  },
+  "m550": {
+    "ar": "إغلاق",
+    "en": "Close"
+  },
+  "m551": {
+    "ar": "اسم الحساب",
+    "en": "Account name"
+  },
+  "m552": {
+    "ar": "نوع الحساب",
+    "en": "Account type"
+  },
+  "m553": {
+    "ar": "بنكي",
+    "en": "Bank"
+  },
+  "m554": {
+    "ar": "بطاقة ائتمان",
+    "en": "Credit card"
+  },
+  "m555": {
+    "ar": "رصيد البطاقة الافتتاحي هو المبلغ المستحق عليك.",
+    "en": "Opening card balance is the amount you owe."
+  },
+  "m556": {
+    "ar": "نوع المعاملة",
+    "en": "Transaction type"
+  },
+  "m557": {
+    "ar": "تحويل",
+    "en": "Transfer"
+  },
+  "m558": {
+    "ar": "من حساب",
+    "en": "From account"
+  },
+  "m559": {
+    "ar": "الرصيد الافتتاحي",
+    "en": "Opening balance"
+  },
+  "m560": {
+    "ar": "وصف اختياري",
+    "en": "Optional description"
+  },
+  "m561": {
+    "ar": "حفظ",
+    "en": "Save"
+  },
+  "m562": {
+    "ar": "يُحفظ القيد بأمان عند الاتصال. عند فشل الاتصال، أعد المحاولة قبل إغلاق النموذج.",
+    "en": "Entries save securely while online. If the connection fails, retry before closing this form."
+  },
+  "m563": {
+    "ar": "رصيد افتتاحي",
+    "en": "Opening balance"
+  },
+  "m564": {
+    "ar": "أصل دين / سداد",
+    "en": "Debt principal / repayment"
+  },
+  "m565": {
+    "ar": "رصيد التزام سابق",
+    "en": "Existing obligation balance"
+  },
+  "m566": {
+    "ar": "قيد عكسي",
+    "en": "Reversal"
+  },
+  "m567": {
+    "ar": "استرداد بطاقة",
+    "en": "Card refund"
+  },
+  "m568": {
+    "ar": "تسوية رصيد",
+    "en": "Balance adjustment"
+  },
+  "m569": {
+    "ar": "آخر المعاملات",
+    "en": "Recent transactions"
+  },
+  "m570": {
+    "ar": "آخر ١٠٠ معاملة",
+    "en": "Latest 100 transactions"
+  },
+  "m571": {
+    "ar": " · معكوس",
+    "en": " · reversed"
+  },
+  "m572": {
+    "ar": "تعديل القيد المستقل",
+    "en": "Edit independent entry"
+  },
+  "m573": {
+    "ar": "حذف بقيد عكسي",
+    "en": "Delete with reversal"
+  },
+  "m574": {
+    "ar": "إلغاء القيد المستقل",
+    "en": "Cancel independent entry"
+  },
+  "m575": {
+    "ar": "ستظهر معاملاتك هنا بعد تسجيل أول معاملة.",
+    "en": "Your transactions will appear here after your first entry."
+  },
+  "m576": {
+    "ar": "تعذر تحميل البيانات. تحقق من الاتصال وصلاحية الوصول ثم أعد المحاولة.",
+    "en": "Could not load data. Check your connection and access, then retry."
+  },
+  "m577": {
+    "ar": "تعذر تحميل البيانات. تحقق من الاتصال وتطبيق أحدث migrations.",
+    "en": "Could not load data. Check your connection and apply the latest migrations."
+  },
+  "m578": {
+    "ar": "هذا البند له دفعات مؤكدة. استخدم إلغاء هذا الشهر أو إيقاف المستقبل لحفظ المدفوعات؛ حذف التأكيدات يتطلب عكساً أو تصحيحاً.",
+    "en": "This item has confirmed payments. Cancel this month or stop future occurrences to preserve them. Removing confirmations requires a reversal or correction."
+  },
+  "m579": {
+    "ar": "أعد تفعيل هذه الدفعة أولاً، ثم سجل الدفع. إيقاف المستقبل لا يمنع تصحيح دفعات سابقة.",
+    "en": "Restore this occurrence before paying. A stopped series can still have earlier payments corrected."
+  },
+  "m580": {
+    "ar": "إيقاف الجدول لا يُسقط ديناً قائماً. سجّل السداد أو تصحيح/رد الشراء الفعلي أولاً.",
+    "en": "Stopping a schedule cannot erase actual debt. Record repayment or an actual purchase refund/correction first."
+  },
+  "m581": {
+    "ar": "للعقد تصحيحات مؤكدة. احتفظ بتاريخه وسجل الالتزام البديل منفصلاً بدلاً من محو التصحيحات.",
+    "en": "This contract has confirmed corrections. Retain its history and record any replacement obligation separately."
+  },
+  "m582": {
+    "ar": "هذا القيد مرتبط ببند أو دفعة. صححه من الدخل والراتب أو الميزانية أو البطاقات للحفاظ على التوازن.",
+    "en": "This entry belongs to a planned item or payment. Correct it through Income, Budget or Cards to keep everything balanced."
+  },
+  "m583": {
+    "ar": "فك ربط القسط بالبطاقة أولاً، ثم عدّل العقد أو دفعته الأصلية.",
+    "en": "Remove the card link before editing the original contract or payment."
+  },
+  "m584": {
+    "ar": "صفِّ رصيد البطاقة وأقساطها أولاً. لا يمكن إغلاقها وهي تحمل التزامات.",
+    "en": "Settle the card balance and installments before closing it."
+  },
+  "m585": {
+    "ar": "ألغِ أو غيّر الخطط والرغبات المرتبطة بالبطاقة قبل إغلاقها.",
+    "en": "Cancel or change linked future plans and wishes before closing this card."
+  },
+  "m586": {
+    "ar": "هذا البند له تأكيد مسجل. عدّل التأكيد أو اعكسه من سجل المدفوعات، أو اختر شهراً مستقبلياً.",
+    "en": "This item has a recorded confirmation. Edit or reverse it in payment history, or select a future month."
+  },
+  "m587": {
+    "ar": "لتصحيح هذا الشراء افتح العملية في البطاقات. يمكنك عكس الربط من سجل المدفوعات.",
+    "en": "Open the purchase in Cards to correct it. Reverse a mistaken link from payment history."
+  },
+  "m588": {
+    "ar": "المتاح لا يكفي لهذه العملية.",
+    "en": "Insufficient available funds for this transaction."
+  },
+  "m589": {
+    "ar": "التعديل لا يمكن أن يغير مدفوعات أو استحقاقات سابقة. اختر شهراً مستقبلياً.",
+    "en": "A correction cannot change paid or earlier dues. Select a future month."
+  },
+  "m590": {
+    "ar": "اعكس الاستردادات المرتبطة أولاً، ثم ألغِ الشراء.",
+    "en": "Reverse linked refunds before cancelling the purchase."
+  },
+  "m591": {
+    "ar": "المبلغ أكبر من المتبقي المسموح.",
+    "en": "The amount exceeds the permitted remainder."
+  },
+  "m592": {
+    "ar": "يوجد راتب أساسي بالفعل. عدّله بدلاً من إنشاء راتب مكرر.",
+    "en": "A base salary already exists. Edit it instead of creating a duplicate."
+  },
+  "m593": {
+    "ar": "لم تُحفظ العملية. راجع المبلغ والمواعيد والبيانات ثم أعد المحاولة.",
+    "en": "Nothing was saved. Check amounts, dates and details, then retry."
+  },
+  "m594": {
+    "ar": "تعذر تأكيد العملية. تحقق من المبلغ والرصيد والصلاحيات، ثم أعد المحاولة بنفس البيانات.",
+    "en": "Could not confirm the transaction. Check amount, balance and permissions, then retry with the same details."
+  },
+  "m595": {
+    "ar": "نسخة غير صالحة أو تغير محتواها",
+    "en": "Invalid backup or its contents have changed"
+  },
+  "m596": {
+    "ar": "إصدار نسخة غير متوافق",
+    "en": "Unsupported backup version"
+  },
+  "m597": {
+    "ar": "أدخل مبلغاً صحيحاً بمنزلتين عشريتين كحد أقصى",
+    "en": "Enter a valid amount with at most two decimal places"
+  },
+  "m598": {
+    "ar": "المبلغ أكبر من الحد المسموح",
+    "en": "Amount exceeds the permitted limit"
+  },
+  "m599": {
+    "ar": "يرجى تسجيل الدخول",
+    "en": "Please sign in"
+  },
+  "m600": {
+    "ar": "هناك عملية سابقة غير مؤكدة. استخدم «فحص العملية السابقة» قبل إنشاء عملية أخرى.",
+    "en": "An earlier request is unresolved. Use Check previous request before starting another."
+  },
+  "language": {
+    "ar": "اللغة",
+    "en": "Language"
+  },
+  "system": {
+    "ar": "حسب النظام",
+    "en": "System"
+  },
+  "cash": {
+    "ar": "كاش / نقدي",
+    "en": "Cash"
+  },
+  "debit": {
+    "ar": "بطاقة خصم مباشر",
+    "en": "Debit card"
+  },
+  "bank": {
+    "ar": "تحويل بنكي",
+    "en": "Bank transfer"
+  },
+  "split": {
+    "ar": "كاش وبطاقة خصم",
+    "en": "Split Cash / Debit"
+  },
+  "defaultMethod": {
+    "ar": "طريقة الدفع الافتراضية",
+    "en": "Default payment method"
+  },
+  "cashShare": {
+    "ar": "الجزء النقدي المخطط",
+    "en": "Planned cash portion"
+  },
+  "cashAccount": {
+    "ar": "الحساب النقدي",
+    "en": "Cash account"
+  },
+  "bankAccount": {
+    "ar": "الحساب البنكي",
+    "en": "Bank account"
+  },
+  "cashPart": {
+    "ar": "المبلغ النقدي",
+    "en": "Cash amount"
+  },
+  "debitPart": {
+    "ar": "مبلغ بطاقة الخصم",
+    "en": "Debit amount"
+  },
+  "withdrawal": {
+    "ar": "سحب من البنك إلى الكاش",
+    "en": "Withdraw bank funds to cash"
+  },
+  "withdrawalNote": {
+    "ar": "تحويل بين حساباتك، وليس مصروفاً. لا يؤكد دفع الالتزامات ولا يخصم من توقع الراتب مرة أخرى.",
+    "en": "A transfer between your accounts, not an expense. It does not settle obligations or reduce the salary forecast again."
+  },
+  "allocation": {
+    "ar": "توزيع المرتب",
+    "en": "Salary Allocation"
+  },
+  "allocationNote": {
+    "ar": "خطة توزيع للدخل، وليست أرصدة فعلية. السحب النقدي تحويل ولا يُحتسب مصروفاً إضافياً.",
+    "en": "An income allocation plan, not actual account balances. Withdrawals are transfers, never additional expenses."
+  },
+  "cashRequired": {
+    "ar": "الكاش المطلوب سحبه",
+    "en": "Cash required"
+  },
+  "debitRequired": {
+    "ar": "مدفوعات الخصم المباشر المتبقية",
+    "en": "Debit payments required"
+  },
+  "bankRequired": {
+    "ar": "سداد البطاقات والتحويلات البنكية",
+    "en": "Bank payments required"
+  },
+  "plannedOutflows": {
+    "ar": "إجمالي المدفوعات المخططة",
+    "en": "Total planned outflows"
+  },
+  "projectedRemaining": {
+    "ar": "المتبقي المتوقع غير الموزع",
+    "en": "Projected unallocated amount"
+  },
+  "calculation": {
+    "ar": "تفاصيل الحساب",
+    "en": "Calculation details"
+  },
+  "paid": {
+    "ar": "مدفوع",
+    "en": "Paid"
+  },
+  "outstanding": {
+    "ar": "غير مدفوع",
+    "en": "Outstanding"
+  },
+  "planned": {
+    "ar": "مخطط",
+    "en": "Planned"
+  },
+  "exceedsIncome": {
+    "ar": "المدفوعات المخططة تتجاوز الدخل المتوقع. راجع الالتزامات أو المبالغ قبل التأكيد.",
+    "en": "Planned payments exceed expected income. Review commitments or amounts before confirming."
+  },
+  "createPlan": {
+    "ar": "أضف أول التزام",
+    "en": "Add your first obligation"
+  },
+  "requiredField": {
+    "ar": "أكمل هذا الحقل بشكل صحيح.",
+    "en": "Complete this field with a valid value."
+  },
+  "creditSingle": {
+    "ar": "بطاقة ائتمان — دفعة واحدة",
+    "en": "Credit card — single payment"
+  },
+  "creditInstallments": {
+    "ar": "بطاقة ائتمان — تقسيط",
+    "en": "Credit card — installments"
+  },
+  "paidCash": {
+    "ar": "كاش مدفوع",
+    "en": "Cash paid"
+  },
+  "paidDebit": {
+    "ar": "خصم مباشر مدفوع",
+    "en": "Debit paid"
+  },
+  "paymentMismatch": {
+    "ar": "اختر حساباً نقدياً للكاش وحساباً بنكياً لبطاقة الخصم أو التحويل.",
+    "en": "Choose a cash account for cash, or a bank account for debit and bank transfers."
+  },
+  "needAccounts": {
+    "ar": "أضف حساباً نقدياً وحساباً بنكياً لإجراء هذا التحويل أو الدفع المقسم.",
+    "en": "Add both a cash and a bank account for this transfer or split payment."
+  },
+  "newMigration": {
+    "ar": "يتطلب توزيع المرتب migration 009 بعد 008. لا تعد تشغيل migrations السابقة.",
+    "en": "Salary Allocation requires migration 009 after 008. Do not rerun earlier migrations."
+  },
+  "icon": {
+    "ar": "أيقونة البند",
+    "en": "Item icon"
+  },
+  "incomeStatus": {
+    "ar": "الدخل المتوقع أو المؤكد حسب حالة كل مصدر. لا يمثل رصيد البنك.",
+    "en": "Expected or confirmed income according to each source. This is not a bank balance."
+  },
+  "backupSummary": {
+    "ar": "{accounts} حساب · {transactions} معاملة · إصدار {version}.",
+    "en": "{accounts} accounts · {transactions} transactions · version {version}."
+  },
+  "arabicLanguage": {
+    "ar": "العربية",
+    "en": "العربية"
+  },
+  "tagline": {
+    "ar": "مخطط الراتب والمدفوعات",
+    "en": "SALARY & PAYMENT PLANNER"
+  },
+  "textSize": {
+    "ar": "حجم النص",
+    "en": "Text size"
+  },
+  "textNormal": {
+    "ar": "عادي",
+    "en": "Normal"
+  },
+  "textLarge": {
+    "ar": "كبير",
+    "en": "Large"
+  },
+  "textExtraLarge": {
+    "ar": "كبير جدًا",
+    "en": "Extra Large"
+  },
+  "textSizeHint": {
+    "ar": "كبير هو الحجم الافتراضي. يُحفظ اختيارك على هذا الجهاز ويُطبّق على التطبيق كله.",
+    "en": "Large is the default. Your choice is saved on this device and applies throughout the app."
+  },
+  "notesOptional": {
+    "ar": "ملاحظات (اختياري)",
+    "en": "Notes (optional)"
+  },
+  "notesExpand": {
+    "ar": "عرض المزيد",
+    "en": "Expand"
+  },
+  "notesCollapse": {
+    "ar": "عرض أقل",
+    "en": "Collapse"
+  },
+  "notesEdit": {
+    "ar": "تعديل الملاحظات",
+    "en": "Edit notes"
+  },
+  "notesAdd": {
+    "ar": "إضافة ملاحظات",
+    "en": "Add notes"
+  },
+  "notesClose": {
+    "ar": "إغلاق",
+    "en": "Close"
+  },
+  "notesSave": {
+    "ar": "حفظ الملاحظات",
+    "en": "Save notes"
+  },
+  "notesScope": {
+    "ar": "تطبيق الملاحظات على",
+    "en": "Apply notes to"
+  },
+  "notesMonth": {
+    "ar": "هذا الشهر فقط",
+    "en": "This month only"
+  },
+  "notesForward": {
+    "ar": "هذا الشهر وما بعده",
+    "en": "This month and future months"
+  },
+  "notesMigration": {
+    "ar": "حفظ الملاحظات يتطلب تطبيق ترحيل قاعدة البيانات 010. يمكنك استخدام باقي التطبيق كالمعتاد.",
+    "en": "Saving notes requires database migration 010. Other app features remain available."
+  },
+  "allowPinchZoom": {
+    "ar": "السماح بالتكبير بإصبعين",
+    "en": "Allow pinch zoom"
+  },
+  "allowPinchZoomHint": {
+    "ar": "داخل التطبيق المثبّت فقط. تكبير إمكانية الوصول في iOS وأحجام الخط تظل متاحة.",
+    "en": "For the installed app only. iOS accessibility Zoom and text-size settings remain available."
+  },
+  "ccLoading": {
+    "ar": "جارٍ تحديث البطاقة…",
+    "en": "Updating card…"
+  },
+  "ccLoadError": {
+    "ar": "تعذر تحميل بيانات البطاقة الحالية. أعد المحاولة قبل تعديل أي عملية.",
+    "en": "Could not load current card data. Retry before editing a transaction."
+  },
+  "ccRetry": {
+    "ar": "إعادة المحاولة",
+    "en": "Retry"
+  },
+  "ccOverview": {
+    "ar": "ملخص البطاقة",
+    "en": "Card overview"
+  },
+  "ccLimit": {
+    "ar": "الحد الائتماني",
+    "en": "Credit limit"
+  },
+  "ccAvailable": {
+    "ar": "المتاح للشراء",
+    "en": "Available credit"
+  },
+  "ccOutstanding": {
+    "ar": "إجمالي الدين",
+    "en": "Total debt"
+  },
+  "ccBankStatement": {
+    "ar": "مبلغ كشف البنك",
+    "en": "Bank statement amount"
+  },
+  "ccStatementRemaining": {
+    "ar": "المتبقي من الكشف بعد السداد المسجل",
+    "en": "Statement remaining after recorded payments"
+  },
+  "ccMinimum": {
+    "ar": "الحد الأدنى حسب البنك",
+    "en": "Bank minimum payment"
+  },
+  "ccNotEntered": {
+    "ar": "لم يُسجّل كشف بنك",
+    "en": "No bank statement recorded"
+  },
+  "ccNotSet": {
+    "ar": "غير محدد",
+    "en": "Not configured"
+  },
+  "ccPaymentDue": {
+    "ar": "تاريخ استحقاق الكشف",
+    "en": "Statement payment due"
+  },
+  "ccSeeSchedule": {
+    "ar": "راجع جدول الاستحقاقات",
+    "en": "See the due schedule"
+  },
+  "ccNextClosing": {
+    "ar": "إغلاق الكشف القادم",
+    "en": "Next statement closing"
+  },
+  "ccStatementDistinct": {
+    "ar": "كشف البنك مرجع مستقل عن إجمالي المديونية. جدول الميزانية يعتمد على العمليات والأقساط المسجلة؛ لا نضيف مبلغ الكشف كمصروف جديد. الاستردادات والتصحيحات بعد إغلاق الكشف تظهر في الرصيد الحالي؛ راجع البنك لتأكيد تأثيرها على مبلغ الكشف المطلوب.",
+    "en": "The bank statement is separate from total outstanding debt. Budget schedules use recorded purchases/installments; recording a statement does not add another expense. Post-close refunds and corrections affect the current balance; confirm any adjustment to the statement amount due with your bank."
+  },
+  "ccRecordStatement": {
+    "ar": "تسجيل كشف البنك",
+    "en": "Record bank statement"
+  },
+  "ccStatementExplanation": {
+    "ar": "أدخل أرقام الكشف كما أرسلها البنك. لا نغيّر رصيد البطاقة ولا نفترض حدًا أدنى أو فوائد.",
+    "en": "Enter the figures supplied by your bank. This does not change the card balance or assume minimums or interest."
+  },
+  "ccPeriodStart": {
+    "ar": "بداية فترة الكشف",
+    "en": "Statement period start"
+  },
+  "ccPeriodEnd": {
+    "ar": "نهاية فترة الكشف",
+    "en": "Statement period end"
+  },
+  "ccMinimumOptional": {
+    "ar": "الحد الأدنى من كشف البنك (اختياري)",
+    "en": "Bank statement minimum (optional)"
+  },
+  "ccRecordedTotal": {
+    "ar": "إجمالي العملية المسجل",
+    "en": "Recorded transaction total"
+  },
+  "ccNetTotal": {
+    "ar": "القيمة بعد الاستردادات",
+    "en": "Amount after refunds"
+  },
+  "ccPaid": {
+    "ar": "سداد فعلي مسجل",
+    "en": "Actual recorded payments"
+  },
+  "ccRefunded": {
+    "ar": "استردادات مسجلة",
+    "en": "Recorded refunds"
+  },
+  "ccCategory": {
+    "ar": "التصنيف (اختياري)",
+    "en": "Category (optional)"
+  },
+  "ccScheduleLeft": {
+    "ar": "الأقساط المتبقية",
+    "en": "Remaining installments"
+  },
+  "ccRemainingTotal": {
+    "ar": "المتبقي الإجمالي",
+    "en": "Remaining total"
+  },
+  "ccNextInstallment": {
+    "ar": "القسط القادم",
+    "en": "Next installment"
+  },
+  "ccCompletion": {
+    "ar": "تاريخ الانتهاء المتوقع",
+    "en": "Expected completion"
+  },
+  "ccSettled": {
+    "ar": "لا يوجد مبلغ مستحق متبقٍ",
+    "en": "No remaining amount due"
+  },
+  "ccFirstInstallment": {
+    "ar": "تاريخ أول قسط",
+    "en": "First installment date"
+  },
+  "ccExplicitCharges": {
+    "ar": "رسوم وفوائد معلومة فقط",
+    "en": "Explicit fees and interest only"
+  },
+  "ccFees": {
+    "ar": "الرسوم الفعلية (اختياري)",
+    "en": "Actual fees (optional)"
+  },
+  "ccInterest": {
+    "ar": "إجمالي الفائدة المعلومة (اختياري)",
+    "en": "Known total interest (optional)"
+  },
+  "ccOptionalDetails": {
+    "ar": "تفاصيل اختيارية",
+    "en": "Optional details"
+  },
+  "ccChooseAccount": {
+    "ar": "اختر حساب السداد",
+    "en": "Choose a funding account"
+  },
+  "ccDetails": {
+    "ar": "عرض التفاصيل",
+    "en": "View details"
+  },
+  "ccCancelAction": {
+    "ar": "إلغاء / عكس العملية",
+    "en": "Cancel / reverse transaction"
+  },
+  "ccStopPlan": {
+    "ar": "إنهاء خطة الأقساط",
+    "en": "Terminate installment plan"
+  },
+  "ccAuditExplanation": {
+    "ar": "الدفعات والاستردادات والتصحيحات محفوظة في السجل. لا يعني الاسترداد سدادًا نقديًا منك.",
+    "en": "Payments, refunds and corrections remain in history. A refund is not a cash payment from you."
+  },
+  "ccProtectedExplanation": {
+    "ar": "هذه العملية مرتبطة بتاريخ مالي. التخفيض يسجل استردادًا، والزيادة تسجل تصحيحًا. الدفعات والكشوف السابقة تظل محفوظة.",
+    "en": "This transaction has financial history. Reductions record a refund; increases record a correction. Prior payments and statements remain preserved."
+  },
+  "ccCancelProtected": {
+    "ar": "تأكيد الإلغاء هنا يسجل استردادًا لقيمة الشراء المتبقية بعد الاستردادات، وقد ينتج رصيد دائن إذا سبق السداد. لا نحذف الكشف أو الدفعات.",
+    "en": "This action records a refund for the purchase net of prior refunds, potentially leaving card credit if already paid. Statements and payments are retained."
+  },
+  "ccCancelUnpaid": {
+    "ar": "سيُلغى أثر العملية على رصيد البطاقة واستحقاقاتها والحساب المرتبط بها، مع بقاء العملية الأصلية محفوظة في السجل.",
+    "en": "The effect on the card balance, related dues and linked account will be undone. The original transaction remains in history."
+  },
+  "ccStopExplanation": {
+    "ar": "إنهاء الخطة لا يُسقط الدين وحده. استخدم هذا الإجراء فقط إذا أكد البنك أو التاجر إلغاء/استرداد الأقساط غير المدفوعة. الأقساط المدفوعة تبقى محفوظة. للسداد المبكر استخدم سداد البطاقة.",
+    "en": "Terminating a plan does not forgive debt. Use this only after the bank or merchant confirms cancellation/refund of unpaid installments. Paid installments remain in history. For early payment, use Pay Credit Card."
+  },
+  "ccRefundConfirmed": {
+    "ar": "أؤكد أن البنك أو التاجر وافق على الإلغاء / الاسترداد",
+    "en": "I confirm the bank or merchant approved this cancellation/refund"
+  },
+  "ccCancelConfirmed": {
+    "ar": "أؤكد عكس هذه العملية",
+    "en": "I confirm reversing this transaction"
+  },
+  "ccConfirmRefund": {
+    "ar": "تأكيد الاسترداد",
+    "en": "Confirm refund"
+  },
+  "ccConfirmCancel": {
+    "ar": "تأكيد العكس",
+    "en": "Confirm reversal"
+  },
+  "ccStale": {
+    "ar": "تغيّرت العملية منذ فتحها. أغلق النموذج وأعد فتحه لمراجعة أحدث البيانات؛ لم نحفظ هذا التعديل.",
+    "en": "The transaction changed while open. Close and reopen it to review current data; this edit was not saved."
+  },
+  "ccUnavailable": {
+    "ar": "العملية أو البطاقة غير متاحة. حدّث الصفحة وتأكد أن البطاقة نشطة.",
+    "en": "This transaction or card is unavailable. Reload and check that the card is active."
+  },
+  "ccFuture": {
+    "ar": "لا يمكن تسجيل عملية فعلية بتاريخ مستقبلي. استخدم الميزانية للتخطيط لها.",
+    "en": "Actual transactions cannot be future-dated. Use the budget to plan them."
+  },
+  "ccAmountError": {
+    "ar": "راجع المبلغ؛ يجب أن يكون مبلغًا صحيحًا مناسبًا للعملية.",
+    "en": "Review the amount; enter a valid amount for this operation."
+  },
+  "ccTitleError": {
+    "ar": "أدخل وصفًا من حرف إلى ١٢٠ حرفًا.",
+    "en": "Enter a description of 1–120 characters."
+  },
+  "ccPeriodsError": {
+    "ar": "عدد الأقساط يجب أن يكون من ١ إلى ١٢٠.",
+    "en": "Use between 1 and 120 installments."
+  },
+  "ccDueError": {
+    "ar": "اختر تاريخ قسط صالحًا لا يسبق العملية أو الفترة المتاحة للتعديل.",
+    "en": "Choose a valid due date that does not precede the transaction or editable period."
+  },
+  "ccFeesError": {
+    "ar": "الرسوم والفائدة يجب أن تكون مبالغ غير سالبة ومعلومة بالفعل.",
+    "en": "Fees and interest must be known, nonnegative amounts."
+  },
+  "ccRefundError": {
+    "ar": "مبلغ الاسترداد يجب ألا يتجاوز قيمة الشراء بعد الاستردادات السابقة.",
+    "en": "A refund cannot exceed the purchase net of previous refunds."
+  },
+  "ccStatementError": {
+    "ar": "راجع فترة الكشف وتاريخ الاستحقاق والمبلغ والحد الأدنى من كشف البنك.",
+    "en": "Review the statement period, due date, amount and bank minimum."
+  },
+  "ccOverlapError": {
+    "ar": "هذه الفترة تتداخل مع كشف محفوظ. راجع الكشوف السابقة بدل تسجيلها مرتين.",
+    "en": "This period overlaps a recorded statement. Review existing statements instead of recording it twice."
+  },
+  "ccClosedDateError": {
+    "ar": "العملية ضمن كشف محفوظ، لذلك نحتفظ بتاريخها التاريخي. يمكنك تعديل الوصف أو تسجيل تصحيح/استرداد مع إبقاء التاريخ.",
+    "en": "This transaction belongs to a recorded statement. Keep its historical date; update its description or record a correction/refund."
+  },
+  "ccAuditError": {
+    "ar": "هذا سجل تصحيح تاريخي. افتح العملية الأصلية من التفاصيل لإجراء تصحيح جديد بدل حذف التاريخ.",
+    "en": "This is a historical correction. Open the original transaction to record a new correction rather than deleting history."
+  },
+  "ccConfirmError": {
+    "ar": "أكد فهم أثر العملية قبل الحفظ.",
+    "en": "Confirm the financial effect before saving."
+  },
+  "ccSettledError": {
+    "ar": "لا يوجد مبلغ متبقٍ لهذا الإجراء. راجع السداد والاستردادات في التفاصيل.",
+    "en": "There is no remaining amount for this action. Review payments and refunds in Details."
+  },
+  "ccAllocationError": {
+    "ar": "لم تُحفظ العملية لأن توزيع الدفعات يحتاج مراجعة. احتفظ بالسجل وأعد تحميل البطاقة.",
+    "en": "Nothing was saved because payment allocation needs review. Keep the records and reload the card."
+  },
+  "ccNotesError": {
+    "ar": "الملاحظات نص اختياري بحد أقصى ٤٠٠٠ حرف.",
+    "en": "Notes are optional text, up to 4,000 characters."
+  },
+  "ccCategoryError": {
+    "ar": "التصنيف يجب ألا يتجاوز ٨٠ حرفًا.",
+    "en": "Category must not exceed 80 characters."
+  },
+  "ccInvalidError": {
+    "ar": "راجع المبالغ والتواريخ والحقول المطلوبة، ثم أعد المحاولة. لم تُحفظ العملية.",
+    "en": "Review amounts, dates and required fields, then retry. The operation was not saved."
+  },
+  "ccCreditError": {
+    "ar": "المبلغ يتجاوز الائتمان المتاح. خفّضه أو سجّل سدادًا فعليًا أولًا.",
+    "en": "This exceeds available credit. Reduce it or record an actual payment first."
+  },
+  "ccOverpayError": {
+    "ar": "السداد يتجاوز المديونية الحالية. حدّث البطاقة واختر مبلغًا لا يتجاوز المستحق. إذا كنت تقصد إنشاء رصيد دائن، فعّل الخيار الصريح في التفاصيل الاختيارية.",
+    "en": "Payment exceeds current debt. Refresh the card and choose an amount no larger than outstanding. If you intend a credit balance, explicitly enable it under Optional details."
+  },
+  "ccDependentRefundError": {
+    "ar": "للعملية استردادات مرتبطة. راجعها من التفاصيل أو سجّل تصحيحًا بدل حذف التاريخ.",
+    "en": "This transaction has related refunds. Review them in Details or record a correction instead of deleting history."
+  },
+  "ccHistoryError": {
+    "ar": "هذا التعديل سيغيّر دفعات أو استحقاقات سابقة. استخدم استردادًا لتخفيض المبلغ أو عدّل الأقساط المستقبلية فقط.",
+    "en": "This would rewrite payments or prior dues. Use a refund to reduce the amount, or change future installments only."
+  },
+  "ccDuplicateError": {
+    "ar": "هذا السجل موجود بالفعل. حدّث الصفحة قبل إعادة المحاولة.",
+    "en": "This record already exists. Refresh before retrying."
+  },
+  "ccSavedRefresh": {
+    "ar": "تم حفظ العملية، لكن تعذر تحديث العرض. أعد تحميل الصفحة ولا تسجّل العملية مرة أخرى.",
+    "en": "The operation was saved, but refreshing failed. Reload; do not record it again."
+  },
+  "ccOpenOriginal": {
+    "ar": "فتح العملية الأصلية لتصحيحها",
+    "en": "Open original to correct"
+  },
+  "ccOpeningAmount": {
+    "ar": "هذا توزيع لدين افتتاحي قائم، وليس شراءً جديدًا. عدّل مواعيد الأقساط فقط، أو سجّل سدادًا فعليًا لتخفيض المديونية.",
+    "en": "This allocates existing opening debt, not a new purchase. Edit its schedule or record an actual payment to reduce debt."
+  },
+  "ccNoFunding": {
+    "ar": "اختر Debit أو Cash؛ لا تحتاج حسابًا بنكيًا لتسجيل السداد.",
+    "en": "Choose Debit or Cash; no bank account is needed to record repayment."
+  },
+  "ccAdvancedCard": {
+    "ar": "إعدادات البطاقة والرصيد الافتتاحي",
+    "en": "Card settings and opening balance"
+  },
+  "ccComputedStatement": {
+    "ar": "يوجد كشف تاريخي محسوب داخل التطبيق؛ لم نعتبره كشفًا صادرًا من البنك. يمكنك تسجيل كشف البنك منفصلًا.",
+    "en": "An older app-calculated statement exists; it is not labelled as bank-issued. You can record the bank statement separately."
+  },
+  "ccAccountError": {
+    "ar": "اختر حساب سداد نقديًا أو بنكيًا نشطًا.",
+    "en": "Choose an active cash or bank funding account."
+  },
+  "ccMigration": {
+    "ar": "تحسينات البطاقات تحتاج ترحيل قاعدة البيانات 011. العمليات الحالية محفوظة؛ راجع دليل الترقية قبل استخدام المسارات الجديدة.",
+    "en": "The improved card workflow requires database migration 011. Existing records are preserved; review the upgrade guide to enable it."
+  },
+  "ccCreditBalance": {
+    "ar": "رصيد دائن لصالحك",
+    "en": "Credit balance in your favour"
+  },
+  "ccUnconfirmed": {
+    "ar": "تعذر تأكيد استلام الرد. راجع حالة الطلب أو أعد نفس المحاولة دون تغيير البيانات؛ لا تسجّل عملية جديدة.",
+    "en": "The response could not be confirmed. Review request status or retry the same unchanged request; do not create a new transaction."
+  },
+  "ccReplacementExplanation": {
+    "ar": "تعديل هذا السداد أو الاسترداد يحفظ الأصل ويعكسه ثم يسجل البديل داخل عملية واحدة؛ لا يكرر المبلغ.",
+    "en": "Editing this payment or refund preserves and reverses the original, then records its replacement atomically; it does not duplicate the amount."
+  },
+  "ccCancelPayment": {
+    "ar": "سيُعكس السداد وتعود قيمته إلى حساب التمويل وتزيد مديونية البطاقة بالقيمة نفسها. يبقى السداد الأصلي محفوظًا.",
+    "en": "Reversing this payment returns its amount to the funding account and increases card debt by the same amount. The original payment remains in history."
+  },
+  "ccCancelRefund": {
+    "ar": "سيُعكس الاسترداد وتزيد مديونية البطاقة بقيمته. هذا لا يسجل عملية شراء جديدة.",
+    "en": "Reversing this refund increases card debt by its amount. This does not record a new purchase."
+  },
+  "ccAllowCredit": {
+    "ar": "أسمح بالسداد فوق المديونية الحالية، ليصبح الفرق رصيدًا دائنًا لصالح البطاقة.",
+    "en": "Allow payment above current debt; the excess becomes a credit balance on the card."
+  },
+  "ccScheduleAmountError": {
+    "ar": "المبلغ صغير جدًا لهذا العدد من الأقساط؛ قلّل العدد أو راجع المبلغ والتاريخ.",
+    "en": "The amount is too small for this installment count; reduce the count or review the amount and date."
+  },
+  "ccReschedule": {
+    "ar": "تعديل جدول الأقساط غير المدفوعة",
+    "en": "Edit unpaid installment schedule"
+  },
+  "ccFullyRefunded": {
+    "ar": "استرداد كامل",
+    "en": "Fully refunded"
+  },
+  "ccPartiallyRefunded": {
+    "ar": "استرداد جزئي",
+    "en": "Partially refunded"
+  },
+  "ccAllocatedPayment": {
+    "ar": "سداد فعلي موزّع على العملية",
+    "en": "Actual payment allocated to this transaction"
+  },
+  "calendarClamp": {
+    "ar": "التكرار في نفس اليوم شهريًا؛ أيام ٢٩–٣١ تُنقل لآخر يوم في الشهر الأقصر. بدون تعديل لعطلات نهاية الأسبوع.",
+    "en": "Repeats on the same day monthly; days 29–31 use the last day of shorter months. No weekend adjustment."
+  },
+  "purchaseName": {
+    "ar": "اسم المشتريات / الخدمة",
+    "en": "Purchase / service name"
+  },
+  "itemName": {
+    "ar": "اسم البند",
+    "en": "Item name"
+  },
+  "descriptionName": {
+    "ar": "الوصف",
+    "en": "Description"
+  },
+  "plannerUpgrade": {
+    "ar": "يلزم تطبيق تحديث قاعدة البيانات 012 لتأكيد دفعات بدون اختيار حساب. التخطيط والسجلات الحالية محفوظة.",
+    "en": "Database update 012 is required for account-free payments. Existing plans and history are preserved."
+  },
+  "legacyRecords": {
+    "ar": "السجل المالي السابق",
+    "en": "Previous financial history"
+  },
+  "legacyChannel": {
+    "ar": "طريقة دفع سابقة محفوظة",
+    "en": "Preserved legacy payment method"
+  },
+  "plannerMethodNote": {
+    "ar": "توزيع مخطط للراتب حسب طريقة الدفع. لا يحتاج رصيد حساب أو تحويلًا بنكيًا. مستحقات Credit معروضة منفصلة ولا تُضاف مرتين.",
+    "en": "Planned salary allocation by payment method. No account balance or bank transfer is needed. Credit dues are shown separately and counted once."
+  },
+  "closingDate": {
+    "ar": "تاريخ إغلاق كشف الحساب",
+    "en": "Statement closing date"
+  },
+  "paymentDate": {
+    "ar": "تاريخ الدفع",
+    "en": "Payment date"
+  },
+  "dueDate": {
+    "ar": "تاريخ الاستحقاق",
+    "en": "Due date"
+  },
+  "preservedIcon": {
+    "ar": "الأيقونة المحفوظة",
+    "en": "Saved icon"
+  },
+  "searchIcons": {
+    "ar": "ابحث عن أيقونة",
+    "en": "Search icons"
+  },
+  "iconSearchHint": {
+    "ar": "مثل: بيت، صحة، car، food",
+    "en": "Try: home, health, car or food"
+  },
+  "iconCategory": {
+    "ar": "تصنيف الأيقونات",
+    "en": "Icon category"
+  },
+  "allIcons": {
+    "ar": "كل الأيقونات",
+    "en": "All icons"
+  },
+  "recentIcons": {
+    "ar": "استخدمتها مؤخرًا",
+    "en": "Recently used"
+  },
+  "iconResults": {
+    "ar": "{count} أيقونة",
+    "en": "{count} icons"
+  },
+  "noIconResults": {
+    "ar": "لا توجد أيقونات مطابقة. جرّب كلمة أخرى.",
+    "en": "No matching icons. Try another word."
+  },
+  "obligationTemplates": {
+    "ar": "ابدأ بقالب جاهز",
+    "en": "Start with a template"
+  },
+  "templateHelp": {
+    "ar": "اختياري: يملأ اسم البند وتصنيفه وأيقونته. أدخل المبلغ وراجع قبل الحفظ.",
+    "en": "Optional: fills the name, category and icon. Enter the amount and review before saving."
+  },
+  "templateChoose": {
+    "ar": "اختر قالبًا",
+    "en": "Choose a template"
+  },
+  "templateCardHelp": {
+    "ar": "السداد يُسجّل على البطاقة القائمة مرة واحدة، وليس التزامًا إضافيًا. التقسيط يحتاج بطاقة ومشتريات فعلية.",
+    "en": "Repayments settle an existing card once, not an extra obligation. Installments need a card and an actual purchase."
+  },
+  "duplicateWarning": {
+    "ar": "فيه بند مشابه بنفس الاسم والمبلغ والشهر والتكرار. لو تقصد إضافته مرة ثانية، أكّد الحفظ. لم نحذف أو ندمج أي بند.",
+    "en": "A similar entry has the same name, amount, month and recurrence. Confirm to save an intentional duplicate. Nothing was removed or merged."
+  },
+  "duplicateConfirm": {
+    "ar": "أؤكد إضافة بند مشابه",
+    "en": "Confirm saving a similar entry"
+  },
+  "duplicateCheckUnavailable": {
+    "ar": "تعذّر فحص البنود المشابهة. راجع السجل قبل الحفظ؛ تقدر تكمل الحفظ.",
+    "en": "Similar entries could not be checked. Review history before saving; you can still continue."
+  },
+  "monthlyReview": {
+    "ar": "مراجعة الشهر",
+    "en": "Monthly review"
+  },
+  "reviewExpected": {
+    "ar": "الدخل المتوقع: راتب ودخل إضافي",
+    "en": "Expected salary and other income"
+  },
+  "reviewEffective": {
+    "ar": "الدخل المعتمد في الخطة",
+    "en": "Income used in this plan"
+  },
+  "reviewObligations": {
+    "ar": "إجمالي الالتزامات المحتسبة في الخطة",
+    "en": "Total commitments used in this plan"
+  },
+  "reviewCash": {
+    "ar": "التزامات Cash",
+    "en": "Cash commitments"
+  },
+  "reviewDebit": {
+    "ar": "التزامات Debit",
+    "en": "Debit commitments"
+  },
+  "reviewCredit": {
+    "ar": "مستحقات كريديت الشهر · شامل المدفوع",
+    "en": "This month's credit dues · including paid"
+  },
+  "reviewRemaining": {
+    "ar": "المتبقي بعد الالتزامات",
+    "en": "Remaining after commitments"
+  },
+  "reviewPaid": {
+    "ar": "دفعات مؤكدة — ليست تكلفة إضافية",
+    "en": "Recorded payments — not additional costs"
+  },
+  "reviewUpcoming": {
+    "ar": "مواعيد الشهر غير المسددة",
+    "en": "Unpaid due dates this month"
+  },
+  "reviewPlanNote": {
+    "ar": "المخطط منفصل عن الدفع المؤكد. الأقساط والسداد محسوبان ضمن مستحقات البطاقة مرة واحدة.",
+    "en": "Plans are separate from recorded payments. Installments and repayments count within card dues once."
+  },
+  "reviewNoDates": {
+    "ar": "لا توجد مواعيد غير مسددة لهذا الشهر.",
+    "en": "No unpaid due dates for this month."
+  },
+  "reviewIncomeOnly": {
+    "ar": "المقبوض من الدخل",
+    "en": "Recorded income receipts"
+  },
+  "reviewSalary": {
+    "ar": "الراتب المتوقع بعد التعديلات",
+    "en": "Expected salary after adjustments"
+  },
+  "reviewOtherIncome": {
+    "ar": "الدخل الآخر المتوقع",
+    "en": "Other expected income"
+  },
+  "selectedIconCategory": {
+    "ar": "تصنيف البند",
+    "en": "Item category"
+  },
+  "rsScope": {
+    "ar": "نطاق تعديل الالتزام المتكرر",
+    "en": "Recurring obligation edit scope"
+  },
+  "rsMonth": {
+    "ar": "الشهر ده بس",
+    "en": "This month only"
+  },
+  "rsForward": {
+    "ar": "الشهر ده والشهور الجاية",
+    "en": "This month and future months"
+  },
+  "rsSeries": {
+    "ar": "كل الشهور المتاحة للتعديل",
+    "en": "Entire eligible series"
+  },
+  "rsDefaultHint": {
+    "ar": "الافتراضي يحدّث الشهر المختار وما بعده. الشهور السابقة والمسددة أو الملغاة لا تتغيّر.",
+    "en": "The default updates the selected month onward. Past, paid and cancelled months stay unchanged."
+  },
+  "rsOverridePolicy": {
+    "ar": "استثناءات الشهور القادمة",
+    "en": "Future month customizations"
+  },
+  "rsReplace": {
+    "ar": "تطبيق الحقول المعدّلة فقط على الاستثناءات",
+    "en": "Apply edited fields to conflicting overrides"
+  },
+  "rsKeep": {
+    "ar": "الاحتفاظ باستثناءات الشهور القادمة",
+    "en": "Keep future month overrides"
+  },
+  "rsReplaceExplanation": {
+    "ar": "سنستبدل فقط الحقول التي عدّلتها في الاستثناءات غير المسددة. التخصيصات الأخرى والإلغاء والتوقف محفوظة.",
+    "en": "Only edited fields replace conflicting unpaid overrides. Other customizations, cancellations and stops are preserved."
+  },
+  "rsKeepExplanation": {
+    "ar": "سنحتفظ باستثناءات الشهور القادمة. الشهر المختار يأخذ تعديلك إذا لم يكن محميًا.",
+    "en": "Future overrides stay as exceptions. The selected month takes your changes if it is not protected."
+  },
+  "rsPreview": {
+    "ar": "معاينة تأثير التعديل",
+    "en": "Preview edit impact"
+  },
+  "rsPreviewButton": {
+    "ar": "معاينة التعديل قبل الحفظ",
+    "en": "Preview changes before saving"
+  },
+  "rsConfirm": {
+    "ar": "تأكيد حفظ التعديل بهذا النطاق",
+    "en": "Confirm saving with this scope"
+  },
+  "rsMonthRange": {
+    "ar": "التعديل على {from} فقط.",
+    "en": "Changes apply only to {from}."
+  },
+  "rsOpenRange": {
+    "ar": "من {from} وكل الشهور القادمة المؤهلة، بما فيها الشهور التي لم تُنشأ بعد.",
+    "en": "From {from} through all eligible future months, including months not yet generated."
+  },
+  "rsBoundedRange": {
+    "ar": "من {from} إلى {to} ضمن المدة القائمة للسلسلة.",
+    "en": "From {from} through {to}, within the existing series lifetime."
+  },
+  "rsHistory": {
+    "ar": "كل الشهور قبل {month} محفوظة. السداد أو التصحيح المالي يُدار من سجل الدفعات.",
+    "en": "All months before {month} are preserved. Manage financial corrections through payment history."
+  },
+  "rsFields": {
+    "ar": "الحقول التي ستتغيّر",
+    "en": "Fields that will change"
+  },
+  "rsNoChanges": {
+    "ar": "لم تغيّر أي قيمة.",
+    "en": "No values changed."
+  },
+  "rsNoEligible": {
+    "ar": "لا توجد شهور مؤهلة لهذا التعديل؛ السجل السابق والمسدّد محمي.",
+    "en": "No eligible months for this edit; history and paid records are protected."
+  },
+  "rsExceptions": {
+    "ar": "شهور محمية: {count}",
+    "en": "Protected months: {count}"
+  },
+  "rsConflicts": {
+    "ar": "استثناءات تتقاطع مع تعديلك: {count}",
+    "en": "Overlapping overrides: {count}"
+  },
+  "rsPaid": {
+    "ar": "به دفعة مؤكدة أو جزئية — لن يتغيّر",
+    "en": "Has a confirmed or partial payment — unchanged"
+  },
+  "rsHistoric": {
+    "ar": "سجل سابق — لن يتغيّر",
+    "en": "Historical — unchanged"
+  },
+  "rsCompleted": {
+    "ar": "مكتمل — لن يتغيّر",
+    "en": "Completed — unchanged"
+  },
+  "rsCancelled": {
+    "ar": "ملغى — لن يُعاد تفعيله",
+    "en": "Cancelled — will not be reactivated"
+  },
+  "rsStopped": {
+    "ar": "متوقف — لن يُعاد تفعيله",
+    "en": "Stopped — will not be reactivated"
+  },
+  "rsMigration": {
+    "ar": "تعديل نطاق السلسلة يحتاج تحديث قاعدة البيانات 013. بياناتك ومسارات الدفع الحالية محفوظة.",
+    "en": "Series editing requires database migration 013. Existing data and payment workflows are preserved."
+  },
+  "rsStale": {
+    "ar": "البيانات تغيّرت منذ المعاينة. اعمل معاينة جديدة قبل الحفظ.",
+    "en": "Data changed since the preview. Preview again before saving."
+  },
+  "rsInvalid": {
+    "ar": "راجع المبلغ والتاريخ وطريقة الدفع وقيم التكرار.",
+    "en": "Check the amount, date, payment method and recurring values."
+  },
+  "rsDueMonth": {
+    "ar": "اختَر يوم الاستحقاق داخل شهر الخطة المحدد. لتغيير الشهر استخدم اختيار الشهر أولًا.",
+    "en": "Choose the due day within the selected plan month. Change the plan month first to edit another month."
+  },
+  "rsCategory": {
+    "ar": "تصنيف البند المالي",
+    "en": "Financial item category"
+  },
+  "rsNoCategory": {
+    "ar": "بدون تصنيف محدد",
+    "en": "No explicit category"
+  },
+  "rsRefreshPreview": {
+    "ar": "إعادة المعاينة",
+    "en": "Refresh preview"
+  },
+  "rsVersions": {
+    "ar": "القواعد القائمة المتأثرة: {count}. الحقول غير المعدّلة في كل قاعدة محفوظة.",
+    "en": "Existing rule versions affected: {count}. Unedited fields in each version are preserved."
+  },
+  "rsOverlap": {
+    "ar": "نسخ مواعيد هذه السلسلة متداخلة وتحتاج مراجعة قبل التعديل. لن نغيّر السجل تلقائيًا.",
+    "en": "This series has overlapping rule dates that need review before editing. History will not be repaired automatically."
+  },
+  "rsLoadingPreview": {
+    "ar": "جارٍ إعداد المعاينة…",
+    "en": "Preparing preview…"
+  },
+  "paTitle": {
+    "ar": "سداد مشتريات وأقساط",
+    "en": "Pay purchases and installments"
+  },
+  "paPay": {
+    "ar": "سداد",
+    "en": "Repay"
+  },
+  "paSchedule": {
+    "ar": "المشتريات والأقساط",
+    "en": "Purchases and installments"
+  },
+  "paShowLog": {
+    "ar": "عرض سجل العمليات",
+    "en": "Show operation history"
+  },
+  "paHideLog": {
+    "ar": "إخفاء السجل",
+    "en": "Hide history"
+  },
+  "paRecorded": {
+    "ar": "وقت التسجيل · القاهرة",
+    "en": "Recorded time · Cairo"
+  },
+  "paEffective": {
+    "ar": "التاريخ المالي",
+    "en": "Financial effective date"
+  },
+  "paUpdated": {
+    "ar": "آخر تعديل · القاهرة",
+    "en": "Last updated · Cairo"
+  },
+  "paAll": {
+    "ar": "كل العمليات",
+    "en": "All operations"
+  },
+  "paOriginal": {
+    "ar": "تاريخ الشراء المسجّل",
+    "en": "Recorded purchase date"
+  },
+  "paOriginalAmount": {
+    "ar": "إجمالي الشراء الأصلي",
+    "en": "Original purchase total"
+  },
+  "paDueAmount": {
+    "ar": "قيمة القسط / المستحق بعد التعديلات",
+    "en": "Installment / due after adjustments"
+  },
+  "paAllocated": {
+    "ar": "سداد مخصص لهذا المستحق",
+    "en": "Repayments allocated to this due"
+  },
+  "paRemaining": {
+    "ar": "المتبقي لهذا المستحق",
+    "en": "Remaining for this due"
+  },
+  "paDue": {
+    "ar": "تاريخ الاستحقاق",
+    "en": "Due date"
+  },
+  "paPaid": {
+    "ar": "مسدد",
+    "en": "Settled"
+  },
+  "paPartial": {
+    "ar": "مسدد جزئيًا",
+    "en": "Partially repaid"
+  },
+  "paFuture": {
+    "ar": "قادم · ليس مستحقًا الآن",
+    "en": "Upcoming · not due yet"
+  },
+  "paUnpaid": {
+    "ar": "غير مسدد",
+    "en": "Unpaid"
+  },
+  "paExplanation": {
+    "ar": "السداد الفعلي يُسجّل مرة واحدة للبطاقة. اختيار المشتريات يوزّع هذا السداد داخل التطبيق فقط؛ ولا يرسل أموالًا للبنك.",
+    "en": "One actual repayment is recorded for the card. Purchase allocations only organize that repayment inside My Money; no money is sent to your bank."
+  },
+  "paAdvanced": {
+    "ar": "سداد عام للبطاقة · توزيع تلقائي على الأقدم",
+    "en": "General card repayment · oldest dues first"
+  },
+  "paUnallocated": {
+    "ar": "سداد مسجّل لسه ما اتوزعش على بنود",
+    "en": "Recorded repayment not yet allocated to items"
+  },
+  "paUseExisting": {
+    "ar": "استخدام سداد مسجّل قبل كده",
+    "en": "Use an existing repayment"
+  },
+  "paNewPayment": {
+    "ar": "تسجيل سداد فعلي جديد",
+    "en": "Record a new actual repayment"
+  },
+  "paPayment": {
+    "ar": "السداد المسجّل",
+    "en": "Recorded repayment"
+  },
+  "paAmount": {
+    "ar": "مبلغ السداد",
+    "en": "Repayment amount"
+  },
+  "paAllocationAmount": {
+    "ar": "مبلغ السداد للبند",
+    "en": "Amount for this item"
+  },
+  "paPreview": {
+    "ar": "معاينة السداد",
+    "en": "Preview repayment"
+  },
+  "paConfirm": {
+    "ar": "أؤكد أنني سددت هذا المبلغ بالفعل",
+    "en": "I confirm I actually paid this amount"
+  },
+  "paConfirmAllocation": {
+    "ar": "استخدام السداد المسجّل",
+    "en": "Use recorded repayment"
+  },
+  "paDebtAfter": {
+    "ar": "إجمالي دين البطاقة بعد السداد",
+    "en": "Total card debt after repayment"
+  },
+  "paNotAllocated": {
+    "ar": "سيظل بدون تخصيص لبند",
+    "en": "Will remain unallocated to items"
+  },
+  "paSelected": {
+    "ar": "اختر المستحقات؛ الأقساط القادمة لا تُحدد تلقائيًا",
+    "en": "Choose dues; future installments are never selected automatically"
+  },
+  "paNoDues": {
+    "ar": "لا توجد مشتريات أو أقساط مسجلة. البنود المخططة فقط ليست ديونًا فعلية.",
+    "en": "No recorded purchases or installments. Planned items alone are not actual debt."
+  },
+  "paMigration": {
+    "ar": "سداد كل بند يحتاج تحديث قاعدة البيانات 014. السداد العام الحالي ما زال متاحًا.",
+    "en": "Per-item repayments require database migration 014. Existing general card repayments remain available."
+  },
+  "paBeforePurchase": {
+    "ar": "لا يمكن تخصيص سداد بتاريخ يسبق تاريخ الشراء.",
+    "en": "A repayment cannot be allocated before the purchase date."
+  },
+  "paReconciliation": {
+    "ar": "توضيح مبالغ الائتمان",
+    "en": "Credit reconciliation"
+  },
+  "paScheduled": {
+    "ar": "مستحقات كريديت الشهر · شامل المدفوع",
+    "en": "This month's credit dues · including paid"
+  },
+  "paActualMonth": {
+    "ar": "سداد فعلي مسجل بتاريخ هذا الشهر",
+    "en": "Actual repayments dated this month"
+  },
+  "paMonthAllocated": {
+    "ar": "سداد مخصص لمستحقات هذا الشهر · بأي تاريخ سداد",
+    "en": "Repayments allocated to this month’s dues · any payment date"
+  },
+  "paMonthRemaining": {
+    "ar": "المتبقي من مستحقات الشهر",
+    "en": "Remaining of this month's dues"
+  },
+  "paTotalDebt": {
+    "ar": "إجمالي الدين · كل البطاقات",
+    "en": "Total debt · all cards"
+  },
+  "paReconcileNote": {
+    "ar": "المخطط = المخصص للمستحقات + المتبقي. السداد الفعلي حسب تاريخ الدفع وقد يخص شهرًا آخر. لا نخصم السداد مرة ثانية من الراتب.",
+    "en": "Scheduled = allocated to dues + remaining. Actual payments follow payment dates and may cover other months. Repayments do not deduct salary a second time."
+  },
+  "paFutureTotal": {
+    "ar": "متبقي أقساط الشهور التالية",
+    "en": "Remaining installments in later months"
+  },
+  "paRecordCount": {
+    "ar": "عدد السجلات: {count}",
+    "en": "Records: {count}"
+  },
+  "paSelect": {
+    "ar": "اختيار",
+    "en": "Select"
+  },
+  "paPaymentDate": {
+    "ar": "تاريخ السداد الفعلي",
+    "en": "Actual payment date"
+  },
+  "paSort": {
+    "ar": "ترتيب السجل",
+    "en": "History order"
+  },
+  "paFilter": {
+    "ar": "نوع العملية",
+    "en": "Operation type"
+  },
+  "paRefresh": {
+    "ar": "إعادة تحميل المستحقات",
+    "en": "Reload dues"
+  },
+  "paChooseCard": {
+    "ar": "اختر البطاقة",
+    "en": "Choose card"
+  },
+  "paCardCredit": {
+    "ar": "الائتمان · متبقي المخطط",
+    "en": "Credit · remaining planned"
+  },
+  "paChangePreview": {
+    "ar": "تعديل الاختيارات",
+    "en": "Change selections"
+  },
+  "paPaymentCorrection": {
+    "ar": "هذا السداد موزّع على مشتريات محددة. لتصحيح المبلغ أو التاريخ، اعكس السداد من السجل ثم سجّل السداد الصحيح وحدّد التوزيع من جديد. تعديل الملاحظات متاح.",
+    "en": "This repayment is allocated to selected purchases. To correct its amount or date, reverse it in history, then record the correct repayment and allocations. Notes can still be edited."
+  },
+  "paTotalAllocation": {
+    "ar": "إجمالي السداد المختار",
+    "en": "Selected repayment total"
+  },
+  "paNextPlannedDue": {
+    "ar": "أقرب استحقاق في الجدول · ليس كشف بنك",
+    "en": "Next scheduled due · not a bank statement"
+  },
+  "paAllocationAudit": {
+    "ar": "تخصيص داخلي لسداد مسجّل · بدون حركة مالية جديدة",
+    "en": "Internal allocation of a recorded repayment · no new money movement"
+  },
+  "paEditAudit": {
+    "ar": "سجل مراجعة التعديل · بدون قيد مالي إضافي",
+    "en": "Edit audit · no additional financial posting"
+  },
+  "uxMore": {
+    "ar": "تفاصيل إضافية",
+    "en": "More details"
+  },
+  "uxOptions": {
+    "ar": "اختيارات إضافية",
+    "en": "Optional settings"
+  },
+  "uxHomeIncome": {
+    "ar": "الدخل المتوقع",
+    "en": "Expected income"
+  },
+  "uxHomeConfirmed": {
+    "ar": "استلمت بالفعل",
+    "en": "Actually received"
+  },
+  "uxHomeCommitments": {
+    "ar": "التزامات الشهر",
+    "en": "Monthly commitments"
+  },
+  "uxHomeRemaining": {
+    "ar": "فاضل من الدخل",
+    "en": "Income after commitments"
+  },
+  "uxNextPayment": {
+    "ar": "الجاي عليك",
+    "en": "Coming up"
+  },
+  "uxNoUpcoming": {
+    "ar": "مفيش دفعات متبقية للشهر ده",
+    "en": "No remaining payments this month"
+  },
+  "uxHomeDetails": {
+    "ar": "تفاصيل الخطة والحسابات",
+    "en": "Plan breakdown"
+  },
+  "uxCreditDebt": {
+    "ar": "إجمالي الدين",
+    "en": "Total debt"
+  },
+  "uxCreditMonth": {
+    "ar": "المتبقي من مستحقات الشهر",
+    "en": "Remaining of this month's dues"
+  },
+  "uxCreditNext": {
+    "ar": "أقرب ميعاد دفع",
+    "en": "Next payment date"
+  },
+  "uxPurchaseRemaining": {
+    "ar": "فاضل",
+    "en": "Remaining"
+  },
+  "uxDetails": {
+    "ar": "تفاصيل",
+    "en": "Details"
+  },
+  "uxAdvancedSettings": {
+    "ar": "إعدادات متقدمة",
+    "en": "Advanced settings"
+  },
+  "uxMorePurchases": {
+    "ar": "اختيار مشتريات إضافية",
+    "en": "Choose other purchases"
+  },
+  "uxPaymentDetails": {
+    "ar": "تفاصيل السداد",
+    "en": "Payment details"
+  },
+  "uxMonthlyPlanned": {
+    "ar": "إجمالي الائتمان المخطط للشهر",
+    "en": "Credit scheduled this month"
+  },
+  "uxPlannedSource": {
+    "ar": "مخطط · لسه مش شراء مسجّل",
+    "en": "Planned · purchase not recorded yet"
+  },
+  "uxFinanceNote": {
+    "ar": "سجّل السداد بعد ما تدفع للبنك.",
+    "en": "Record repayment after paying your bank."
+  },
+  "uxIncomeDetails": {
+    "ar": "تفاصيل الدخل وسجله",
+    "en": "Income breakdown and history"
+  },
+  "uxItemActions": {
+    "ar": "إجراءات إضافية",
+    "en": "More actions"
+  },
+  "uxWishArchive": {
+    "ar": "رغبات ملغية",
+    "en": "Cancelled wishes"
+  },
+  "uxHistory": {
+    "ar": "سجل المدفوعات",
+    "en": "Payment history"
+  },
+  "uxConfirmedIncome": {
+    "ar": "الدخل المؤكد",
+    "en": "Confirmed income"
+  },
+  "uxIncomeUsed": {
+    "ar": "الدخل المعتمد للخطة",
+    "en": "Income used in this plan"
+  },
+  "uxUnconfirmedIncome": {
+    "ar": "لسه ما سجلتش استلام",
+    "en": "Receipt not recorded yet"
+  },
+  "uxBackup": {
+    "ar": "النسخ الاحتياطي والاستعادة",
+    "en": "Backup and restore"
+  },
+  "uxPaySeveral": {
+    "ar": "سداد أكتر من بند",
+    "en": "Pay several items"
+  },
+  "uxRecordedAvailable": {
+    "ar": "سداد مسجّل متاح",
+    "en": "Recorded repayment available"
+  },
+  "hpOverview": {
+    "ar": "خطة الشهر",
+    "en": "Monthly plan"
+  },
+  "hpCash": {
+    "ar": "كاش",
+    "en": "Cash"
+  },
+  "hpDebit": {
+    "ar": "ديبت / فيزا",
+    "en": "Debit / Visa"
+  },
+  "hpCredit": {
+    "ar": "كريديت",
+    "en": "Credit"
+  },
+  "hpRemaining": {
+    "ar": "المتبقي",
+    "en": "Remaining"
+  },
+  "hpMonthlyPlan": {
+    "ar": "مخطط الشهر",
+    "en": "Monthly plan"
+  },
+  "hpIncludesCredit": {
+    "ar": "شامل سداد الكريديت",
+    "en": "Includes credit repayments"
+  },
+  "hpCreditSubset": {
+    "ar": "استحقاقات الشهر · ضمن طرق الدفع",
+    "en": "Monthly dues · included in payment methods"
+  },
+  "hpAfterCommitments": {
+    "ar": "بعد التزامات الشهر",
+    "en": "After monthly commitments"
+  },
+  "hpMigration": {
+    "ar": "توزيع الكاش والديبت يحتاج تحديث قاعدة البيانات 015. باقي الأرقام متاحة.",
+    "en": "Cash and Debit breakdown requires database update 015. Other figures remain available."
+  },
+  "rpRecorded": {
+    "ar": "السداد المسجّل للشهر",
+    "en": "Recorded repayments this month"
+  },
+  "rpEdit": {
+    "ar": "تعديل السداد",
+    "en": "Edit repayment"
+  },
+  "rpCancel": {
+    "ar": "إلغاء السداد المسجّل",
+    "en": "Cancel recorded repayment"
+  },
+  "rpCancelled": {
+    "ar": "السداد ملغي · محفوظ في السجل",
+    "en": "Cancelled repayment · retained in history"
+  },
+  "rpEffect": {
+    "ar": "إلغاء {amount} المسجّل بتاريخ {date} يعكس أثر السداد داخل التطبيق، ويعيد فتح المبالغ المرتبطة به. قد يزيد دين البطاقة والمتبقي المطلوب. لا يلغي أي دفع لدى البنك، ولا يمسح السجل أو يغيّر أصل كشف مقفل.",
+    "en": "Cancelling {amount} recorded for {date} reverses its effect in the app and reopens linked unpaid amounts. Card debt and remaining dues may increase. It does not undo a bank payment, delete history or rewrite a closed statement."
+  },
+  "rpSelectedEdit": {
+    "ar": "يمكن تعديل الاسم والملاحظات. لتصحيح المبلغ أو التاريخ أو طريقة الدفع، ألغِ السداد ثم سجّله بالقيم الصحيحة؛ عشان نحافظ على توزيع السداد والسجل.",
+    "en": "You can edit the name and notes. To correct the amount, date or funding method, cancel this repayment and record the correct one, preserving allocations and history."
+  },
+  "rpConfirm": {
+    "ar": "راجعت السداد المختار وفاهم أثر إلغائه",
+    "en": "I reviewed this repayment and understand the cancellation"
+  },
+  "rpOriginal": {
+    "ar": "السداد المختار",
+    "en": "Selected repayment"
+  },
+  "hpCreditFunding": {
+    "ar": "سداد الكريديت",
+    "en": "Credit repayments"
+  },
+  "completedPayments": {
+    "ar": "المدفوعات المكتملة",
+    "en": "Completed Payments"
+  },
+  "inactivePayments": {
+    "ar": "البنود الملغاة والموقوفة",
+    "en": "Cancelled and stopped items"
+  },
+  "hpCreditLine": {
+    "ar": "منها مستحقات كريديت",
+    "en": "Of which credit dues"
+  },
+  "hpCreditRemaining": {
+    "ar": "المتبقي منها",
+    "en": "still unpaid"
+  },
+  "ccUnallocatedTitle": {
+    "ar": "سداد مسجّل لسه ما اتوزعش",
+    "en": "Repayment not yet allocated"
+  },
+  "ccUnallocatedHint": {
+    "ar": "السداد دا نزّل إجمالي الدين، بس لسه ما اتربطش ببنود، فالمتبقي من مستحقات الشهر لسه مش شايفه. وزّعه بدل ما تسجل سداد جديد.",
+    "en": "This repayment already reduced total debt but is not linked to items yet, so this month's remaining dues don't reflect it. Allocate it instead of recording a new repayment."
+  },
+  "ccAllocateNow": {
+    "ar": "وزّعه",
+    "en": "Allocate it"
+  },
+  "bgCardRepaymentWarning": {
+    "ar": "البند ده شكله سداد كارت، وأقساط الكارت محسوبة لوحدها في الكريديت. لو هو نفس السداد، ألغيه عشان مايتخصمش مرتين.",
+    "en": "This item looks like a card repayment, and card dues are already counted under Credit. If it's the same payment, cancel it so it isn't deducted twice."
+  },
+  "paPayPart": {
+    "ar": "سداد جزء",
+    "en": "Pay part"
+  },
+  "paPaidOf": {
+    "ar": "اتدفع",
+    "en": "Paid"
+  },
+  "paLeft": {
+    "ar": "الباقي",
+    "en": "Left"
+  },
+  "paPurchaseLeft": {
+    "ar": "الباقي من العملية كلها",
+    "en": "Left on the whole purchase"
+  },
+  "ccMoreActions": {
+    "ar": "إجراءات (استرداد، تعديل، إلغاء)",
+    "en": "Actions (refund, edit, cancel)"
+  },
+  "ccMoreSections": {
+    "ar": "المزيد · الإعدادات والسجل والتسوية",
+    "en": "More · settings, history, reconciliation"
+  },
+  "qtObligation": {
+    "ar": "التزام",
+    "en": "Commitment"
+  },
+  "qtIncome": {
+    "ar": "دخل",
+    "en": "Income"
+  },
+  "qtCreditPurchase": {
+    "ar": "شراء كريدت",
+    "en": "Credit purchase"
+  },
+  "qtCardRepay": {
+    "ar": "سداد كارت",
+    "en": "Card repayment"
+  },
+  "qtGroup": {
+    "ar": "اختيار سريع",
+    "en": "Quick choice"
+  },
+  "qtTemplates": {
+    "ar": "قوالب سريعة",
+    "en": "Quick templates"
+  }
+}
