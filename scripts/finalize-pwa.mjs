@@ -5,7 +5,7 @@ const dir = process.env.MY_MONEY_BUILD_DIR || "dist";
 const assets = (await readdir(`${dir}/assets`))
   .filter((x) => /\.(js|css)$/.test(x))
   .sort()
-  .map((x) => "/assets/" + x);
+  .map((x) => "assets/" + x);
 const id = createHash("sha256")
   .update(await readFile(`${dir}/index.html`))
   .update(await readFile("public/sw.js"))
