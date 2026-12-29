@@ -3752,12 +3752,16 @@
     "en": "Cancelled and stopped items"
   },
   "hpCreditLine": {
-    "ar": "منها مستحقات كريديت",
-    "en": "Of which credit dues"
+    "ar": "باقي عليك كريديت الشهر ده",
+    "en": "Credit still due this month"
   },
-  "hpCreditRemaining": {
-    "ar": "المتبقي منها",
-    "en": "still unpaid"
+  "hpCreditPaid": {
+    "ar": "اتسدد",
+    "en": "Paid"
+  },
+  "hpCreditOf": {
+    "ar": "من",
+    "en": "of"
   },
   "ccUnallocatedTitle": {
     "ar": "سداد مسجّل لسه ما اتوزعش",
