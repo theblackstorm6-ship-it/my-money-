@@ -28,6 +28,8 @@ export function SalaryForecast({
     (i) => i.kind === "income" && i.income_type === "salary",
   );
   const summary = reviewSummary(data);
+  const creditPaid =
+    BigInt(data.card_commitment_minor) - BigInt(data.card_outstanding_minor);
   const upcoming = upcomingCommitments(data).slice(0, 3);
   const completed = completedCommitments(data);
   const fullyReceived =
@@ -67,15 +69,18 @@ export function SalaryForecast({
           </div>
         ))}
       </section>
-      {/* Credit is already inside Cash + Debit: a sub-line, never a fourth addend. */}
+      {/* Unpaid dues lead, so a repayment visibly lowers them. Remaining still
+          deducts the full dues: what was repaid has left the income too.
+          Already inside Cash + Debit: a sub-line, never a fourth addend. */}
       {(data.profiles.length > 0 ||
         BigInt(data.card_commitment_minor) > 0n) && (
         <p className="home-credit-line" data-testid="home-credit-line">
           <span>{tr("hpCreditLine")}</span>
-          <strong>{M(data.card_commitment_minor)}</strong>
-          {BigInt(data.card_outstanding_minor) > 0n && (
+          <strong>{M(data.card_outstanding_minor)}</strong>
+          {creditPaid > 0n && (
             <small>
-              {tr("hpCreditRemaining")}: {M(data.card_outstanding_minor)}
+              {tr("hpCreditPaid")} {M(creditPaid)} {tr("hpCreditOf")}{" "}
+              {M(data.card_commitment_minor)}
             </small>
           )}
         </p>

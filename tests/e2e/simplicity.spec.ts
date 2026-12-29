@@ -191,11 +191,13 @@ test("014 users keep real credit/remaining and correction tools without invented
   await expect(
     page.locator(".home-methods > div").nth(2).locator("strong"),
   ).toHaveText("—");
-  await expect(page.getByTestId("home-credit-line")).toContainText(
-    "منها مستحقات كريديت",
-  );
-  await expect(page.getByTestId("home-credit-line")).toContainText("٣٠٠");
-  await expect(page.getByTestId("home-credit-line")).toContainText("٢٥٠");
+  // 300 due, 50 repaid: the unpaid 250 leads, the repayment is explained, and
+  // Remaining keeps deducting the full 300 (the repaid 50 left the income too).
+  const creditLine = page.getByTestId("home-credit-line");
+  await expect(creditLine).toContainText("باقي عليك كريديت الشهر ده");
+  await expect(creditLine.locator("strong")).toContainText("٢٥٠");
+  await expect(creditLine.locator("small")).toContainText(/اتسدد.*٥٠.*من.*٣٠٠/);
+  await expect(page.locator(".salary-hero h1")).toContainText("٧٬٧٠٠");
   await expect(page.getByText(/توزيع الكاش والديبت يحتاج تحديث/)).toBeVisible();
   await page.getByRole("button", { name: "البطاقات", exact: true }).click();
   await revealControl(
