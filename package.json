@@ -1,6 +1,6 @@
 {
   "name": "my-money",
-  "version": "2.0.0",
+  "version": "3.11.1",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -14,7 +14,14 @@
     "test:integration": "bash scripts/test-database.sh",
     "build:trial": "node scripts/check-trial-env.mjs && npm run build",
     "check:deployment": "node scripts/check-deployment.mjs",
-    "test:phases": "bash scripts/test-phases.sh 5"
+    "test:phases": "bash scripts/test-phases.sh 5",
+    "test:salary": "bash scripts/test-phases.sh 5 salary",
+    "test:salary:live": "bash scripts/test-salary-live.sh",
+    "test:notes": "bash scripts/test-notes.sh",
+    "test:credit": "bash scripts/test-credit-workflow.sh",
+    "test:recurring": "bash scripts/test-recurring-scopes.sh",
+    "test:repayments": "bash scripts/test-purchase-repayments.sh",
+    "test:forecast-source": "bash scripts/test-forecast-line-endings.sh"
   },
   "keywords": [],
   "author": "",

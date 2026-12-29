@@ -1,0 +1,8 @@
+SELECT set_config('request.jwt.claim.sub','cccccccc-cccc-4ccc-8ccc-cccccccccccc',false);
+SELECT line_ending_test.assert_true((public.export_finance()->'tables')=(SELECT financial_tables FROM line_ending_test.before_data),'repair preserves every financial row exactly');
+SELECT line_ending_test.assert_true(public.salary_snapshot('2026-12-01')=(SELECT forecast FROM line_ending_test.before_data),'repair preserves actual forecast output exactly');
+SELECT line_ending_test.assert_true((SELECT jsonb_agg(to_jsonb(u) ORDER BY id) FROM auth.users u)=(SELECT auth_users FROM line_ending_test.before_data),'repair preserves Auth users');
+SELECT line_ending_test.assert_true((SELECT jsonb_agg(to_jsonb(u) ORDER BY user_id) FROM public.authorized_users u)=(SELECT authorized_users FROM line_ending_test.before_data),'repair preserves authorized owners');
+SELECT line_ending_test.assert_true((SELECT (to_jsonb(p)-ARRAY['prosrc','proargdefaults'])||jsonb_build_object('argument_defaults',pg_get_expr(p.proargdefaults,0),'comment',obj_description(p.oid,'pg_proc')) FROM pg_proc p WHERE oid=to_regprocedure('public.salary_snapshot_v6(date,jsonb)'))=(SELECT metadata FROM line_ending_test.metadata_before),'OID, owner, ACLs, arguments, defaults, configuration and all other function metadata unchanged');
+SELECT line_ending_test.assert_true((SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex') FROM pg_proc WHERE oid=to_regprocedure('public.salary_snapshot_v6(date,jsonb)'))='e5454827c67f9ffa775378d264120c029e80ad14d344b7f30d681cfee107a78a','repair produces original exact approved hash without modifying the guard');
+CREATE TABLE line_ending_test.canonical_definition AS SELECT pg_get_functiondef(to_regprocedure('public.salary_snapshot_v6(date,jsonb)')) definition;

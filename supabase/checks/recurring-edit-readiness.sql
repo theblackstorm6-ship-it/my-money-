@@ -1,0 +1,9 @@
+-- Read only. All eight results must be true after applying complete migration 013.
+SELECT 'preview_rpc' AS check_name,to_regprocedure('public.recurring_edit_preview(jsonb)') IS NOT NULL AS passed
+UNION ALL SELECT 'edit_rpc',to_regprocedure('public.recurring_edit_command(uuid,text,jsonb)') IS NOT NULL
+UNION ALL SELECT 'category_column',EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='salary_rules' AND column_name='category')
+UNION ALL SELECT 'anonymous_denied',NOT has_function_privilege('anon','public.recurring_edit_command(uuid,text,jsonb)','EXECUTE') AND NOT has_function_privilege('anon','public.recurring_edit_preview(jsonb)','EXECUTE')
+UNION ALL SELECT 'helpers_private',NOT has_function_privilege('authenticated','public.recurring_protection(uuid,date)','EXECUTE') AND NOT has_function_privilege('authenticated','public.recurring_note(uuid,date)','EXECUTE') AND NOT has_function_privilege('authenticated','public.recurring_series_owned(uuid)','EXECUTE')
+UNION ALL SELECT 'owner_rls',NOT EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname IN('salary_rules','salary_overrides','salary_payments','financial_notes') AND NOT c.relrowsecurity)
+UNION ALL SELECT 'ledger_balanced',NOT EXISTS(SELECT 1 FROM public.transactions t LEFT JOIN public.ledger_entries e ON e.transaction_id=t.id GROUP BY t.id HAVING count(e.id)<>2 OR coalesce(sum(e.amount_minor),0)<>0)
+UNION ALL SELECT 'no_active_rule_overlap',NOT EXISTS(SELECT 1 FROM public.salary_rules a JOIN public.salary_rules b ON a.user_id=b.user_id AND a.series_id=b.series_id AND a.id<b.id WHERE NOT a.archived AND NOT b.archived AND daterange(a.effective_from,coalesce(a.effective_to,'infinity'::date),'[]')&&daterange(b.effective_from,coalesce(b.effective_to,'infinity'::date),'[]'));

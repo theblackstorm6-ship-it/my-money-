@@ -1,3 +1,4 @@
+import { t as tr, formatDate } from "../../lib/i18n";
 import { useState } from "react";
 import type { Account } from "../../types";
 import { useRows, useCommand } from "../../hooks/useRows";
@@ -19,11 +20,7 @@ export type Plan = {
   reserved_minor: string;
   remaining_minor: string;
 };
-const modeNames: Record<string, string> = {
-  direct: "مصروف مباشر",
-  tracked: "مظروف متابع",
-  funded: "مظروف ممول",
-};
+
 export function Planner({
   accounts,
   onRefresh,
@@ -31,6 +28,12 @@ export function Planner({
   accounts: Account[];
   onRefresh: () => Promise<void>;
 }) {
+  const modeNames: Record<string, string> = {
+    direct: tr("m081"),
+    tracked: tr("m082"),
+    funded: tr("m083"),
+  };
+
   const { rows, loading, error, reload } = useRows<Plan>("plan_balances");
   const [month, setMonth] = useState(currentMonth),
     [filter, setFilter] = useState("month");
@@ -58,7 +61,7 @@ export function Planner({
       });
       if (ok) form.reset();
     } catch {
-      setLocalError("أدخل مبلغاً صحيحاً.");
+      setLocalError(tr("m084"));
     }
   };
   const visible = rows
@@ -75,9 +78,9 @@ export function Planner({
   return (
     <>
       <section className="panel">
-        <h2>المخطط الشهري والميزانيات</h2>
+        <h2>{tr("m085")}</h2>
         <label>
-          الشهر
+          {tr("m086")}
           <input
             type="month"
             value={month}
@@ -86,45 +89,42 @@ export function Planner({
           />
         </label>
         <div className="actions">
-          <button onClick={() => setFilter("month")}>هذا الشهر</button>
-          <button onClick={() => setFilter("overdue")}>كل المتأخرات</button>
+          <button onClick={() => setFilter("month")}>{tr("m087")}</button>
+          <button onClick={() => setFilter("overdue")}>{tr("m088")}</button>
           <button
             disabled={command.busy || !navigator.onLine}
             onClick={() =>
               void command.run("rollover", { month: month + "-01" })
             }
           >
-            ترحيل الشهر السابق
+            {tr("m089")}
           </button>
         </div>
-        <p className="muted small">
-          التمويل يحجز نقداً ولا يسجل مصروفاً. المصروف يُحتسب عند الدفع فقط.
-          المتأخرات تبقى بتاريخها؛ ترحيل المظاريف لا يكرر المصروف.
-        </p>
+        <p className="muted small">{tr("m090")}</p>
         {error && <ErrorMessage>{error}</ErrorMessage>}
         {command.error && <ErrorMessage>{command.error}</ErrorMessage>}
         {localError && <ErrorMessage>{localError}</ErrorMessage>}
         {loading ? (
-          <p role="status">جارٍ التحميل…</p>
+          <p role="status">{tr("m091")}</p>
         ) : !visible.length ? (
-          <Empty>لا توجد بنود في هذا العرض.</Empty>
+          <Empty>{tr("m092")}</Empty>
         ) : (
           visible.map((p) => (
             <article key={p.id} className="plan-row">
               <h3>{p.title}</h3>
               <p>
-                {p.kind === "income" ? "دخل متوقع" : modeNames[p.mode]} · أولوية{" "}
-                {p.priority} · {p.due_date}
+                {p.kind === "income" ? tr("m093") : modeNames[p.mode]}{" "}
+                {tr("m094")} {p.priority} · {formatDate(p.due_date)}
                 {p.due_date < cairoDate() && BigInt(p.remaining_minor) > 0n
-                  ? " · متأخر"
+                  ? tr("m051")
                   : ""}
               </p>
               <p>
-                مخطط {money(p.amount_minor)} · مدفوع{" "}
-                {money(BigInt(p.paid_minor))} · متبقٍ{" "}
+                {tr("m095")} {money(p.amount_minor)} {tr("m096")}{" "}
+                {money(BigInt(p.paid_minor))} {tr("m050")}{" "}
                 {money(BigInt(p.remaining_minor))}
                 {p.mode === "funded"
-                  ? " · محجوز " + money(BigInt(p.reserved_minor))
+                  ? tr("m097") + money(BigInt(p.reserved_minor))
                   : ""}
               </p>
               <form
@@ -139,33 +139,33 @@ export function Planner({
                       account_id: f.get("account"),
                     });
                   } catch {
-                    setLocalError("أدخل مبلغاً صحيحاً.");
+                    setLocalError(tr("m084"));
                   }
                 }}
               >
                 <label>
-                  العملية
-                  <select name="action">
+                  {tr("m098")}
+                  <select aria-label={tr("m098")} name="action">
                     {p.kind === "income" ? (
-                      <option value="receive">استلام دخل</option>
+                      <option value="receive">{tr("m099")}</option>
                     ) : (
-                      <option value="spend">دفع جزئي / مصروف</option>
+                      <option value="spend">{tr("m100")}</option>
                     )}
                     {p.mode === "funded" && (
                       <>
-                        <option value="fund">تمويل المظروف</option>
-                        <option value="release">تحرير مبلغ محجوز</option>
+                        <option value="fund">{tr("m101")}</option>
+                        <option value="release">{tr("m102")}</option>
                       </>
                     )}
                   </select>
                 </label>
                 <label>
-                  المبلغ
+                  {tr("m052")}
                   <input name="amount" inputMode="decimal" required />
                 </label>
                 <label>
-                  الحساب
-                  <select name="account">
+                  {tr("m103")}
+                  <select aria-label={tr("m103")} name="account">
                     {accounts.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name}
@@ -174,29 +174,30 @@ export function Planner({
                   </select>
                 </label>
                 <button disabled={command.busy || !navigator.onLine}>
-                  تأكيد العملية
+                  {tr("m104")}
                 </button>
               </form>
               <button
                 disabled={command.busy}
                 onClick={() => void command.run("close", { id: p.id })}
               >
-                إغلاق البند
+                {tr("m105")}
               </button>
             </article>
           ))
         )}
       </section>
       <section className="panel">
-        <h2>إضافة بند مخطط</h2>
+        <h2>{tr("m106")}</h2>
         <form onSubmit={submit}>
           <label>
-            العنوان
+            {tr("m057")}
             <input name="title" required maxLength={120} />
           </label>
           <label>
-            نوع البند
+            {tr("m107")}
             <select
+              aria-label={tr("m107")}
               name="kind"
               value={createKind}
               onChange={(e) => {
@@ -204,33 +205,34 @@ export function Planner({
                 if (e.target.value === "income") setCreateMode("direct");
               }}
             >
-              <option value="requirement">متطلب شهري</option>
-              <option value="purchase">شراء مخطط</option>
-              <option value="income">دخل متوقع (مباشر)</option>
+              <option value="requirement">{tr("m108")}</option>
+              <option value="purchase">{tr("m109")}</option>
+              <option value="income">{tr("m110")}</option>
             </select>
           </label>
           <label>
-            طريقة المتابعة
+            {tr("m111")}
             <select
+              aria-label={tr("m111")}
               name="mode"
               value={createMode}
               onChange={(e) => setCreateMode(e.target.value)}
             >
-              <option value="direct">مصروف مباشر</option>
+              <option value="direct">{tr("m081")}</option>
               <option value="tracked" disabled={createKind === "income"}>
-                مظروف متابع
+                {tr("m082")}
               </option>
               <option value="funded" disabled={createKind === "income"}>
-                مظروف ممول
+                {tr("m083")}
               </option>
             </select>
           </label>
           <label>
-            المبلغ المخطط
+            {tr("m112")}
             <input name="amount" inputMode="decimal" required />
           </label>
           <label>
-            تاريخ الاستحقاق
+            {tr("m113")}
             <input
               name="due"
               type="date"
@@ -239,22 +241,22 @@ export function Planner({
             />
           </label>
           <label>
-            الأولوية
-            <select name="priority">
-              <option value="1">١ · ضروري</option>
-              <option value="2">٢ · مهم</option>
-              <option value="3">٣ · اختياري</option>
+            {tr("m114")}
+            <select aria-label={tr("m114")} name="priority">
+              <option value="1">{tr("m115")}</option>
+              <option value="2">{tr("m116")}</option>
+              <option value="3">{tr("m117")}</option>
             </select>
           </label>
           <label>
-            متكرر شهرياً
+            {tr("m118")}
             <input name="recurring" type="checkbox" />
           </label>
           <button
             className="primary"
             disabled={command.busy || !navigator.onLine}
           >
-            إضافة البند
+            {tr("m119")}
           </button>
         </form>
       </section>

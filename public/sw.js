@@ -1,13 +1,13 @@
 // New shell waits until all existing clients close. Never force activation during entry.
 const CACHE = "my-money-shell-__BUILD_ID__";
 const SHELL = [
-  /* BUILD_ASSETS */ "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/maskable-512.png",
-  "/icons/apple-touch-icon.png",
+  /* BUILD_ASSETS */ "./",
+  "index.html",
+  "manifest.webmanifest",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/maskable-512.png",
+  "icons/apple-touch-icon.png",
 ];
 self.addEventListener("install", (event) =>
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))),
@@ -36,11 +36,15 @@ self.addEventListener("fetch", (event) => {
     r.headers.has("authorization")
   )
     return;
-  const asset = /^\/assets\/[a-zA-Z0-9_-]+\.(js|css)$/.test(u.pathname);
-  if (!SHELL.includes(u.pathname) && !asset && r.mode !== "navigate") return;
+  // Paths are relative to where the app is served (domain root or a folder).
+  const base = new URL("./", self.location).pathname;
+  if (!u.pathname.startsWith(base)) return;
+  const path = u.pathname.slice(base.length) || "./";
+  const asset = /^assets\/[a-zA-Z0-9_-]+\.(js|css)$/.test(path);
+  if (!SHELL.includes(path) && !asset && r.mode !== "navigate") return;
   if (r.mode === "navigate") {
-    if (u.pathname !== "/") return;
-    event.respondWith(fetch(r).catch(() => caches.match("/index.html")));
+    if (path !== "./") return;
+    event.respondWith(fetch(r).catch(() => caches.match("index.html")));
     return;
   }
   event.respondWith(

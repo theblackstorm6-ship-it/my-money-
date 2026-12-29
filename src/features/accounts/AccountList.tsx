@@ -1,3 +1,6 @@
+import { ItemNotes } from "../../components/ui/ItemNotes";
+import { Icon } from "../../components/ui/Icon";
+import { t as tr } from "../../lib/i18n";
 import type { Account } from "../../types";
 import { money } from "../../lib/financial/money";
 export function AccountList({
@@ -12,17 +15,18 @@ export function AccountList({
       {accounts.map((a) => (
         <article className="panel account" key={a.id}>
           <span className="account-symbol">
-            {a.kind === "cash" ? "◈" : a.kind === "bank" ? "▤" : "▰"}
+            <Icon name={a.kind === "credit_card" ? "card" : a.kind} />
           </span>
           <h2>{a.name}</h2>
+          <ItemNotes entity="account" id={a.id} />
           <span className="muted">
             {a.kind === "cash"
-              ? "نقدي"
+              ? tr("m033")
               : a.kind === "bank"
-                ? "حساب بنكي"
+                ? tr("m034")
                 : a.balance_minor > 0n
-                  ? "بطاقة ائتمان · رصيد دائن"
-                  : "بطاقة ائتمان · المستحق"}
+                  ? tr("m035")
+                  : tr("m036")}
           </span>
           <h3>
             {online

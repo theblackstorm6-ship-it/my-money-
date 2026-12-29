@@ -1,3 +1,4 @@
+import { t as tr, locale } from "../../lib/i18n";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import { money } from "../../lib/financial/money";
@@ -15,7 +16,7 @@ type Report = {
   reserved_minor: string;
   unreserved_requirements_minor: string;
   due_principal_minor: string;
-  safe_to_spend_minor: string;
+  safe_to_spend_minor: string | null;
   actual_income_minor: string;
   actual_expense_minor: string;
   actual_surplus_minor: string;
@@ -35,7 +36,7 @@ type Report = {
     month: string;
     incoming_minor: string;
     outgoing_minor: string;
-    closing_cash_minor: string;
+    closing_cash_minor: string | null;
   }[];
 };
 export function Reports({
@@ -68,7 +69,7 @@ export function Reports({
       } catch {
         if (active) {
           setReport(null);
-          setError("تعذر تحميل التقارير. تحقق من الاتصال وأحدث migration.");
+          setError(tr("m149"));
         }
       } finally {
         if (active) setLoading(false);
@@ -81,34 +82,33 @@ export function Reports({
   if (loading)
     return (
       <p role="status" className="panel">
-        جارٍ حساب المؤشرات…
+        {tr("m150")}
       </p>
     );
   if (error || !report)
     return (
       <section className="panel">
-        <ErrorMessage>{error || "لا توجد بيانات"}</ErrorMessage>
-        <button onClick={() => setVersion((v) => v + 1)}>
-          إعادة تحميل التقرير
-        </button>
+        <ErrorMessage>{error || tr("m151")}</ErrorMessage>
+        <button onClick={() => setVersion((v) => v + 1)}>{tr("m152")}</button>
       </section>
     );
   const fields: [string, keyof Report][] = [
-    ["المتاح الآمن للصرف", "safe_to_spend_minor"],
-    ["صافي الثروة", "net_worth_minor"],
-    ["ديون وأقساط مستحقة", "debt_minor"],
-    ["بطاقات ائتمان", "card_liability_minor"],
-    ["مستحقات لي", "receivable_minor"],
-    ["مظاريف محجوزة", "reserved_minor"],
-    ["صافي مركز الجمعيات", "association_net_minor"],
+    [tr("m153"), "safe_to_spend_minor"],
+    [tr("m154"), "net_worth_minor"],
+    [tr("m155"), "debt_minor"],
+    [tr("m156"), "card_liability_minor"],
+    [tr("m157"), "receivable_minor"],
+    [tr("m158"), "reserved_minor"],
+    [tr("m159"), "association_net_minor"],
   ];
-  const val = (key: keyof Report) => money(BigInt(String(report[key])));
+  const val = (key: keyof Report) =>
+    report[key] == null ? tr("m160") : money(BigInt(String(report[key])));
   return (
     <section className="panel">
-      <h2>{compact ? "نظرة مالية" : "التقارير والتوقعات"}</h2>
+      <h2>{compact ? tr("m161") : tr("m162")}</h2>
       <p className="small muted">
-        الأرصدة الحالية بتاريخ {report.balance_as_of}. المؤشرات مشتقة من دفتر
-        الأستاذ، والتوقعات تقديرية.
+        {tr("m163")} {report.balance_as_of}
+        {tr("m164")}
       </p>
       <div className="metric-grid">
         {fields.map(([label, key]) => (
@@ -119,22 +119,14 @@ export function Reports({
         ))}
       </div>
       <details>
-        <summary>كيف يُحسب المتاح للصرف؟</summary>
-        <p>
-          النقد الحالي − مستحق البطاقات كاملاً − المظاريف المحجوزة − المتطلبات
-          غير الممولة ذات أولوية ١ أو ٢ حتى نهاية الشهر الحالي − أقساط وأصول
-          ديون وجمعيات مستحقة حتى نهاية الشهر. لا نخصم كامل أصل الدين المستقبلي
-          مرة أخرى، ولا نحتسب دخلاً متوقعاً كنقد مؤكد.
-        </p>
-        <p>
-          متطلبات غير ممولة: {val("unreserved_requirements_minor")} · أصل مستحق:{" "}
-          {val("due_principal_minor")}
-        </p>
+        <summary>{tr("m165")}</summary>
+        <p>{tr("m166")}</p>
+        <p>{tr("m167")}</p>
       </details>
       {!compact && (
         <>
           <label>
-            شهر التقرير
+            {tr("m168")}
             <input
               type="month"
               required
@@ -146,52 +138,48 @@ export function Reports({
               }}
             />
           </label>
-          <button onClick={() => setVersion((v) => v + 1)}>
-            تحديث التقرير
-          </button>
+          <button onClick={() => setVersion((v) => v + 1)}>{tr("m169")}</button>
           <div className="table-scroll">
             <table>
-              <caption>المتوقع مقابل الفعلي · {month}</caption>
+              <caption>
+                {tr("m170")} {month}
+              </caption>
               <thead>
                 <tr>
-                  <th>البند</th>
-                  <th>المتوقع</th>
-                  <th>الفعلي</th>
+                  <th>{tr("m171")}</th>
+                  <th>{tr("m172")}</th>
+                  <th>{tr("m173")}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>الدخل</td>
+                  <td>{tr("m027")}</td>
                   <td>{val("expected_income_minor")}</td>
                   <td>{val("actual_income_minor")}</td>
                 </tr>
                 <tr>
-                  <td>المصروف</td>
+                  <td>{tr("m174")}</td>
                   <td>{val("expected_expense_minor")}</td>
                   <td>{val("actual_expense_minor")}</td>
                 </tr>
                 <tr>
-                  <td>الفائض / العجز المحاسبي</td>
+                  <td>{tr("m175")}</td>
                   <td>{val("expected_surplus_minor")}</td>
                   <td>{val("actual_surplus_minor")}</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <h3>توقع التدفق النقدي · ستة أشهر</h3>
-          <p className="muted small">
-            يشمل الباقي من البنود والجداول، والمتكرر المتوقع غير المنشأ بعد.
-            يُفترض سداد كل رصيد البطاقات في أول شهر. لا يمثل ضماناً أو أرصدة
-            مؤكدة.
-          </p>
+          <h3>{tr("m176")}</h3>
+          <p className="muted small">{tr("m177")}</p>
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>شهر</th>
-                  <th>داخل</th>
-                  <th>خارج</th>
-                  <th>نقد متوقع</th>
+                  <th>{tr("m178")}</th>
+                  <th>{tr("m179")}</th>
+                  <th>{tr("m180")}</th>
+                  <th>{tr("m181")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -200,21 +188,25 @@ export function Reports({
                     <td>{f.month.slice(0, 7)}</td>
                     <td>{money(BigInt(f.incoming_minor))}</td>
                     <td>{money(BigInt(f.outgoing_minor))}</td>
-                    <td>{money(BigInt(f.closing_cash_minor))}</td>
+                    <td>
+                      {f.closing_cash_minor === null
+                        ? tr("m160")
+                        : money(BigInt(f.closing_cash_minor))}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <h3>تفاصيل الدخل والمصروف اليومية</h3>
+          <h3>{tr("m182")}</h3>
           {report.daily.length ? (
             <div className="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>التاريخ</th>
-                    <th>دخل</th>
-                    <th>مصروف</th>
+                    <th>{tr("m183")}</th>
+                    <th>{tr("m184")}</th>
+                    <th>{tr("m185")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -229,13 +221,15 @@ export function Reports({
               </table>
             </div>
           ) : (
-            <Empty>لا توجد حركة دخل أو مصروف خلال هذا الشهر.</Empty>
+            <Empty>{tr("m186")}</Empty>
           )}
-          <h3>جميع معاملات الشهر · {report.transaction_count}</h3>
+          <h3>
+            {tr("m187")} {report.transaction_count}
+          </h3>
           {report.transactions.map((t) => (
             <p key={t.id}>
               {t.description || t.kind} · {money(BigInt(t.amount_minor))} ·{" "}
-              {new Intl.DateTimeFormat("ar-EG", {
+              {new Intl.DateTimeFormat(locale(), {
                 timeZone: "Africa/Cairo",
               }).format(new Date(t.created_at))}
             </p>
@@ -245,13 +239,13 @@ export function Reports({
               disabled={offset === 0}
               onClick={() => setOffset((v) => Math.max(0, v - 100))}
             >
-              السابق
+              {tr("m188")}
             </button>
             <button
               disabled={offset + 100 >= report.transaction_count}
               onClick={() => setOffset((v) => v + 100)}
             >
-              التالي
+              {tr("m189")}
             </button>
           </div>
         </>
