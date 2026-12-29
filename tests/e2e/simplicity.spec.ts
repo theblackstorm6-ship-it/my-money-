@@ -253,3 +253,34 @@ test("each purchase is repaid on its own card, in full or in part, and shows wha
   await expect(amount).toHaveValue("30");
   expect(writes).toEqual([]);
 });
+
+test("operations show their own date and the newest comes first", async ({
+  page,
+}) => {
+  await salaryFixture(page, { creditEnabled: true, dated: true });
+  await login(page);
+  await page.getByRole("button", { name: "البطاقات", exact: true }).click();
+  const dues = page.locator(".unpaid-items .purchase-due");
+  await expect(dues.nth(0)).toHaveAttribute("data-due-id", "purchase-due");
+  await expect(dues.nth(1)).toHaveAttribute("data-due-id", "installment-due");
+  await expect(dues.nth(0).locator(".operation-date")).toHaveText(
+    /تاريخ العملية: .*٠٨.*٢٠٢٦/,
+  );
+  await page.getByRole("button", { name: "الميزانية", exact: true }).click();
+  const planned = page.locator(".unpaid-items .budget-tile");
+  await expect(planned.nth(0)).toContainText("شراء اختبار");
+  await expect(planned.nth(0)).toContainText(/تاريخ العملية: .*٠٨.*٢٠٢٦/);
+  await expect(planned.nth(0)).toContainText("تاريخ الاستحقاق");
+  await expect(planned.nth(1)).toContainText("قسط اختبار");
+  await page
+    .getByRole("button", { name: "سجل مدفوعات الشهر", exact: true })
+    .click();
+  await expect(page.locator(".paid-line strong")).toHaveText([
+    "آخر دفعة",
+    "أول دفعة",
+    "دفعة بتاريخ قديم",
+  ]);
+  await expect(page.locator(".paid-line").first()).toContainText(
+    "تاريخ العملية",
+  );
+});

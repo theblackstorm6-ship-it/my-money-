@@ -162,6 +162,7 @@ export type SalarySnapshot = {
   }[];
   income_history?: {
     id?: string;
+    created_at?: string | null;
     series_id: string;
     title: string;
     effective_from: string;
@@ -254,6 +255,7 @@ export type WishlistItem = {
   method: "cash" | "visa" | "credit";
   card_id: string | null;
   periods: number;
+  created_at?: string | null;
   approved_series_id: string | null;
   approved_month: string | null;
   deleted_at?: string | null;

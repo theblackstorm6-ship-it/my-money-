@@ -1,4 +1,5 @@
 import type { SalarySnapshot } from "../../features/salary-planner/model";
+import { lastPaymentDate } from "./recorded-order";
 /** Presentation of server totals only; never a source of account balances. */
 export function reviewSummary(data: SalarySnapshot) {
   return {
@@ -70,7 +71,7 @@ export function upcomingCommitments(data: SalarySnapshot) {
   ].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 
-/** Paid occurrences, never a recurring-series state or a deletion of history. */
+/** Paid occurrences, newest first, never a recurring-series state or a deletion of history. */
 export function completedCommitments(data: SalarySnapshot) {
   return [
     ...data.items
@@ -85,11 +86,13 @@ export function completedCommitments(data: SalarySnapshot) {
         id: `item:${i.series_id}`,
         title: i.title,
         date: i.due_date,
+        paidOn: lastPaymentDate(data.payments, i.series_id),
         amount: i.amount_minor,
       })),
     ...data.credit_dues
       .filter((i) => BigInt(i.remaining_minor) <= 0n)
       .map((i) => ({
+        paidOn: undefined,
         id: `credit:${i.id ?? `${i.card_id}:${i.title}:${i.due_date}:${i.plan_month ?? ""}`}`,
         title: i.title,
         date: i.due_date,
@@ -99,11 +102,16 @@ export function completedCommitments(data: SalarySnapshot) {
       .filter((i) => i.direction === "pay" && BigInt(i.remaining_minor) <= 0n)
       .map((i) => ({
         id: `legacy:${i.id}`,
+        paidOn: undefined,
         title: i.title,
         date: i.due_date,
         amount: i.amount_minor,
       })),
   ]
     .filter((i) => i.date?.slice(0, 7) === data.month.slice(0, 7))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+    .sort(
+      (a, b) =>
+        (b.paidOn ?? b.date).localeCompare(a.paidOn ?? a.date) ||
+        a.id.localeCompare(b.id),
+    );
 }

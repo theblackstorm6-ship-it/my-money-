@@ -8,6 +8,8 @@ export function UnpaidFirstList<T>({
   date,
   id,
   inactive,
+  operation,
+  settled,
   renderItem,
 }: {
   items: readonly T[];
@@ -15,9 +17,18 @@ export function UnpaidFirstList<T>({
   date: (item: T) => string | null | undefined;
   id: (item: T) => string;
   inactive?: (item: T) => boolean;
+  operation?: (item: T) => string | null | undefined;
+  settled?: (item: T) => string | null | undefined;
   renderItem: (item: T) => ReactNode;
 }) {
-  const lists = splitPayments(items, { remaining, date, id, inactive });
+  const lists = splitPayments(items, {
+    remaining,
+    date,
+    id,
+    inactive,
+    operation,
+    settled,
+  });
   const render = (rows: T[]) =>
     rows.map((item) => <Fragment key={id(item)}>{renderItem(item)}</Fragment>);
   return (

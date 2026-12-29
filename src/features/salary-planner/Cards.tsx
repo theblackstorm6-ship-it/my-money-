@@ -53,7 +53,7 @@ export function Cards({
     [loading, setLoading] = useState(false),
     [retry, setRetry] = useState(0);
   const [logOpen, setLogOpen] = useState(false),
-    [sort, setSort] = useState("recorded"),
+    [sort, setSort] = useState("effective"),
     [filter, setFilter] = useState("all");
   const [repaymentState, setRepaymentState] = useState<RepaymentState | null>(
     null,
@@ -456,6 +456,7 @@ export function Cards({
                       items={repaymentState.targets}
                       remaining={(d) => d.remaining_minor}
                       date={(d) => d.due_date}
+                      operation={(d) => d.purchase_date}
                       id={(d) => d.id}
                       renderItem={(d) => (
                         <article
@@ -470,6 +471,9 @@ export function Cards({
                                 ? ` · ${d.sequence}/${d.periods}`
                                 : ""}
                             </h3>
+                            <small className="operation-date">
+                              {tr("opDate")}: {formatDate(d.purchase_date)}
+                            </small>
                             <ItemNotes entity="credit_event" id={d.event_id} />
                             <span className="badge">
                               {tr(
@@ -485,7 +489,9 @@ export function Cards({
                           </div>
                           <div className="due-line">
                             <strong>{M(d.remaining_minor)}</strong>
-                            <small>{formatDate(d.due_date)}</small>
+                            <small>
+                              {tr("paDue")}: {formatDate(d.due_date)}
+                            </small>
                           </div>
                           <PurchaseProgress
                             due={d}
@@ -766,11 +772,11 @@ export function Cards({
                                 setOffset(0);
                               }}
                             >
-                              <option value="recorded">
-                                {tr("paRecorded")}
-                              </option>
                               <option value="effective">
                                 {tr("paEffective")}
+                              </option>
+                              <option value="recorded">
+                                {tr("paRecorded")}
                               </option>
                             </select>
                           </label>
@@ -884,10 +890,12 @@ export function Cards({
                                   </div>
                                 )}
                               <p>
-                                {names[e.kind]} · {formatDate(e.event_date)} ·{" "}
-                                {M(e.amount_minor)}
+                                {names[e.kind]} · {M(e.amount_minor)}
                                 {e.cancelled ? tr("m256") : ""}
                               </p>
+                              <small>
+                                {tr("opDate")}: {formatDate(e.event_date)}
+                              </small>
                               <small>
                                 {tr("paRecorded")}:{" "}
                                 {formatRecordedTime(e.created_at)}
