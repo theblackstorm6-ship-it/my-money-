@@ -4,7 +4,10 @@ import { useCommand } from "../../hooks/useRows";
 import { IncomeSheet, type IncomeAction } from "./IncomeSheet";
 import { Disclosure } from "../../components/ui/Disclosure";
 import { ItemNotes } from "../../components/ui/ItemNotes";
-import { sortByRecorded } from "../../lib/financial/recorded-order";
+import {
+  sortByRecorded,
+  sortNewestFirst,
+} from "../../lib/financial/recorded-order";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatDate, formatMonth, formatNumber } from "../../lib/i18n";
 import type { BudgetItem, SalarySnapshot, SmartIntent, PaidRow } from "./model";
@@ -41,7 +44,10 @@ export function Income({
     .filter((i) => !i.cancelled)
     .sort((x, y) => x.due_date.localeCompare(y.due_date));
   const receiptsOf = (item: BudgetItem) =>
-    paid.filter((p) => !p.reversed && p.series_id === item.series_id);
+    sortNewestFirst(
+      paid.filter((p) => !p.reversed && p.series_id === item.series_id),
+      (p) => p.payment_date ?? p.created_at,
+    );
   const run = (action: string, item: BudgetItem) =>
     void command.run(action, {
       series_id: item.series_id,
