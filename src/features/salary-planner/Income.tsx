@@ -1,10 +1,10 @@
 import { UnpaidFirstList } from "../../components/ui/UnpaidFirstList";
 import { Disclosure } from "../../components/ui/Disclosure";
 import { ItemNotes } from "../../components/ui/ItemNotes";
+import { sortByRecorded } from "../../lib/financial/recorded-order";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatDate, formatNumber } from "../../lib/i18n";
 import type { SalarySnapshot, SmartIntent, PaidRow } from "./model";
-import { sortByRecorded } from "../../lib/financial/recorded-order";
 import { displayMoney as M } from "./model";
 import { RecordActions, PaymentList } from "./RecordActions";
 const sourceName = (s: string) =>

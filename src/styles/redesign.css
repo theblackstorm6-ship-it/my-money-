@@ -139,6 +139,11 @@
   font-size: 0.8rem;
   color: var(--muted);
 }
+.paid-line .grow > small,
+.recorded-repayments article > small,
+.event-line small {
+  display: block;
+}
 .operation-date {
   display: block;
   color: var(--muted);
