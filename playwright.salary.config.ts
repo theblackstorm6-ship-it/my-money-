@@ -3,6 +3,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   testMatch: [
     "salary-live.spec.ts",
+    "income-live.spec.ts",
     "credit-live.spec.ts",
     "repayment-live.spec.ts",
     "recurring-live.spec.ts",

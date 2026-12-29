@@ -35,3 +35,6 @@ if [[ "$home_checks" == *"|f"* ]];then exit 1;fi
 checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F '|' < supabase/checks/purchase-repayments-readiness.sql)
 printf '%s\n' "$checks"
 if [[ "$checks" == *"|f"* ]];then exit 1;fi
+income_checks=$(docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -At -F '|' < supabase/checks/partial-income-readiness.sql)
+printf '%s\n' "$income_checks"
+if [[ "$income_checks" == *"|f"* ]];then exit 1;fi
