@@ -1,7 +1,8 @@
 import { Disclosure } from "../../components/ui/Disclosure";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
-import { t as tr } from "../../lib/i18n";
+import { sortByRecorded } from "../../lib/financial/recorded-order";
+import { t as tr, formatDate } from "../../lib/i18n";
 import { useEffect, useState } from "react";
 import { useRows, useCommand } from "../../hooks/useRows";
 import { supabase } from "../../lib/supabase/client";
@@ -57,8 +58,9 @@ export function Wishlist({
     setResult(null);
     setError("");
   };
-  const active = list.rows.filter((w) => !w.deleted_at && !w.cancelled_at);
-  const cancelled = list.rows.filter((w) => !w.deleted_at && w.cancelled_at);
+  const rows = sortByRecorded(list.rows);
+  const active = rows.filter((w) => !w.deleted_at && !w.cancelled_at);
+  const cancelled = rows.filter((w) => !w.deleted_at && w.cancelled_at);
   async function simulate(e: React.FormEvent) {
     e.preventDefault();
     try {
@@ -109,6 +111,11 @@ export function Wishlist({
                 <h2>{w.title}</h2>
                 <strong>{M(w.amount_minor)}</strong>
               </div>
+              {w.created_at && (
+                <small className="operation-date">
+                  {tr("opAdded")}: {formatDate(w.created_at)}
+                </small>
+              )}
               <ItemNotes entity="wishlist" id={w.id} />
               <p>
                 {methodName(w.method, w.payment_channel)}
@@ -197,6 +204,11 @@ export function Wishlist({
                 <article className="wishlist-tile" key={w.id}>
                   <div className="grow">
                     <h3>{w.title}</h3>
+                    {w.created_at && (
+                      <small className="operation-date">
+                        {tr("opAdded")}: {formatDate(w.created_at)}
+                      </small>
+                    )}
                     <ItemNotes entity="wishlist" id={w.id} />
                     <span className="badge">{tr("m439")}</span>
                     <div className="row-actions">

@@ -2,6 +2,7 @@ import { Disclosure } from "../../components/ui/Disclosure";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import { useCommand } from "../../hooks/useRows";
+import { sortNewestFirst } from "../../lib/financial/recorded-order";
 import { t as tr, formatDate } from "../../lib/i18n";
 import { cairoDate } from "../../lib/financial/dates";
 import { parseMoney } from "../../lib/financial/money";
@@ -324,47 +325,49 @@ export function PurchaseRepaymentForm({
                 open={!intent.dueIds?.length || !!paymentId}
               >
                 <p className="small muted">{tr("paSelected")}</p>
-                {state.targets
-                  .filter((d) => BigInt(d.remaining_minor) > 0n)
-                  .map((d) => (
-                    <div className="repayment-choice" key={d.id}>
-                      <label className="check">
+                {sortNewestFirst<RepaymentTarget & { created_at?: string }>(
+                  state.targets.filter((d) => BigInt(d.remaining_minor) > 0n),
+                  (d) => d.purchase_date,
+                ).map((d) => (
+                  <div className="repayment-choice" key={d.id}>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        disabled={busy}
+                        checked={d.id in selected}
+                        onChange={(e) =>
+                          changeSelection(
+                            d.id,
+                            e.target.checked
+                              ? moneyInput(d.remaining_minor)
+                              : null,
+                          )
+                        }
+                      />
+                      <span>
+                        {d.title}
+                        {d.periods > 1 ? ` · ${d.sequence}/${d.periods}` : ""}
+                        <small>
+                          {tr("opDate")}: {formatDate(d.purchase_date)} ·{" "}
+                          {tr("paDue")}: {formatDate(d.due_date)} ·{" "}
+                          {tr("paRemaining")}: {M(d.remaining_minor)}
+                        </small>
+                      </span>
+                    </label>
+                    {d.id in selected && (
+                      <label>
+                        {tr("paAllocationAmount")}
                         <input
-                          type="checkbox"
-                          disabled={busy}
-                          checked={d.id in selected}
+                          inputMode="decimal"
+                          value={selected[d.id]}
                           onChange={(e) =>
-                            changeSelection(
-                              d.id,
-                              e.target.checked
-                                ? moneyInput(d.remaining_minor)
-                                : null,
-                            )
+                            changeSelection(d.id, e.target.value)
                           }
                         />
-                        <span>
-                          {d.title}
-                          {d.periods > 1 ? ` · ${d.sequence}/${d.periods}` : ""}
-                          <small>
-                            {tr("paDue")}: {formatDate(d.due_date)} ·{" "}
-                            {tr("paRemaining")}: {M(d.remaining_minor)}
-                          </small>
-                        </span>
                       </label>
-                      {d.id in selected && (
-                        <label>
-                          {tr("paAllocationAmount")}
-                          <input
-                            inputMode="decimal"
-                            value={selected[d.id]}
-                            onChange={(e) =>
-                              changeSelection(d.id, e.target.value)
-                            }
-                          />
-                        </label>
-                      )}
-                    </div>
-                  ))}
+                    )}
+                  </div>
+                ))}
                 {state.targets.length === 0 && <p>{tr("paNoDues")}</p>}
                 {state.unallocated_payments.length > 0 && (
                   <label>

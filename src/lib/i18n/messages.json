@@ -3343,6 +3343,18 @@
     "ar": "التاريخ المالي",
     "en": "Financial effective date"
   },
+  "opDate": {
+    "ar": "تاريخ العملية",
+    "en": "Operation date"
+  },
+  "opPaid": {
+    "ar": "تاريخ الدفع",
+    "en": "Paid on"
+  },
+  "opAdded": {
+    "ar": "تاريخ الإضافة",
+    "en": "Added on"
+  },
   "paUpdated": {
     "ar": "آخر تعديل · القاهرة",
     "en": "Last updated · Cairo"

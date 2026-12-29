@@ -4,6 +4,7 @@ import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatDate, formatNumber } from "../../lib/i18n";
 import type { SalarySnapshot, SmartIntent, PaidRow } from "./model";
+import { sortByRecorded } from "../../lib/financial/recorded-order";
 import { displayMoney as M } from "./model";
 import { RecordActions, PaymentList } from "./RecordActions";
 const sourceName = (s: string) =>
@@ -179,7 +180,7 @@ export function Income({
                 {tr("m290")}
                 {formatNumber(data.income_history.length)})
               </summary>
-              {data.income_history.map((h, i) => (
+              {sortByRecorded(data.income_history).map((h, i) => (
                 <div className="due-line" key={h.id ?? i}>
                   <div>
                     <strong>{h.title}</strong>
@@ -206,6 +207,11 @@ export function Income({
                           : tr("m295")}
                       {h.archived ? tr("m296") : ""}
                     </small>
+                    {h.created_at && (
+                      <small>
+                        {tr("opDate")}: {formatDate(h.created_at)}
+                      </small>
+                    )}
                   </div>
                   <b>{M(h.amount_minor ?? h.patch?.amount_minor)}</b>
                 </div>

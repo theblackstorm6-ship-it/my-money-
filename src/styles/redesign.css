@@ -139,6 +139,11 @@
   font-size: 0.8rem;
   color: var(--muted);
 }
+.operation-date {
+  display: block;
+  color: var(--muted);
+  margin-block: 2px 4px;
+}
 .budget-tile .tile-meta .badge {
   font-size: 0.72rem;
   padding: 1px 8px;

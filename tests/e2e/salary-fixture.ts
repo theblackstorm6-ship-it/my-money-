@@ -10,6 +10,7 @@ export async function salaryFixture(
     creditEnabled = false,
     homeReady = true,
     unallocated = false,
+    dated = false,
   } = {},
 ) {
   const writes: { action: string; data: unknown }[] = [];
@@ -184,6 +185,33 @@ export async function salaryFixture(
           available_minor: "75000",
         });
       }
+      if (dated) {
+        const paid = (id: string, title: string, day: string, at: string) => ({
+          id,
+          title,
+          source: "salary",
+          series_id: id,
+          transaction_id: id,
+          amount_minor: "10000",
+          payment_channel: "cash",
+          payment_date: day,
+          created_at: at,
+          reversed: false,
+          income: false,
+        });
+        Object.assign(snapshot, {
+          payments: [
+            paid("first", "أول دفعة", "2026-12-02", "2026-12-02T09:00:00Z"),
+            paid(
+              "back",
+              "دفعة بتاريخ قديم",
+              "2026-12-01",
+              "2026-12-20T09:00:00Z",
+            ),
+            paid("last", "آخر دفعة", "2026-12-09", "2026-12-09T09:00:00Z"),
+          ],
+        });
+      }
       if (empty)
         return reply({
           ...snapshot,
@@ -284,7 +312,7 @@ export async function salaryFixture(
             title: "شراء اختبار",
             kind: "purchase",
             due_date: "2027-01-01",
-            purchase_date: "2026-12-01",
+            purchase_date: dated ? "2026-12-08" : "2026-12-01",
             original_minor: "15000",
             gross_minor: "15000",
             remaining_minor: "10000",

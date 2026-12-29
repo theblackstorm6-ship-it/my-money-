@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import { t, formatDate, formatRecordedTime } from "../../lib/i18n";
+import { sortNewestFirst } from "../../lib/financial/recorded-order";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { ErrorMessage } from "../../components/ui/State";
 import {
@@ -18,14 +19,15 @@ export function RecordedRepayments({
 }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const payments = [
-    ...new Map(
-      data.payments.filter((p) => p.source === "credit").map((p) => [p.id, p]),
-    ).values(),
-  ].sort(
-    (a, b) =>
-      (b.created_at ?? "").localeCompare(a.created_at ?? "") ||
-      b.id.localeCompare(a.id),
+  const payments = sortNewestFirst(
+    [
+      ...new Map(
+        data.payments
+          .filter((p) => p.source === "credit")
+          .map((p) => [p.id, p]),
+      ).values(),
+    ],
+    (p) => p.payment_date,
   );
   if (!payments.length) return null;
   async function open(id: string, type: string) {
@@ -60,7 +62,7 @@ export function RecordedRepayments({
             <b>{M(p.amount_minor)}</b>
           </div>
           <small>
-            {formatDate(p.payment_date)} ·{" "}
+            {t("opDate")}: {formatDate(p.payment_date)} ·{" "}
             {t(p.payment_channel === "cash" ? "cash" : "debit")}
           </small>
           {p.created_at && (

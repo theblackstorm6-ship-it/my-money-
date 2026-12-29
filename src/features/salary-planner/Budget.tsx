@@ -8,6 +8,7 @@ import { ManagementActions, RecordActions, PaymentList } from "./RecordActions";
 import { useState } from "react";
 import type { SalarySnapshot, SmartIntent, PaidRow } from "./model";
 import { displayMoney as M, methodName } from "./model";
+import { lastPaymentDate } from "../../lib/financial/recorded-order";
 import { Empty } from "../../components/ui/State";
 import { looksLikeCardRepayment } from "../../lib/financial/card-repayment-hint";
 export function Budget({
@@ -51,6 +52,10 @@ export function Budget({
         ? row.value.id
         : (row.value.id ??
           `${row.value.card_id}:${row.value.title}:${row.value.due_date}`));
+  const paidOn = (r: Row) =>
+    r.kind === "item"
+      ? lastPaymentDate(data.payments, r.value.series_id)
+      : undefined;
   const isInactive = (r: Row) =>
     r.kind === "item" &&
     (!!r.value.cancelled ||
@@ -88,10 +93,16 @@ export function Budget({
                 ? tr(BigInt(item.settled_minor) > 0n ? "paPartial" : "paUnpaid")
                 : tr("m195")}
           </span>{" "}
-          {formatDate(item.due_date)} ·{" "}
+          {tr("paDue")}: {formatDate(item.due_date)} ·{" "}
           {methodName(item.method, item.payment_channel)} ·{" "}
           {item.recurring ? tr("m196") : tr("m197")}
         </p>
+        {lastPaymentDate(data.payments, item.series_id) && (
+          <small className="operation-date">
+            {tr("opPaid")}:{" "}
+            {formatDate(lastPaymentDate(data.payments, item.series_id))}
+          </small>
+        )}
         {BigInt(item.settled_minor) > 0n &&
           BigInt(item.remaining_minor) > 0n && (
             <small>
@@ -269,6 +280,7 @@ export function Budget({
               date={(r) => r.value.due_date}
               id={rowId}
               inactive={isInactive}
+              settled={paidOn}
               renderItem={(r) =>
                 r.kind === "item"
                   ? renderItem(r.value)

@@ -2,7 +2,7 @@ import { Disclosure } from "../../components/ui/Disclosure";
 import { ItemNotes } from "../../components/ui/ItemNotes";
 import { Icon } from "../../components/ui/Icon";
 import { t as tr, formatDate, formatRecordedTime } from "../../lib/i18n";
-import { sortByRecorded } from "../../lib/financial/recorded-order";
+import { sortNewestFirst } from "../../lib/financial/recorded-order";
 import { useState } from "react";
 import { useCommand } from "../../hooks/useRows";
 import { supabase } from "../../lib/supabase/client";
@@ -113,8 +113,9 @@ export function PaymentList({
   onReverse: (p: PaidRow) => void;
 }) {
   const [error, setError] = useState("");
-  // Newest recorded operation first; rows without a stored time keep their order after them.
-  const sorted = sortByRecorded(payments);
+  // The financial date shown on the row decides the order, newest first.
+  const dateOf = (p: PaidRow) => p.payment_date ?? p.created_at;
+  const sorted = sortNewestFirst(payments, dateOf);
   async function edit(p: PaidRow) {
     if (!p.card_event_id) return onAdd({ type: "payment_edit", payment: p });
     const r = await supabase!
@@ -143,7 +144,11 @@ export function PaymentList({
             <div className="grow">
               <strong>{p.title}</strong>
               <p>{M(p.amount_minor)}</p>
-              {p.payment_date && <small>{formatDate(p.payment_date)}</small>}
+              {dateOf(p) && (
+                <small>
+                  {tr("opDate")}: {formatDate(dateOf(p))}
+                </small>
+              )}
               {p.created_at && (
                 <small className="recorded-time">
                   {tr("paRecorded")}: {formatRecordedTime(p.created_at)}
@@ -183,6 +188,12 @@ export function PaymentList({
             .map((p) => (
               <p key={p.id}>
                 {p.title} · {M(p.amount_minor)} {tr("m321")}
+                {dateOf(p) && (
+                  <small>
+                    {" "}
+                    · {tr("opDate")}: {formatDate(dateOf(p))}
+                  </small>
+                )}
                 {p.created_at && (
                   <small className="recorded-time">
                     {" "}

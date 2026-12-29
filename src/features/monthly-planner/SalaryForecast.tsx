@@ -146,7 +146,10 @@ export function SalaryForecast({
           >
             <span>
               <strong>{item.title}</strong>
-              <small>{formatDate(item.date)}</small>
+              <small>
+                {tr(item.paidOn ? "opPaid" : "paDue")}:{" "}
+                {formatDate(item.paidOn ?? item.date)}
+              </small>
             </span>
             <b>{M(item.amount)}</b>
           </button>

@@ -152,6 +152,9 @@ export function CreditWorkflowForm({
     return (
       <section className="panel">
         <h2>{event.title}</h2>
+        <p>
+          {tr("opDate")}: {formatDate(event.event_date)}
+        </p>
         <ItemNotes entity="credit_event" id={event.id} />
         <p>
           {tr("ccRecordedTotal")}: {M(event.amount_minor)}
