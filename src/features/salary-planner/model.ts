@@ -170,7 +170,11 @@ export type SalarySnapshot = {
     action?: string;
     scope?: string;
     month?: string;
-    patch?: { amount_minor?: number; skip?: boolean };
+    patch?: {
+      amount_minor?: number;
+      skip?: boolean;
+      allow_stopped_occurrence?: boolean;
+    };
   }[];
   income_breakdown?: {
     base_minor: string;

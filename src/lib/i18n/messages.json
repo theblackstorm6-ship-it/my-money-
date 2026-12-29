@@ -3822,5 +3822,145 @@
   "qtTemplates": {
     "ar": "قوالب سريعة",
     "en": "Quick templates"
+  },
+  "incAddTitle": {
+    "ar": "دخل جديد",
+    "en": "New income"
+  },
+  "incEditTitle": {
+    "ar": "تعديل {name}",
+    "en": "Edit {name}"
+  },
+  "incReceiveTitle": {
+    "ar": "استلمت كام من {name}؟",
+    "en": "How much did you receive from {name}?"
+  },
+  "incReceiptTitle": {
+    "ar": "تصحيح استلام {name}",
+    "en": "Correct {name} receipt"
+  },
+  "incRemoveTitle": {
+    "ar": "حذف {name}؟",
+    "en": "Remove {name}?"
+  },
+  "incWhich": {
+    "ar": "على أي شهور؟",
+    "en": "Which months?"
+  },
+  "incOnly": {
+    "ar": "{month} بس",
+    "en": "{month} only"
+  },
+  "incForward": {
+    "ar": "{month} وكل اللي بعده",
+    "en": "{month} and every month after"
+  },
+  "incReceivedAmount": {
+    "ar": "المبلغ اللي استلمته",
+    "en": "Amount received"
+  },
+  "incReceiveHint": {
+    "ar": "لو المبلغ مختلف عن المتوقع، حساب الشهر هيمشي على اللي استلمته فعلاً. وتقدر تلغي الاستلام في أي وقت.",
+    "en": "If this differs from what you expected, the month uses what you actually received. You can undo it at any time."
+  },
+  "incName": {
+    "ar": "الاسم",
+    "en": "Name"
+  },
+  "incDay": {
+    "ar": "بينزل يوم كام في الشهر؟",
+    "en": "Day of the month"
+  },
+  "incRemoveOnce": {
+    "ar": "هيتشال من {month}.",
+    "en": "It will be removed from {month}."
+  },
+  "incRemoveReceipts": {
+    "ar": "مسجل إنك استلمت {amount} في الشهر ده. الحذف هيلغي الاستلام كمان.",
+    "en": "You recorded {amount} received this month. Removing the item also undoes that receipt."
+  },
+  "incRemoveHint": {
+    "ar": "هتلاقيه تحت في «المحذوف» لو حبيت ترجّعه.",
+    "en": "You can bring it back from “Removed” below."
+  },
+  "incRemove": {
+    "ar": "حذف",
+    "en": "Remove"
+  },
+  "incReceive": {
+    "ar": "استلمت",
+    "en": "Received"
+  },
+  "incSave": {
+    "ar": "حفظ",
+    "en": "Save"
+  },
+  "incReceivedLine": {
+    "ar": "استلمت {amount} · {date}",
+    "en": "Received {amount} · {date}"
+  },
+  "incChangeAmount": {
+    "ar": "تغيير المبلغ",
+    "en": "Change amount"
+  },
+  "incUndo": {
+    "ar": "إلغاء الاستلام",
+    "en": "Undo receipt"
+  },
+  "incUndoConfirm": {
+    "ar": "إلغاء استلام {amount}؟ البند هيرجع «لسه ما استلمتوش».",
+    "en": "Undo the {amount} receipt? The item goes back to not received."
+  },
+  "incOldReceipt": {
+    "ar": "استلمت {amount} من تسجيل قديم. تعديله من «تفاصيل الدخل وسجله» تحت.",
+    "en": "Received {amount} in an older record. Change it from “Income breakdown and history” below."
+  },
+  "incTotal": {
+    "ar": "دخل الشهر",
+    "en": "Income this month"
+  },
+  "incTotalLine": {
+    "ar": "استلمت {received} · لسه {pending}",
+    "en": "Received {received} · still to come {pending}"
+  },
+  "incWaiting": {
+    "ar": "لسه ما استلمتوش",
+    "en": "Not received yet"
+  },
+  "incReceived": {
+    "ar": "استلمته",
+    "en": "Received"
+  },
+  "incMonthly": {
+    "ar": "كل شهر",
+    "en": "Every month"
+  },
+  "incStops": {
+    "ar": "هيقف من {month}.",
+    "en": "Stops from {month}."
+  },
+  "incKeep": {
+    "ar": "خليه مستمر",
+    "en": "Keep it going"
+  },
+  "incEmpty": {
+    "ar": "مفيش دخل في الشهر ده.",
+    "en": "No income this month."
+  },
+  "incRemoved": {
+    "ar": "المحذوف ({count})",
+    "en": "Removed ({count})"
+  },
+  "incRestore": {
+    "ar": "رجّعه",
+    "en": "Bring back"
+  },
+  "incRestoreMonth": {
+    "ar": "رجّعه الشهر ده بس",
+    "en": "Bring back this month only"
+  },
+  "incRestoreAll": {
+    "ar": "رجّعه كل شهر",
+    "en": "Bring back every month"
   }
 }

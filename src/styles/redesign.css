@@ -239,3 +239,26 @@
   min-height: 40px;
   font-size: 0.9rem;
 }
+
+/* Income: total first, then each source with its own receive/edit/remove actions. */
+.income-total {
+  display: grid;
+  gap: 2px;
+}
+.income-total strong {
+  font-size: clamp(1.6rem, 8vw, 2.1rem);
+}
+.income-total small {
+  color: var(--muted);
+}
+.income-receipt {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-block: 6px 10px;
+  font-size: 0.875rem;
+}
+.income-removed + .income-removed {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 12px;
+}
