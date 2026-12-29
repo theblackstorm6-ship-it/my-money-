@@ -23,6 +23,7 @@ type Item = {
   amount_minor: string;
   planned_minor: string;
   paid_minor: string;
+  remaining_minor: string;
   cancelled: boolean;
 };
 test("an income item is received, corrected, undone, edited, removed and restored from its own card", async ({
@@ -85,6 +86,7 @@ test("an income item is received, corrected, undone, edited, removed and restore
       effective: s.effective_income_minor,
       planned: i?.planned_minor,
       paid: i?.paid_minor,
+      remaining: i?.remaining_minor,
       cancelled: i?.cancelled,
     };
   };
@@ -92,6 +94,8 @@ test("an income item is received, corrected, undone, edited, removed and restore
   const card = page.getByRole("article", { name: /^علاء/ });
   const press = (name: string) =>
     card.getByRole("button", { name, exact: true }).click();
+  const pressFirst = (name: string) =>
+    card.getByRole("button", { name, exact: true }).first().click();
   const confirm = async (name: string) => {
     await dialog.getByRole("button", { name, exact: true }).click();
     await expect(dialog).toHaveCount(0);
@@ -114,24 +118,59 @@ test("an income item is received, corrected, undone, edited, removed and restore
     effective: "450000",
     planned: "450000",
     paid: "0",
+    remaining: "450000",
     cancelled: false,
   });
 
-  // A receipt below the estimate counts as received; undoing it restores the estimate.
+  // Part of the income arrives: the rest stays visible and expected.
   await press("استلمت");
   await dialog.getByLabel(/^المبلغ اللي استلمته/).fill("3000");
+  await expect(dialog).toContainText("لسه جاي؟");
   await shot("receive");
   await confirm("استلمت");
-  await expect(card.getByText(/استلمت ٣٬٠٠٠|استلمت.*٣٬٠٠٠/)).toBeVisible();
-  await shot("received");
-  expect(await income()).toMatchObject({ effective: "300000", paid: "300000" });
+  await expect(card).toContainText("استلمت جزء");
+  await shot("partial");
+  expect(await income()).toMatchObject({
+    effective: "450000",
+    planned: "450000",
+    paid: "300000",
+    remaining: "150000",
+  });
+  // The rest is not coming after all, then it is again (also how an older receipt is fixed).
   await press("تغيير المبلغ");
-  await dialog.getByLabel(/^المبلغ اللي استلمته/).fill("3500.50");
+  await dialog.getByLabel("لأ، مش جاي").check();
   await confirm("حفظ");
-  await expect.poll(income).toMatchObject({ effective: "350050" });
-  await press("إلغاء الاستلام");
+  await expect(card).toContainText("مش محسوب في الشهر");
+  expect(await income()).toMatchObject({
+    effective: "300000",
+    remaining: "0",
+  });
+  await shot("received");
+  await press("تغيير المبلغ");
+  await confirm("حفظ");
+  await expect(card).toContainText("استلمت جزء");
+  expect(await income()).toMatchObject({
+    effective: "450000",
+    remaining: "150000",
+  });
+  await press("استلمت الباقي");
+  await confirm("استلمت");
+  await expect(card.getByText("استلمته", { exact: true })).toBeVisible();
+  expect(await income()).toMatchObject({
+    effective: "450000",
+    paid: "450000",
+    remaining: "0",
+  });
+  // Undo both receipts: the full estimate is expected again.
+  await pressFirst("إلغاء الاستلام");
+  await expect(card).toContainText("استلمت جزء");
+  await pressFirst("إلغاء الاستلام");
   await expect(card).toContainText("لسه ما استلمتوش");
-  expect(await income()).toMatchObject({ effective: "450000", paid: "0" });
+  expect(await income()).toMatchObject({
+    effective: "450000",
+    paid: "0",
+    remaining: "450000",
+  });
 
   // One month, then every month from here.
   await press("تعديل");

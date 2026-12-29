@@ -3962,5 +3962,33 @@
   "incRestoreAll": {
     "ar": "رجّعه كل شهر",
     "en": "Bring back every month"
+  },
+  "incRest": {
+    "ar": "باقي {amount}، لسه جاي؟",
+    "en": "{amount} is left. Is it still coming?"
+  },
+  "incRestExpected": {
+    "ar": "أيوه، سيبه محسوب في الشهر",
+    "en": "Yes, keep it in this month"
+  },
+  "incRestNone": {
+    "ar": "لأ، مش جاي",
+    "en": "No, it is not coming"
+  },
+  "incPartly": {
+    "ar": "استلمت جزء",
+    "en": "Partly received"
+  },
+  "incLeft": {
+    "ar": "باقي {amount}",
+    "en": "{amount} left"
+  },
+  "incNotCounted": {
+    "ar": "المتوقع كان {planned}. الباقي {amount} مش محسوب في الشهر. لو لسه جاي، دوس «تغيير المبلغ».",
+    "en": "{planned} was expected. The remaining {amount} is not counted this month. If it is still coming, press “Change amount”."
+  },
+  "incReceiveRest": {
+    "ar": "استلمت الباقي",
+    "en": "Received the rest"
   }
 }

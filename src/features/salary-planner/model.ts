@@ -117,6 +117,8 @@ export type SalarySnapshot = {
   };
   recurring_edit_version?: number;
   planner_version?: number;
+  /** 16: a receipt can leave the rest of the income expected. */
+  income_receipt_version?: number;
   notes_version?: number;
   credit_workflow_version?: number;
   notes?: FinancialNote[];

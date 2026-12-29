@@ -13,7 +13,7 @@ export type IncomeAction =
   | { mode: "add" }
   | { mode: "edit"; item: BudgetItem }
   | { mode: "receive"; item: BudgetItem }
-  | { mode: "receipt"; item: BudgetItem; receipt: PaidRow }
+  | { mode: "receipt"; item: BudgetItem; receipt: PaidRow; expected: bigint }
   | {
       mode: "remove";
       item: BudgetItem;
@@ -33,11 +33,13 @@ const plannedOf = (i: BudgetItem) => i.planned_minor ?? i.amount_minor;
 /** One small form per action. Every write goes through the existing salary_command RPC. */
 export function IncomeSheet({
   action,
+  canKeepRest,
   month,
   onDone,
   onClose,
 }: {
   action: IncomeAction;
+  canKeepRest: boolean;
   month: string;
   onDone: () => Promise<void>;
   onClose: () => void;
@@ -49,6 +51,20 @@ export function IncomeSheet({
     item?.emoji ?? iconId("circle-dollar-sign"),
   );
   const [error, setError] = useState("");
+  const [typed, setTyped] = useState<bigint | null>(() =>
+    action.mode === "receipt" ? BigInt(action.receipt.amount_minor) : null,
+  );
+  // How much of the expected amount the typed receipt leaves uncovered.
+  const expected =
+    action.mode === "receive"
+      ? BigInt(action.item.remaining_minor)
+      : action.mode === "receipt"
+        ? action.expected
+        : 0n;
+  const rest =
+    canKeepRest && typed !== null && typed > 0n && typed < expected
+      ? expected - typed
+      : 0n;
   const [saving, setSaving] = useState(false);
   // Removing can take two writes, so refreshing and closing wait for the last one.
   const command = useCommand("salary_command", async () => {});
@@ -66,6 +82,8 @@ export function IncomeSheet({
     const f = new FormData(e.currentTarget);
     const text = (name: string) => String(f.get(name) ?? "").trim();
     const steps: [string, Record<string, unknown>][] = [];
+    const settle =
+      rest > 0n ? { keep_remaining: text("rest") !== "none" } : {};
     const at = { month: month + "-01" };
     setError("");
     try {
@@ -90,6 +108,7 @@ export function IncomeSheet({
             planner: true,
             payment_channel:
               action.item.payment_channel === "cash" ? "cash" : "debit",
+            ...settle,
           },
         ]);
       else if (action.mode === "receipt") {
@@ -106,6 +125,7 @@ export function IncomeSheet({
             payment_channel: r.payment_channel === "cash" ? "cash" : "debit",
             ...(r.payment_date ? { date: r.payment_date } : {}),
             ...(note ? { notes: note } : {}),
+            ...settle,
           },
         ]);
       } else {
@@ -177,6 +197,13 @@ export function IncomeSheet({
         dir="ltr"
         autoComplete="off"
         defaultValue={value === undefined ? "" : toInput(value)}
+        onChange={(e) => {
+          try {
+            setTyped(BigInt(parseMoney(e.target.value)));
+          } catch {
+            setTyped(null);
+          }
+        }}
         required
       />
     </label>
@@ -196,6 +223,27 @@ export function IncomeSheet({
             name="scope"
             value={value}
             defaultChecked={value === "month"}
+          />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+  const restChoice = rest > 0n && (
+    <fieldset className="recurring-scope-options">
+      <legend>{tr("incRest", { amount: M(rest) })}</legend>
+      {(
+        [
+          ["expected", tr("incRestExpected")],
+          ["none", tr("incRestNone")],
+        ] as const
+      ).map(([value, label]) => (
+        <label className="recurring-scope-option" key={value}>
+          <input
+            type="radio"
+            name="rest"
+            value={value}
+            defaultChecked={value === "expected"}
           />
           <span>{label}</span>
         </label>
@@ -243,11 +291,18 @@ export function IncomeSheet({
           {action.mode === "receive" && (
             <>
               {amount(tr("incReceivedAmount"), action.item.remaining_minor)}
-              <p className="muted small">{tr("incReceiveHint")}</p>
+              {restChoice}
+              {!canKeepRest && (
+                <p className="muted small">{tr("incReceiveHint")}</p>
+              )}
             </>
           )}
-          {action.mode === "receipt" &&
-            amount(tr("incReceivedAmount"), action.receipt.amount_minor)}
+          {action.mode === "receipt" && (
+            <>
+              {amount(tr("incReceivedAmount"), action.receipt.amount_minor)}
+              {restChoice}
+            </>
+          )}
           {(action.mode === "add" || action.mode === "edit") && (
             <>
               <label>

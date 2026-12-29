@@ -69,6 +69,13 @@ export function Income({
         ? [h.month]
         : [],
     );
+  const canKeepRest = data.income_receipt_version === 16;
+  // What one receipt could cover: the plan less the month's other receipts.
+  const expectedOf = (item: BudgetItem, receipt: PaidRow) =>
+    receiptsOf(item).reduce(
+      (n, p) => (p.id === receipt.id ? n : n - BigInt(p.amount_minor)),
+      BigInt(item.planned_minor ?? item.amount_minor),
+    );
   const receiptLines = (item: BudgetItem) => {
     const receipts = receiptsOf(item);
     return (
@@ -87,7 +94,12 @@ export function Income({
                 disabled={command.busy}
                 onClick={() =>
                   data.planner_version === 12
-                    ? setSheet({ mode: "receipt", item, receipt: r })
+                    ? setSheet({
+                        mode: "receipt",
+                        item,
+                        receipt: r,
+                        expected: expectedOf(item, r),
+                      })
                     : onAdd({ type: "payment_edit", payment: r })
                 }
               >
@@ -140,6 +152,9 @@ export function Income({
       <section aria-label={tr("m280")}>
         {active.map((item) => {
           const receipts = receiptsOf(item);
+          const planned = BigInt(item.planned_minor ?? item.amount_minor);
+          const got = BigInt(item.paid_minor);
+          const missing = got > 0n && got < planned ? planned - got : 0n;
           const waiting = BigInt(item.remaining_minor) > 0n && !item.closed;
           return (
             <article
@@ -154,13 +169,15 @@ export function Income({
                 <div className="section-head">
                   <h2>{item.title}</h2>
                   <strong>
-                    {M(waiting ? item.remaining_minor : item.paid_minor)}
+                    {M(waiting ? item.amount_minor : item.paid_minor)}
                   </strong>
                 </div>
                 <p className="tile-meta">
                   <span className="badge">
                     {waiting
-                      ? tr("incWaiting")
+                      ? got > 0n
+                        ? tr("incPartly")
+                        : tr("incWaiting")
                       : BigInt(item.remaining_minor) > 0n
                         ? tr("m283")
                         : tr("incReceived")}
@@ -168,6 +185,20 @@ export function Income({
                   {formatDate(item.due_date)} ·{" "}
                   {item.recurring ? tr("incMonthly") : tr("m197")}
                 </p>
+                {missing > 0n && (
+                  <p className="income-rest">
+                    {waiting ? (
+                      <strong>
+                        {tr("incLeft", { amount: M(item.remaining_minor) })}
+                      </strong>
+                    ) : (
+                      tr("incNotCounted", {
+                        amount: M(missing),
+                        planned: M(planned),
+                      })
+                    )}
+                  </p>
+                )}
                 {receiptLines(item)}
                 <ItemNotes entity="salary_rule" id={item.series_id} />
                 {item.stopped_from && (
@@ -193,7 +224,7 @@ export function Income({
                           : onAdd({ type: "pay", item })
                       }
                     >
-                      {tr("incReceive")}
+                      {got > 0n ? tr("incReceiveRest") : tr("incReceive")}
                     </button>
                   )}
                   <button
@@ -381,6 +412,7 @@ export function Income({
       {sheet && (
         <IncomeSheet
           action={sheet}
+          canKeepRest={canKeepRest}
           month={month}
           onDone={onDone}
           onClose={() => setSheet(null)}

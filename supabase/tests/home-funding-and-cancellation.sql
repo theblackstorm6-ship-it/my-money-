@@ -18,7 +18,7 @@ BEGIN
  purchase:=(public.credit_workflow_command(gen_random_uuid(),'purchase',jsonb_build_object('card_id',card,'amount_minor',30000,'title','Credit item','date',month-10,'first_due',today))->>'id')::uuid;
  SELECT id INTO due FROM public.credit_dues WHERE event_id=purchase;
  s:=public.salary_snapshot(month);before_s:=pg_temp.previous_snapshot(month);
- PERFORM pg_temp.assert_home(s-'home_summary'-'payments'=before_s-'payments','015 preserves all existing forecasts and financial fields');
+ PERFORM pg_temp.assert_home(s-'home_summary'-'payments'-'income_receipt_version'=before_s-'payments','015 preserves all existing forecasts and financial fields');
  PERFORM pg_temp.assert_home(s#>>'{home_summary,cash_minor}'='10000' AND s#>>'{home_summary,debit_minor}'='50000' AND s#>>'{home_summary,credit_minor}'='30000' AND s#>>'{home_summary,remaining_minor}'='140000','Cash + Debit partitions unique commitments; Credit is a subset, not extra spending');
  payload:=jsonb_build_object('card_id',card,'amount_minor',15500,'payment_channel','debit','date',today,'allocations',jsonb_build_array(jsonb_build_object('due_id',due,'amount_minor',15500)));
  r:=public.credit_repayment_preview(payload);pay:=(public.credit_repayment_command(gen_random_uuid(),'repay',payload||jsonb_build_object('expected',r->>'token'))->>'id')::uuid;
