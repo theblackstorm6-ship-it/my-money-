@@ -5,7 +5,8 @@ import { t as tr, formatNumber, formatDate } from "../../lib/i18n";
 import { useCommand } from "../../hooks/useRows";
 import { ErrorMessage } from "../../components/ui/State";
 import { ManagementActions, RecordActions, PaymentList } from "./RecordActions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "../../lib/supabase/client";
 import type { SalarySnapshot, SmartIntent, PaidRow } from "./model";
 import { displayMoney as M, methodName } from "./model";
 import { lastPaymentDate } from "../../lib/financial/recorded-order";
@@ -28,6 +29,28 @@ export function Budget({
 }) {
   const command = useCommand("salary_command", onDone);
   const [view, setView] = useState("required");
+  // The monthly snapshot only carries due dates; the purchase date is on the event.
+  const [purchased, setPurchased] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const ids = [...new Set(data.credit_dues.flatMap((d) => d.event_id ?? []))];
+    if (!ids.length) return;
+    let live = true;
+    void supabase!
+      .from("credit_events")
+      .select("*")
+      .in("id", ids)
+      .then((r) => {
+        if (live && r.data)
+          setPurchased(
+            Object.fromEntries(
+              r.data.map((e) => [e.id, e.purchase_date ?? e.event_date]),
+            ),
+          );
+      });
+    return () => {
+      live = false;
+    };
+  }, [data]);
   const allItems = data.items.filter((i) => i.kind !== "income");
   type Row =
     | { kind: "item"; value: SalarySnapshot["items"][number] }
@@ -55,6 +78,10 @@ export function Budget({
   const paidOn = (r: Row) =>
     r.kind === "item"
       ? lastPaymentDate(data.payments, r.value.series_id)
+      : undefined;
+  const purchasedOn = (r: Row) =>
+    r.kind === "credit" && r.value.event_id
+      ? purchased[r.value.event_id]
       : undefined;
   const isInactive = (r: Row) =>
     r.kind === "item" &&
@@ -215,8 +242,13 @@ export function Budget({
           id={d.series_id ?? d.event_id!}
           month={d.plan_month?.slice(0, 7)}
         />
+        {d.event_id && purchased[d.event_id] && (
+          <small className="operation-date">
+            {tr("opDate")}: {formatDate(purchased[d.event_id])}
+          </small>
+        )}
         <p>
-          {formatDate(d.due_date)} {tr("m212")}{" "}
+          {tr("paDue")}: {formatDate(d.due_date)} {tr("m212")}{" "}
           {d.source === "planned" ? tr("m213") : ""}
         </p>
         <strong>
@@ -281,6 +313,7 @@ export function Budget({
               id={rowId}
               inactive={isInactive}
               settled={paidOn}
+              operation={purchasedOn}
               renderItem={(r) =>
                 r.kind === "item"
                   ? renderItem(r.value)

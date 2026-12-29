@@ -336,6 +336,15 @@ export async function salaryFixture(
           },
         ],
       });
+    if (dated && path.endsWith("/credit_events"))
+      return reply([
+        { id: "installment-event", event_date: "2026-12-01" },
+        {
+          id: "purchase-event",
+          event_date: "2026-12-10",
+          purchase_date: "2026-12-08",
+        },
+      ]);
     if (path.endsWith("/salary_command")) {
       const p = route.request().postDataJSON();
       writes.push({ action: p.p_action, data: p.p_data });

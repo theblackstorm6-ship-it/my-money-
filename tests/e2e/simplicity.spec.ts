@@ -265,7 +265,14 @@ test("operations show their own date and the newest comes first", async ({
     /تاريخ العملية: .*٠٨.*٢٠٢٦/,
   );
   await page.getByRole("button", { name: "الميزانية", exact: true }).click();
-  await page.getByRole("button", { name: "سجل مدفوعات الشهر", exact: true }).click();
+  const planned = page.locator(".unpaid-items .budget-tile");
+  await expect(planned.nth(0)).toContainText("شراء اختبار");
+  await expect(planned.nth(0)).toContainText(/تاريخ العملية: .*٠٨.*٢٠٢٦/);
+  await expect(planned.nth(0)).toContainText("تاريخ الاستحقاق");
+  await expect(planned.nth(1)).toContainText("قسط اختبار");
+  await page
+    .getByRole("button", { name: "سجل مدفوعات الشهر", exact: true })
+    .click();
   await expect(page.locator(".paid-line strong")).toHaveText([
     "آخر دفعة",
     "أول دفعة",
